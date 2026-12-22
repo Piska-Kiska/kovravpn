@@ -200,8 +200,8 @@ export async function handleManifest(req: Request, token: string, deps: Watafast
     if (access.kind === "not_found") return jsonNoStore({ error: "not_found" }, 404);
     if (access.kind === "second_device") return jsonNoStore({ error: "second_device" }, 403);
 
-    // Only our app asks for this list, and every Kovra build is a store
-    // build: the notice is the neutral text the subscription gives it.
+    // Only our app asks for this list, from a store or downloaded from us:
+    // one notice for all of them, the neutral text a store build may show.
     const lang = deps.langOf(new URL(req.url).searchParams.get("lang"));
     const account: ManifestAccountInfo =
       access.kind === "open"
