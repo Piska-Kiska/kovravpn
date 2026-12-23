@@ -18,8 +18,9 @@ export type RegistryReader = () => Promise<readonly RegistryEntryLike[] | null>;
 
 /**
  * The countries behind the registry entries `read` returns, with names in
- * every site language, or null. Only a country leaves this function: the
- * entries it receives carry connection parameters and are dropped here.
+ * every site language, or null. Only a country (and our own words on where its
+ * server stands) leaves this function: the entries it receives carry
+ * connection parameters and are dropped here.
  * O(n log n) in the number of entries.
  */
 export async function readPublicCountries(
