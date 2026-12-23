@@ -301,6 +301,7 @@ html { scroll-padding-top: 96px; }
   letter-spacing: -0.01em;
 }
 .kv-flag { font-size: 19px; line-height: 1; }
+.kv-server-note { font-size: 13px; }
 .kv-limits { border-top: 1px solid var(--k-border); padding-top: 28px; }
 .kv-limits h3 {
   margin: 0;

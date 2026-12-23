@@ -7,6 +7,8 @@
 //   • flag <-> ISO code, and which entries become countries (enabled, a valid
 //     flag, once, in priority order, Russia kept off the first screen);
 //   • that nothing else of an entry reaches the result, whatever it carries;
+//   • the one note a label may add: that the server stands in another country,
+//     said in our own words from a closed table;
 //   • the bounded reader: any failure is null, never a made-up list, and a
 //     slow source cannot hold a build;
 //   • the live read of the registry: no fallback to the placeholder entry;
@@ -33,6 +35,7 @@ const DE = "\u{1F1E9}\u{1F1EA}";
 const GB = "\u{1F1EC}\u{1F1E7}";
 const US = "\u{1F1FA}\u{1F1F8}";
 const RU = "\u{1F1F7}\u{1F1FA}";
+const SE = "\u{1F1F8}\u{1F1EA}";
 
 /** An entry as the registry holds it, with the kind of fields that must never leave. */
 function entry(over = {}) {
@@ -134,6 +137,67 @@ test("nameCountries gives every site language its own name", () => {
   assert.deepEqual(Object.keys(de.names).sort(), ["de", "en", "es", "fr", "ru"]);
   assert.equal(de.names.en, "Germany");
   assert.equal(de.names.ru, "Германия");
+});
+
+// ─── where the server stands ───────────────────────────────────────
+
+const NOTED = "Sweden \u00b7 server in Finland";
+
+test("a label's note is taken only word for word from the table", () => {
+  assert.equal(loc.serverNoteFromLabel(NOTED), "server in Finland");
+  for (const label of [
+    undefined,
+    null,
+    "",
+    "Sweden",
+    "server in Finland",
+    "Sweden server in Finland",
+    "Sweden \u00b7 ",
+    "Sweden \u00b7 Server in Finland",
+    "Sweden \u00b7 server in Norway",
+    "Sweden \u00b7 server in Finland \u00b7 TCP",
+    "Sweden \u00b7 constructor",
+    "Sweden \u00b7 __proto__",
+  ]) {
+    assert.equal(loc.serverNoteFromLabel(label), null, JSON.stringify(label));
+  }
+});
+
+test("the note is in every site language, short hyphens only", () => {
+  for (const [key, texts] of Object.entries(loc.SERVER_NOTES)) {
+    assert.deepEqual(Object.keys(texts).sort(), ["de", "en", "es", "fr", "ru"], key);
+    assert.equal(texts.en, key, "English is the registry's own text");
+    for (const text of Object.values(texts)) assert.doesNotMatch(text, /[\u2014\u2013]|vpn/i);
+  }
+});
+
+test("a country carries the note only while every enabled entry of it does", () => {
+  const noted = entry({ key: "se", label: NOTED, flag: SE, priority: 7 });
+  assert.deepEqual(loc.publicCountries([noted, entry()]), [
+    { code: "DE", flag: DE },
+    { code: "SE", flag: SE, serverNote: "server in Finland" },
+  ]);
+  const real = entry({ key: "se2", label: "Sweden", flag: SE, priority: 8 });
+  assert.deepEqual(loc.publicCountries([noted, real]), [{ code: "SE", flag: SE }], "a server in Sweden makes the plain name true");
+  assert.deepEqual(loc.publicCountries([{ ...noted, priority: 9 }, real]), [{ code: "SE", flag: SE }], "in either order");
+  assert.deepEqual(
+    loc.publicCountries([real, noted, { ...noted, key: "se3", priority: 9 }]),
+    [{ code: "SE", flag: SE }],
+    "a third entry does not bring the note back",
+  );
+  assert.equal(loc.publicCountries([noted, { ...real, enabled: false }])[0].serverNote, "server in Finland", "a disabled entry does not count");
+});
+
+test("the pages get our words in every language, and nothing of the label", async () => {
+  const views = await read.readPublicCountries(async () => [
+    entry({ label: NOTED, flag: SE }),
+    entry({ key: "uk", label: "SENTINEL \u00b7 SENTINEL-NOTE", flag: GB, priority: 1 }),
+  ]);
+  assert.deepEqual(Object.keys(views[0]).sort(), ["code", "flag", "names", "serverNotes"]);
+  assert.deepEqual(views[0].serverNotes, loc.SERVER_NOTES["server in Finland"]);
+  assert.equal(`${views[0].names.ru} \u00b7 ${views[0].serverNotes.ru}`, "Швеция \u00b7 сервер в Финляндии");
+  assert.deepEqual(Object.keys(views[1]).sort(), ["code", "flag", "names"], "a note without a row is dropped");
+  assert.ok(!JSON.stringify(views).includes("SENTINEL"));
 });
 
 // ─── nothing but a country leaves ──────────────────────────────────

@@ -289,7 +289,10 @@ export default function HomeView({ countries }: HomeViewProps) {
                   {allCountries.map((c) => (
                     <li key={c.code}>
                       <span className="kv-flag" aria-hidden="true">{c.flag}</span>
-                      {c.names[lang]}
+                      <span>
+                        {c.names[lang]}
+                        {c.serverNotes ? <small className="kv-server-note"> · {c.serverNotes[lang]}</small> : null}
+                      </span>
                     </li>
                   ))}
                 </ul>

@@ -22,7 +22,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "Which VPN location should I use while in Turkey?",
-    a: "A location outside Turkey, such as Germany, Poland, Finland or Sweden. A server in Turkey reaches the internet through Turkish networks and follows Turkish blocking rules, so do not expect it to help with sites blocked in Turkey.",
+    a: "A location outside Turkey, such as Germany, Poland or Finland. A server in Turkey reaches the internet through Turkish networks and follows Turkish blocking rules, so do not expect it to help with sites blocked in Turkey.",
   },
   {
     q: "Will my Turkish banking app work through a VPN?",
@@ -288,7 +288,7 @@ export default function Page() {
         internet through Turkish networks and follows the same blocking
         rules, so do not expect it to reach a site that is blocked in
         Turkey. For latency, European locations are the usual choice. With
-        Kovra, that means Germany, Poland, Finland or Sweden.
+        Kovra, that means Germany, Poland or Finland.
       </p>
       <p>
         While you are in Turkey, you do not need a VPN to look Turkish,
