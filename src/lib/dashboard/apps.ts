@@ -2,7 +2,7 @@
 // Download links for the two client apps the dashboard recommends.
 // V2RayTun is no longer offered anywhere in the cabinet.
 import type { DashDict } from "@/lib/dash-i18n";
-import type { DeviceId } from "./devices";
+import type { AppDeviceId } from "./devices";
 
 /** Happ: the recommended client (adds the /p/ link in one tap). */
 export const HAPP_LINKS = {
@@ -40,7 +40,7 @@ export interface AppRow {
   labelKey: keyof Pick<DashDict, "dl_apple" | "dl_android_tv" | "dl_windows" | "dl_incy_other">;
   href: string;
   /** Platforms this row serves; the user's platform row is listed first. */
-  platforms: readonly DeviceId[];
+  platforms: readonly AppDeviceId[];
   /** Direct installer download rather than a store page. */
   download?: boolean;
 }
@@ -57,13 +57,27 @@ export const INCY_ROWS: readonly AppRow[] = [
 ];
 
 /** Rows with the one serving `platform` moved to the front (stable otherwise). */
-export function rowsFor(rows: readonly AppRow[], platform: DeviceId | null): AppRow[] {
+export function rowsFor(rows: readonly AppRow[], platform: AppDeviceId | null): AppRow[] {
   if (!platform) return [...rows];
   const first = rows.filter((r) => r.platforms.includes(platform));
   return [...first, ...rows.filter((r) => !r.platforms.includes(platform))];
 }
 
+/** Happ link for a device type (setup step 1). */
+export function happLinkFor(device: AppDeviceId): string {
+  switch (device) {
+    case "iphone":
+    case "mac":
+      return HAPP_LINKS.apple;
+    case "windows":
+      return HAPP_LINKS.windows;
+    case "android":
+    case "tv":
+      return HAPP_LINKS.android;
+  }
+}
+
 /** INCY link for a device type (setup step 1). */
-export function incyLinkFor(device: DeviceId): string {
+export function incyLinkFor(device: AppDeviceId): string {
   return device === "iphone" || device === "mac" ? INCY_LINKS.apple : INCY_LINKS.other;
 }

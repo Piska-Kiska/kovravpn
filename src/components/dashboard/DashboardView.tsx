@@ -207,7 +207,7 @@ function mockWallet(): WalletState {
  * Dev-only variants for the design preview (?mockState=…, read only when
  * MOCK is on): new|none = no plan and no devices; expiring = 5 days left;
  * expired = plan ended 3 days ago; full = 3 of 3 devices; fresh = active
- * plan without devices.
+ * plan without devices; router = a phone and a router.
  */
 function mockData(state: string | null): { account: AccountData; profiles: Profile[] } {
   const sub = MOCK_ACCOUNT.subs[0];
@@ -237,6 +237,14 @@ function mockData(state: string | null): { account: AccountData; profiles: Profi
         profiles: [
           ...MOCK_PROFILES,
           { uuid: "9d3f4a21-demo-4c3d-8e5f-cccccccccccc", clientEmail: "vpn_web_demo_3", vlessUrl: "vless://demo@uk.kovravpn.com:443?security=reality&sni=example.com#Kovra-UK", createdAt: MOCK_NOW - 2 * 864e5, deviceType: "mac", subToken: "demoToken3" },
+        ],
+      };
+    case "router":
+      return {
+        account: MOCK_ACCOUNT,
+        profiles: [
+          MOCK_PROFILES[0],
+          { uuid: "3c5a9e70-demo-4b2f-8a61-dddddddddddd", clientEmail: "vpn_web_demo_4", vlessUrl: "", createdAt: MOCK_NOW - 1 * 864e5, deviceType: "router", subToken: "demoToken4" },
         ],
       };
     default:
@@ -964,6 +972,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
     const same = profiles.filter((p) => (p.deviceType || "") === ty);
     return same.length > 1 ? `${base} ${profiles.slice(0, i).filter((p) => (p.deviceType || "") === ty).length + 1}` : base;
   };
+  const isRouter = (uuid: string | null | undefined) => uuid != null && profiles.some((p) => p.uuid === uuid && p.deviceType === "router");
   const subUrlOf = (p: Profile) =>
     p.subToken ? (happEnabled ? `https://kovravpn.com/p/${p.subToken}` : `https://kovravpn.com/api/sub/${p.subToken}`) : "";
   /**
@@ -1257,11 +1266,11 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
         </main>
         <BottomNav t={t} view={view} onNavigate={navigate} />
 
-        <AppCodeDialog uuid={appCodeFor} t={t} lang={lang} onClose={() => setAppCodeFor(null)} />
+        <AppCodeDialog uuid={appCodeFor} forRouter={isRouter(appCodeFor)} t={t} lang={lang} onClose={() => setAppCodeFor(null)} />
         <ConfirmDialog
           open={confirmReset !== null}
           title={t.reset_title}
-          body={t.reset_hwid_note}
+          body={isRouter(confirmReset) ? t.router_reset_note : t.reset_hwid_note}
           confirmLabel={t.reset_confirm}
           cancelLabel={t.cancel}
           busy={resettingId !== null}
@@ -1276,7 +1285,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
           open={confirmDelete !== null}
           tone="danger"
           title={fmt(t.delete_title, { name: confirmDelete?.name ?? t.dev_fallback })}
-          body={t.delete_body}
+          body={isRouter(confirmDelete?.uuid) ? t.router_delete_body : t.delete_body}
           confirmLabel={t.delete_device}
           cancelLabel={t.cancel}
           busy={deletingId !== null}

@@ -1,27 +1,38 @@
 // src/lib/dashboard/devices.ts
-// Device types the user can set up, with their icon and Happ download link.
-import { Laptop, Monitor, Smartphone, Tv, type LucideIcon } from "lucide-react";
+// Device types the user can set up, with their name and icon.
+import { Laptop, Monitor, Router, Smartphone, Tv, type LucideIcon } from "lucide-react";
 import type { DashDict } from "@/lib/dash-i18n";
-import { HAPP_LINKS } from "./apps";
 
-export type DeviceId = "android" | "iphone" | "mac" | "windows" | "tv";
+/** Devices that import the link into an app (lib/dashboard/apps.ts). */
+export type AppDeviceId = "android" | "iphone" | "mac" | "windows" | "tv";
+
+/** Every device type. A router takes no link: Kovra on it signs in with a code. */
+export type DeviceId = AppDeviceId | "router";
 
 export interface DeviceDef {
-  nameKey: keyof Pick<DashDict, "dev_android" | "dev_iphone" | "dev_mac" | "dev_windows" | "dev_tv">;
+  nameKey: keyof Pick<DashDict, "dev_android" | "dev_iphone" | "dev_mac" | "dev_windows" | "dev_tv" | "dev_router">;
   icon: LucideIcon;
-  /** Where to get Happ for this device. */
-  happ: string;
 }
 
 export const DEVICE_DEFS: Readonly<Record<DeviceId, DeviceDef>> = {
-  android: { nameKey: "dev_android", icon: Smartphone, happ: HAPP_LINKS.android },
-  iphone: { nameKey: "dev_iphone", icon: Smartphone, happ: HAPP_LINKS.apple },
-  mac: { nameKey: "dev_mac", icon: Laptop, happ: HAPP_LINKS.apple },
-  windows: { nameKey: "dev_windows", icon: Monitor, happ: HAPP_LINKS.windows },
-  tv: { nameKey: "dev_tv", icon: Tv, happ: HAPP_LINKS.android },
+  android: { nameKey: "dev_android", icon: Smartphone },
+  iphone: { nameKey: "dev_iphone", icon: Smartphone },
+  mac: { nameKey: "dev_mac", icon: Laptop },
+  windows: { nameKey: "dev_windows", icon: Monitor },
+  tv: { nameKey: "dev_tv", icon: Tv },
+  router: { nameKey: "dev_router", icon: Router },
 };
 
-export const DEVICE_ORDER: readonly DeviceId[] = ["android", "iphone", "mac", "windows", "tv"];
+const APP_DEVICE_ORDER: readonly AppDeviceId[] = ["android", "iphone", "mac", "windows", "tv"];
+
+/**
+ * The picker's tiles: the visitor's own platform first, then the others, and
+ * the router last, only where it is offered (features.routerInstallUrl).
+ */
+export function pickerOrder(platform: AppDeviceId | null, withRouter: boolean): readonly DeviceId[] {
+  const apps: readonly DeviceId[] = platform ? [platform, ...APP_DEVICE_ORDER.filter((d) => d !== platform)] : APP_DEVICE_ORDER;
+  return withRouter ? [...apps, "router"] : apps;
+}
 
 export function isDeviceId(v: unknown): v is DeviceId {
   return typeof v === "string" && Object.prototype.hasOwnProperty.call(DEVICE_DEFS, v);
@@ -32,7 +43,7 @@ export function isDeviceId(v: unknown): v is DeviceId {
  * Order matters: iPhone user agents contain "like Mac OS X", and Android TV
  * user agents contain "Android".
  */
-export function detectPlatform(ua: string): DeviceId | null {
+export function detectPlatform(ua: string): AppDeviceId | null {
   if (!ua) return null;
   if (/iPhone|iPad|iPod/i.test(ua)) return "iphone";
   if (/Android/i.test(ua)) return /\bTV\b|AFT[A-Z]|BRAVIA|GoogleTV|SmartTV|Android TV/i.test(ua) ? "tv" : "android";

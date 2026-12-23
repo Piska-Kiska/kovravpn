@@ -9,7 +9,7 @@
 import type { BotLang } from "../bot-i18n";
 import { pageLang } from "../../i18n/resolve";
 import { botChatUrl } from "../bot-link";
-import type { DeviceKind } from "./callbacks";
+import type { AppDeviceKind } from "./callbacks";
 
 export const SITE_ORIGIN = "https://kovravpn.com";
 export const SUPPORT_EMAIL = "support@kovravpn.com";
@@ -36,7 +36,7 @@ const HAPP = {
 } as const;
 
 /** Where to get Happ for a device. A TV has two stores. */
-export function happDownloads(device: DeviceKind | null): { androidTv?: string; appleTv?: string; main?: string } {
+export function happDownloads(device: AppDeviceKind | null): { androidTv?: string; appleTv?: string; main?: string } {
   switch (device) {
     case "iphone":
     case "mac":
@@ -57,7 +57,7 @@ export function happDownloads(device: DeviceKind | null): { androidTv?: string; 
  * an unknown device to the general guide, in the bot's language (the page
  * reads ?lang first).
  */
-export function setupGuideUrl(device: DeviceKind | null, lang: BotLang): string {
+export function setupGuideUrl(device: AppDeviceKind | null, lang: BotLang): string {
   switch (device) {
     case "iphone":
     case "android":

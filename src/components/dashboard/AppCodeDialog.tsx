@@ -4,7 +4,8 @@
 // lib/pair-code-server.ts). The code lives ten minutes and works once; the
 // dialog counts down and offers a new one when it runs out. Signing in by the
 // code moves the device's link into the app, out of any other app it is in:
-// the dialog says so before the code is typed.
+// the dialog says so before the code is typed. A router takes the same code:
+// only the words differ (`forRouter`).
 "use client";
 
 import { useEffect, useState } from "react";
@@ -15,20 +16,23 @@ import type { DashDict } from "@/lib/dash-i18n";
 import { useShellT } from "@/lib/i18n-shell";
 import { dashError } from "@/lib/dashboard/errors";
 import { formatLeft, parseAppCode, type AppCode } from "@/lib/dashboard/app-code";
+import { RouterText } from "./RouterText";
 
 export interface AppCodeDialogProps {
   /** The device the code is for; null keeps the dialog closed. */
   uuid: string | null;
+  /** The device is a router: say where the code goes there, not in the app. */
+  forRouter: boolean;
   t: DashDict;
   lang: Lang;
   onClose(): void;
 }
 
-export function AppCodeDialog({ uuid, t, lang, onClose }: AppCodeDialogProps) {
+export function AppCodeDialog({ uuid, forRouter, t, lang, onClose }: AppCodeDialogProps) {
   return (
-    <Dialog open={uuid !== null} onClose={onClose} title={t.app_code_title} size="sm">
+    <Dialog open={uuid !== null} onClose={onClose} title={forRouter ? t.router_code_title : t.app_code_title} size="sm">
       {/* Dialog renders its children only while open: each opening asks for a fresh code. */}
-      {uuid !== null ? <AppCodeBody uuid={uuid} t={t} lang={lang} onClose={onClose} /> : null}
+      {uuid !== null ? <AppCodeBody uuid={uuid} forRouter={forRouter} t={t} lang={lang} onClose={onClose} /> : null}
     </Dialog>
   );
 }
@@ -58,7 +62,7 @@ async function requestCode(uuid: string, signal: AbortSignal): Promise<State | n
   }
 }
 
-function AppCodeBody({ uuid, t, lang, onClose }: { uuid: string; t: DashDict; lang: Lang; onClose(): void }) {
+function AppCodeBody({ uuid, forRouter, t, lang, onClose }: { uuid: string; forRouter: boolean; t: DashDict; lang: Lang; onClose(): void }) {
   const shell = useShellT();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [now, setNow] = useState(() => Date.now());
@@ -96,7 +100,7 @@ function AppCodeBody({ uuid, t, lang, onClose }: { uuid: string; t: DashDict; la
   return (
     <>
       <div className="kc-dialog-body kc-appcode">
-        <p>{t.app_code_body}</p>
+        <p>{forRouter ? <RouterText text={t.router_code_body} /> : t.app_code_body}</p>
         {state.kind === "ready" ? (
           <>
             <CodeCard code={state.code.display} label={t.app_code_label} copyLabel={shell.copy} copiedLabel={shell.copied} />
@@ -120,7 +124,7 @@ function AppCodeBody({ uuid, t, lang, onClose }: { uuid: string; t: DashDict; la
             {state.status === null ? t.err_conn : dashError(state.raw, state.status, lang, t, t.err_generic)}
           </Notice>
         ) : null}
-        <p className="kc-small">{t.app_code_moves}</p>
+        <p className="kc-small">{forRouter ? t.router_code_moves : t.app_code_moves}</p>
       </div>
       <div className="kc-dialog-actions">
         <Button variant="ghost" onClick={onClose}>

@@ -17,6 +17,7 @@ process.env.KOVRA_STATIC_PANELS = JSON.stringify([
   { key: "de", url: "https://panel.kovra.test/base", inboundId: 2, token: ["panel", "token", "test"].join("-") },
 ]);
 delete process.env.KOVRA_UUID_POOL_SIZE;
+delete process.env.NEXT_PUBLIC_ROUTER_INSTALL_URL;
 
 import { setRedisModule } from "./support/load-ts.mjs";
 setRedisModule(new URL("./support/memory-redis.mjs", import.meta.url));
@@ -78,12 +79,12 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-async function post(userId = USER) {
+async function post(userId = USER, deviceType = "iphone") {
   const res = await create(
     new NextRequest("https://kovra.test/api/vpn/create", {
       method: "POST",
       headers: { "content-type": "application/json", "x-internal-key": INTERNAL },
-      body: JSON.stringify({ userId, deviceType: "iphone" }),
+      body: JSON.stringify({ userId, deviceType }),
     }),
   );
   return { status: res.status, body: await res.json() };
@@ -103,6 +104,20 @@ async function hy2(uuid) {
 
 const profiles = () => JSON.parse(mem.store.get(`profiles:${USER}`) ?? "[]");
 const zset = (key) => mem.zsets.get(key) ?? new Map();
+
+describe("POST /api/vpn/create records the device type", () => {
+  test("a known type is kept; a router (not offered here), an unknown one and a non-string are recorded without a type", async () => {
+    const cases = [["windows", "windows"], [" tv ", "tv"], ["router", undefined], ["toaster", undefined], ["constructor", undefined], [7, undefined], [null, undefined]];
+    for (const [i, [sent, kept]] of cases.entries()) {
+      const userId = `tg_10000010${i}`; // each its own account: five creations a minute per account
+      mem.store.set(`subs:${userId}`, mem.store.get(`subs:${USER}`));
+      const { status } = await post(userId, sent);
+      assert.equal(status, 200, String(sent));
+      const [saved] = JSON.parse(mem.store.get(`profiles:${userId}`));
+      assert.equal(saved.deviceType || undefined, kept, String(sent));
+    }
+  });
+});
 
 describe("POST /api/vpn/create takes the device UUID from the reserve", () => {
   test("a ready reserve UUID becomes the device's UUID everywhere, and the answer says instant", async () => {

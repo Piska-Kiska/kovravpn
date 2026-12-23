@@ -255,7 +255,19 @@ export const DEVICE_NAMES: Record<string, string> = {
   mac_ru: "Mac",
   windows: "Windows",
   tv: "Apple TV",
+  router: "Router",
 };
+
+/**
+ * The type a new device is recorded with: `raw` when it is one we know, else
+ * "" (the lists then say "Device"). A router only while it is offered
+ * (features.routerInstallUrl); one created earlier keeps its type.
+ */
+export function newDeviceType(raw: unknown, routerOffered: boolean): string {
+  const type = typeof raw === "string" ? raw.trim() : "";
+  if (!Object.hasOwn(DEVICE_NAMES, type)) return "";
+  return type === "router" && !routerOffered ? "" : type;
+}
 
 /** Get device display name with counter for duplicates */
 export function getDeviceLabel(profiles: VpnProfile[], index: number): string {

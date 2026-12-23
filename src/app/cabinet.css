@@ -646,6 +646,9 @@ input:checked + .kc-radio-dot::after, .kc-radio-row:has(input:checked) .kc-radio
 .kc-appcode { display: flex; flex-direction: column; gap: 16px; }
 .kc-appcode > p { margin: 0; }
 .kc-appcode-left { margin: -4px 0 0; text-align: center; font-size: 13px; color: var(--kc-text-2); font-variant-numeric: tabular-nums; }
+/* names on the router inside a sentence (RouterText: dialog and setup steps) */
+.kc-nowrap { white-space: nowrap; }
+.kc-router-cmd { font-family: var(--k-mono); font-size: .92em; color: var(--kc-text); white-space: nowrap; }
 .kc-appcode-wait { min-height: 132px; display: grid; place-items: center; color: var(--kc-text-2); }
 
 /* ── Account deletion (dashboard/account/delete) ───────────────────────── */
