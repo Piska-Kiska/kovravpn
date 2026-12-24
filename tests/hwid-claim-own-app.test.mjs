@@ -40,7 +40,7 @@ setRedisModule(new URL("./support/memory-redis.mjs", import.meta.url));
 const mem = await import("./support/memory-redis.mjs");
 
 const { NextRequest } = await import("next/server");
-const { isOwnAppUa } = await import("../src/lib/own-app.ts");
+const { isOwnAppUa, isStoreAppUa } = await import("../src/lib/own-app.ts");
 const { resolveSubAccess, claimedHwidKey, ownAppHwidKey, HWID_BINDING_TTL_SEC } = await import("../src/lib/sub-access.ts");
 const { claimHwidForOwnApp, handLinkToOwnApp, CLAIMED_HWID_TTL_S } = await import("../src/lib/pair-code-server.ts");
 const { removeProfile } = await import("../src/lib/accounts.ts");
@@ -141,12 +141,29 @@ describe("isOwnAppUa", () => {
     }
   });
 
+  test("every build of the app is ours, and only a store's is a store build", () => {
+    for (const ua of ["Kovra/0.3.46 (Android; play)", OUR_UA]) {
+      assert.equal(isOwnAppUa(ua), true, ua);
+      assert.equal(isStoreAppUa(ua), true, ua);
+    }
+    for (const platform of ["macOS", "Windows", "Linux", "Android"]) {
+      const ua = `Kovra-Desktop/0.3.46 (${platform})`;
+      assert.equal(isOwnAppUa(ua), true, ua);
+      assert.equal(isStoreAppUa(ua), false, ua);
+    }
+  });
+
   test("another client, a lookalike and nothing at all are not", () => {
     for (const ua of [
       HAPP_UA,
       "ProxysVPN/0.3.14 (iOS; appstore)",
-      "Kovra-Desktop/0.3.14 (macOS)",
+      "ProxysVPN-Desktop/0.3.14 (macOS)",
+      "Kovra-Desktop/0.3.14",
+      "Kovra-Desktop/0.3.14 (macOS; appstore)",
+      "Kovra-Desktop/0.3.14 (macOS) extra",
+      "xKovra-Desktop/0.3.14 (macOS)",
       "Kovra/0.3.14 (iOS)",
+      "Kovra/0.3.14 (iOS; x; appstore)",
       "Kovra/0.3.14 (iOS; site)",
       `Mozilla/5.0 ${OUR_UA}`,
       `${OUR_UA} extra`,

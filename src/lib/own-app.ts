@@ -1,15 +1,18 @@
 // src/lib/own-app.ts
 //
-// Whether a request names itself as our own app (the Kovra app for iPhone and
-// iPad), by its User-Agent.
+// Whether a request names itself as our own app (Kovra for iPhone and iPad,
+// Android, macOS, Windows and Linux), by its User-Agent.
 //
-// The app's client sends exactly one shape (`device_id.rs` of the app,
+// The app's client sends one of two shapes (`device_id.rs` of the app,
 // `format_user_agent`; the brand's name from its `brand.rs`):
 //
-//   Kovra/<version> (<platform>; appstore)
+//   Kovra/<version> (<platform>; appstore|play)   a build from a store
+//   Kovra-Desktop/<version> (<platform>)          a build downloaded from us:
+//                                                 the computers and the APK
 //
-// Kovra ships as a store build only: the app refuses to compile its brand for
-// anything but the iPhone, so there is no "Kovra-Desktop" agent to accept.
+// The two answer different questions. Both are our app, and may take a link by
+// a claim (isOwnAppUa). Only the first is a store build, whose texts may not
+// sell (isStoreAppUa, read by lib/client-dist.ts).
 //
 // This is a filter, not a proof: anyone can send a User-Agent. It is used
 // where being wrong in the "yes" direction is bounded by something else - the
@@ -27,12 +30,24 @@
 /** Longer than any User-Agent of ours; a longer one is not ours. */
 const UA_MAX_LENGTH = 512;
 
-const STORE_UA_RE = /^Kovra\/[^\s()]+ \([^()]+;\s*appstore\)$/;
+const STORE_UA_RE = /^Kovra\/[^\s()]+ \([^();]+;\s*(?:appstore|play)\)$/;
+const DIRECT_UA_RE = /^Kovra-Desktop\/[^\s()]+ \([^();]+\)$/;
+
+/** The agent without the spaces around it, or null for one that cannot be ours. */
+function readable(ua: string | null | undefined): string | null {
+  if (typeof ua !== "string") return null;
+  const trimmed = ua.trim();
+  return trimmed === "" || trimmed.length > UA_MAX_LENGTH ? null : trimmed;
+}
 
 /** Whether this User-Agent is one our own app sends. Anything else, an empty or missing one included, is false. */
 export function isOwnAppUa(ua: string | null | undefined): boolean {
-  if (typeof ua !== "string") return false;
-  const trimmed = ua.trim();
-  if (trimmed === "" || trimmed.length > UA_MAX_LENGTH) return false;
-  return STORE_UA_RE.test(trimmed);
+  const agent = readable(ua);
+  return agent !== null && (STORE_UA_RE.test(agent) || DIRECT_UA_RE.test(agent));
+}
+
+/** Whether this User-Agent is one a store build of our app sends. */
+export function isStoreAppUa(ua: string | null | undefined): boolean {
+  const agent = readable(ua);
+  return agent !== null && STORE_UA_RE.test(agent);
 }
