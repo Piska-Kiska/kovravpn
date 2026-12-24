@@ -74,6 +74,7 @@ describe("isStoreClient", () => {
   test("our app's User-Agent alone is enough", () => {
     assert.equal(isStoreClient(headersOf({ "user-agent": OUR_UA })), true);
     assert.equal(isStoreClient(headersOf({ "user-agent": "Kovra/0.3.14 (iPadOS; appstore)" })), true);
+    assert.equal(isStoreClient(headersOf({ "user-agent": "Kovra/0.3.46 (Android; play)" })), true);
   });
 
   test("nobody else is a store build", () => {
@@ -87,6 +88,9 @@ describe("isStoreClient", () => {
       { "user-agent": "ProxysVPN/0.3.14 (iOS; appstore)" },
       { "user-agent": `x ${OUR_UA}` },
       { "user-agent": "v2rayN/7.0" },
+      // Our own build, downloaded from us: the web's texts, not the store's.
+      { "user-agent": "Kovra-Desktop/0.3.46 (Windows)" },
+      { "user-agent": "Kovra-Desktop/0.3.46 (Android)", [CLIENT_DIST_HEADER]: "direct" },
     ]) {
       assert.equal(isStoreClient(headersOf(map)), false, JSON.stringify(map));
     }

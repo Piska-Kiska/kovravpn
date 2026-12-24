@@ -13,12 +13,12 @@
 // neutral copy of them.
 //
 // ── Two markers, either is enough ────────────────────────
-// A store build sends `x-client-dist: appstore` (`DIST_HEADER` in the app's
-// subscription.rs) and a User-Agent of exactly `Kovra/<version> (<platform>;
-// appstore)` (lib/own-app.ts). The header is read first; the User-Agent covers
-// a request that lost its custom headers on the way. `play` is accepted too,
-// so a Google Play build added later gets the same form instead of the web
-// one: there is one set of rules for every store.
+// A store build sends `x-client-dist: appstore` or `play` (`DIST_HEADER` in the
+// app's subscription.rs) and a User-Agent of exactly `Kovra/<version>
+// (<platform>; appstore|play)` (lib/own-app.ts). The header is read first; the
+// User-Agent covers a request that lost its custom headers on the way. There is
+// one set of rules for every store. A build downloaded from us carries neither
+// (`Kovra-Desktop/<version> (<platform>)`) and reads the web's texts.
 //
 // ── Everybody else is untouched ──────────────────────────
 // Happ, v2rayN, sing-box and every other client carry neither marker and get
@@ -28,7 +28,7 @@
 // No imports but lib/own-app.ts, itself import-free: tests load this file
 // under plain Node type stripping.
 
-import { isOwnAppUa } from "./own-app";
+import { isStoreAppUa } from "./own-app";
 
 /** The subset of Headers read here. */
 export interface HeaderLike {
@@ -44,7 +44,7 @@ const STORE_DISTS: ReadonlySet<string> = new Set(["appstore", "play"]);
 /** Whether this request comes from a store build of our app. Never throws. */
 export function isStoreClient(headers: HeaderLike): boolean {
   const dist = (headers.get(CLIENT_DIST_HEADER) ?? "").trim().toLowerCase();
-  return STORE_DISTS.has(dist) || isOwnAppUa(headers.get("user-agent"));
+  return STORE_DISTS.has(dist) || isStoreAppUa(headers.get("user-agent"));
 }
 
 /** The app speaks Russian and English; everything that is not Russian reads English. */

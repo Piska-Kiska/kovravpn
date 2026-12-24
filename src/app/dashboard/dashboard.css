@@ -249,6 +249,11 @@ html:has(.kc-dash) {
 @media (min-width: 768px) { .kc-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
 @media (min-width: 1024px) { .kc-apps { gap: 20px; } }
 .kc-app { display: flex; flex-direction: column; }
+/* Our own app has a row per system: the card takes the whole width, its rows stand in two columns. */
+@media (min-width: 768px) {
+  .kc-app--wide { grid-column: 1 / -1; }
+  .kc-app--wide .kc-linkrows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
 .kc-app-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .kc-app-desc { margin-top: 6px; }
 .kc-linkrows { flex: none; list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--kc-line); }

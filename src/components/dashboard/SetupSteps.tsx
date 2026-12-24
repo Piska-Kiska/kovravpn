@@ -38,6 +38,8 @@ export function SetupSteps({ t, device, instant, subUrl, happUrl, copied, onCopy
   }, []);
 
   const isWindowsExe = device === "windows";
+  /** Our own app is out for these; /apps says how to sign in to it. */
+  const hasKovraApp = device === "iphone" || device === "mac" || device === "windows";
 
   return (
     <section ref={boxRef} className="kc-panel kc-panel--accent kc-setup kc-enter" aria-labelledby="kc-setup-title">
@@ -70,6 +72,11 @@ export function SetupSteps({ t, device, instant, subUrl, happUrl, copied, onCopy
               <ButtonLink variant="quiet" size="sm" href={incyLinkFor(device)} target="_blank" rel="noopener noreferrer">
                 {t.step_incy}
               </ButtonLink>
+              {hasKovraApp ? (
+                <ButtonLink variant="quiet" size="sm" href="/apps" target="_blank" rel="noopener noreferrer">
+                  {t.get_kovra}
+                </ButtonLink>
+              ) : null}
             </div>
           </div>
         </li>

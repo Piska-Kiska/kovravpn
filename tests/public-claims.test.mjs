@@ -48,6 +48,7 @@ const PUBLIC_FILES = [
   "src/app/register/layout.tsx",
   "src/components/GuideArticle.tsx",
   "src/lib/guides.ts",
+  "src/i18n/apps.ts",
   "src/lib/faq-items.ts",
   "src/i18n/legal.ts",
   "src/i18n/dict.ts",
