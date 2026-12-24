@@ -153,8 +153,9 @@ beforeEach(() => {
   registerUuidPoolScripts(mem, poolBody);
   coldInstance();
   delete process.env.KOVRA_UUID_POOL_SIZE;
-  // A paying device, so an answer is never refused for "too few live".
-  setUser(OTHER, [device(DEV, 1)], [plan(1, NOW + 30 * DAY)]);
+  // A paying device, so an answer is never refused for "too few live". Paid by
+  // the real clock too: the endpoint reads that one, not NOW.
+  setUser(OTHER, [device(DEV, 1)], [plan(1, Math.max(NOW, Date.now()) + 30 * DAY)]);
 });
 afterEach(() => {
   delete process.env.KOVRA_UUID_POOL_SIZE;
