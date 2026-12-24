@@ -34,6 +34,11 @@ export const CRYPTO_META: PageMeta = {
   description: `Pay for a VPN in USDT, BTC or other coins and sign up with Telegram - no email, no phone. VLESS + REALITY, from ${FROM_PRICE}/month.`,
 };
 
+export const APPS_META: PageMeta = {
+  title: "Kovra app for iPhone, Mac, Windows and Linux | Kovra",
+  description: "Download the Kovra app for iPhone, iPad, Mac, Windows and Linux. Sign in with a short code from your account, no link to copy.",
+};
+
 /** What a search result shows before it cuts the line. */
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 160;

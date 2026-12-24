@@ -607,8 +607,13 @@ html { scroll-padding-top: 96px; }
     }
   }
 }
-/* the centred section nav collides with the right-hand group below 1024px
-   (longest: ru/fr); tablets keep wordmark, capsule, Sign in and the CTA */
+/* five links centred on the page reach the right-hand group below 1160px
+   (longest: ru), so there they sit midway between it and the wordmark */
+@media (max-width: 1159px) {
+  .kv-nav { position: static; transform: none; gap: 28px; }
+}
+/* below 1024px they do not fit at all; tablets keep the wordmark, capsule,
+   Sign in and the CTA */
 @media (max-width: 1023px) {
   .kv-nav { display: none; }
 }

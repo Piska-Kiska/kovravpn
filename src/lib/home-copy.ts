@@ -21,7 +21,7 @@ import type { FaqItem } from "./faq-items";
 import { DEVICE_ADDON_PRICE, PLAN_PRICES, REFUND_WINDOW_DAYS, usd } from "./plan-prices";
 
 const en = {
-  nav_features: "Features", nav_pricing: "Pricing", nav_faq: "FAQ", nav_guides: "Guides",
+  nav_features: "Features", nav_pricing: "Pricing", nav_faq: "FAQ", nav_guides: "Guides", nav_apps: "Apps",
   nav_signin: "Sign in", nav_get: "Get Started",
   badge: "VPN blocked on this network?",
   hero_t1: "To the network,", hero_t2: "it's just a website.",
@@ -62,7 +62,7 @@ const en = {
   faq_pay_q: "How do I pay?",
   faq_pay_a: "By card, or in crypto: USDT, BTC, ETH and more, with the coin chosen on the payment page. Crypto activates after network confirmation, usually 5-30 minutes, and network fees are added. Three devices cost {p3_12} once for 12 months ({p3_12_mo}/mo); one device costs {p1_12} for 12 months.",
   faq_apps_q: "Which apps work with Kovra?",
-  faq_apps_a: "Happ (recommended) or INCY on iPhone, Android, Mac and Windows. You import one link per device.",
+  faq_apps_a: "Our own Kovra app on iPhone, iPad, Mac, Windows and Linux. On Android and TV, Happ or INCY with your Kovra link.",
   faq_devices_q: "How many devices can I use?",
   faq_devices_a: "A plan covers 1 or 3 devices. Each extra device costs {addon} per 30 days.",
   faq_logs_q: "Do you keep logs?",
@@ -81,7 +81,7 @@ export type HomeDict = typeof en;
 export type HomeKey = keyof HomeDict;
 
 const ru: HomeDict = {
-  nav_features: "Возможности", nav_pricing: "Цена", nav_faq: "Вопросы", nav_guides: "Гайды",
+  nav_features: "Возможности", nav_pricing: "Цена", nav_faq: "Вопросы", nav_guides: "Гайды", nav_apps: "Приложения",
   nav_signin: "Войти", nav_get: "Подключить",
   badge: "Сеть режет соединение?",
   hero_t1: "Для сети", hero_t2: "это просто сайт.",
@@ -122,7 +122,7 @@ const ru: HomeDict = {
   faq_pay_q: "Как оплатить?",
   faq_pay_a: "Картой или криптой: USDT, BTC, ETH и другими монетами, монету выбираете на странице оплаты. Крипта активируется после подтверждения в сети, обычно за 5-30 минут, сетевая комиссия добавляется. Три устройства: {p3_12} разово за 12 месяцев ({p3_12_mo}/мес); одно устройство: {p1_12} за 12 месяцев.",
   faq_apps_q: "Какие приложения подходят?",
-  faq_apps_a: "Happ (рекомендуем) или INCY на iPhone, Android, Mac и Windows. Ссылка импортируется по одной на устройство.",
+  faq_apps_a: "Наше приложение Kovra на iPhone, iPad, Mac, Windows и Linux. На Android и ТВ - Happ или INCY со ссылкой Kovra.",
   faq_devices_q: "Сколько устройств можно использовать?",
   faq_devices_a: "Тариф рассчитан на 1 или 3 устройства. Каждое дополнительное: {addon} за 30 дней.",
   faq_logs_q: "Вы храните логи?",
@@ -138,7 +138,7 @@ const ru: HomeDict = {
 };
 
 const es: HomeDict = {
-  nav_features: "Funciones", nav_pricing: "Precio", nav_faq: "Preguntas", nav_guides: "Guías",
+  nav_features: "Funciones", nav_pricing: "Precio", nav_faq: "Preguntas", nav_guides: "Guías", nav_apps: "Apps",
   nav_signin: "Entrar", nav_get: "Empezar",
   badge: "¿Tu VPN no conecta en esta red?",
   hero_t1: "Para la red,", hero_t2: "es solo un sitio web.",
@@ -179,7 +179,7 @@ const es: HomeDict = {
   faq_pay_q: "¿Cómo pago?",
   faq_pay_a: "Con tarjeta o con cripto: USDT, BTC, ETH y más, eligiendo la moneda en la página de pago. La cripto se activa tras la confirmación de la red, normalmente en 5-30 minutos, y se añaden las comisiones de red. Tres dispositivos cuestan {p3_12} en un solo pago por 12 meses ({p3_12_mo}/mes); un dispositivo, {p1_12} por 12 meses.",
   faq_apps_q: "¿Qué apps funcionan con Kovra?",
-  faq_apps_a: "Happ (recomendada) o INCY en iPhone, Android, Mac y Windows. Importas un enlace por dispositivo.",
+  faq_apps_a: "Nuestra propia app Kovra en iPhone, iPad, Mac, Windows y Linux. En Android y TV, Happ o INCY con tu enlace de Kovra.",
   faq_devices_q: "¿Cuántos dispositivos puedo usar?",
   faq_devices_a: "Un plan cubre 1 o 3 dispositivos. Cada dispositivo extra cuesta {addon} por 30 días.",
   faq_logs_q: "¿Guardan registros?",
@@ -195,7 +195,7 @@ const es: HomeDict = {
 };
 
 const de: HomeDict = {
-  nav_features: "Funktionen", nav_pricing: "Preis", nav_faq: "FAQ", nav_guides: "Guides",
+  nav_features: "Funktionen", nav_pricing: "Preis", nav_faq: "FAQ", nav_guides: "Guides", nav_apps: "Apps",
   nav_signin: "Anmelden", nav_get: "Loslegen",
   badge: "VPN in diesem Netz blockiert?",
   hero_t1: "Für das Netz", hero_t2: "ist es nur eine Website.",
@@ -236,7 +236,7 @@ const de: HomeDict = {
   faq_pay_q: "Wie bezahle ich?",
   faq_pay_a: "Per Karte oder mit Krypto: USDT, BTC, ETH und mehr, die Coin wählst du auf der Zahlungsseite. Krypto wird nach der Netzwerkbestätigung freigeschaltet, meist in 5-30 Minuten, Netzwerkgebühren kommen hinzu. Drei Geräte kosten {p3_12} einmalig für 12 Monate ({p3_12_mo}/Mon.); ein Gerät {p1_12} für 12 Monate.",
   faq_apps_q: "Welche Apps funktionieren mit Kovra?",
-  faq_apps_a: "Happ (empfohlen) oder INCY auf iPhone, Android, Mac und Windows. Du importierst einen Link pro Gerät.",
+  faq_apps_a: "Unsere eigene Kovra-App auf iPhone, iPad, Mac, Windows und Linux. Auf Android und TV Happ oder INCY mit deinem Kovra-Link.",
   faq_devices_q: "Wie viele Geräte kann ich nutzen?",
   faq_devices_a: "Ein Tarif deckt 1 oder 3 Geräte. Jedes weitere Gerät kostet {addon} pro 30 Tage.",
   faq_logs_q: "Speichert ihr Logs?",
@@ -252,7 +252,7 @@ const de: HomeDict = {
 };
 
 const fr: HomeDict = {
-  nav_features: "Fonctions", nav_pricing: "Tarif", nav_faq: "FAQ", nav_guides: "Guides",
+  nav_features: "Fonctions", nav_pricing: "Tarif", nav_faq: "FAQ", nav_guides: "Guides", nav_apps: "Apps",
   nav_signin: "Connexion", nav_get: "Commencer",
   badge: "VPN bloqué sur ce réseau ?",
   hero_t1: "Pour le réseau,", hero_t2: "ce n'est qu'un site web.",
@@ -293,7 +293,7 @@ const fr: HomeDict = {
   faq_pay_q: "Comment payer ?",
   faq_pay_a: "Par carte ou en crypto : USDT, BTC, ETH et plus, la monnaie se choisit sur la page de paiement. La crypto est activée après confirmation du réseau, généralement en 5-30 minutes, et les frais de réseau s'ajoutent. Trois appareils coûtent {p3_12} en une fois pour 12 mois ({p3_12_mo}/mois) ; un appareil, {p1_12} pour 12 mois.",
   faq_apps_q: "Quelles applications fonctionnent avec Kovra ?",
-  faq_apps_a: "Happ (recommandée) ou INCY sur iPhone, Android, Mac et Windows. Vous importez un lien par appareil.",
+  faq_apps_a: "Notre propre app Kovra sur iPhone, iPad, Mac, Windows et Linux. Sur Android et TV, Happ ou INCY avec votre lien Kovra.",
   faq_devices_q: "Combien d'appareils puis-je utiliser ?",
   faq_devices_a: "Une offre couvre 1 ou 3 appareils. Chaque appareil supplémentaire coûte {addon} pour 30 jours.",
   faq_logs_q: "Conservez-vous des journaux ?",

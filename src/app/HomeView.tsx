@@ -183,6 +183,7 @@ export default function HomeView({ countries }: HomeViewProps) {
             <a href="#features">{t.nav_features}</a>
             <a href="#pricing">{t.nav_pricing}</a>
             <a href="#faq">{t.nav_faq}</a>
+            <a href="/apps">{t.nav_apps}</a>
             <a href="/guides">{t.nav_guides}</a>
           </nav>
           <div className="kv-hd-right kh-bar">
@@ -418,6 +419,7 @@ export default function HomeView({ countries }: HomeViewProps) {
             <a href="#features">{t.nav_features}</a>
             <a href="#pricing">{t.nav_pricing}</a>
             <a href="#faq">{t.nav_faq}</a>
+            <a href="/apps">{t.nav_apps}</a>
             <a href="/guides">{t.nav_guides}</a>
             <a href="/vless">{t.foot_vless}</a>
             <a href="/crypto">{t.foot_crypto}</a>

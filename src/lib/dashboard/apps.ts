@@ -1,10 +1,12 @@
 // src/lib/dashboard/apps.ts
-// Download links for the two client apps the dashboard recommends.
+// The apps the dashboard offers: our own (builds: lib/kovra-app.ts) and the
+// two other clients that take a Kovra link.
 // V2RayTun is no longer offered anywhere in the cabinet.
 import type { DashDict } from "@/lib/dash-i18n";
+import { APP_BUILDS, type AppBuildId, type AppSystem } from "../kovra-app";
 import type { DeviceId } from "./devices";
 
-/** Happ: the recommended client (adds the /p/ link in one tap). */
+/** Happ: the client for the systems our own app is not out on (adds the /p/ link in one tap). */
 export const HAPP_LINKS = {
   apple: "https://apps.apple.com/us/app/happ-proxy-utility/id6504287215",
   android: "https://play.google.com/store/apps/details?id=com.happproxy",
@@ -37,12 +39,58 @@ export const V2RAYTUN_LINKS = {
 
 export interface AppRow {
   key: string;
-  labelKey: keyof Pick<DashDict, "dl_apple" | "dl_android_tv" | "dl_windows" | "dl_incy_other">;
+  labelKey: keyof Pick<
+    DashDict,
+    | "dl_apple"
+    | "dl_android_tv"
+    | "dl_windows"
+    | "dl_incy_other"
+    | "dl_iphone"
+    | "dl_mac_arm"
+    | "dl_mac_intel"
+    | "dl_win_x64"
+    | "dl_win_arm"
+    | "dl_linux_deb"
+    | "dl_linux_appimage"
+  >;
   href: string;
   /** Platforms this row serves; the user's platform row is listed first. */
   platforms: readonly DeviceId[];
   /** Direct installer download rather than a store page. */
   download?: boolean;
+}
+
+const KOVRA_LABELS: Readonly<Record<AppBuildId, AppRow["labelKey"]>> = {
+  iphone: "dl_iphone",
+  "mac-arm": "dl_mac_arm",
+  "mac-intel": "dl_mac_intel",
+  "win-x64": "dl_win_x64",
+  "win-arm": "dl_win_arm",
+  "linux-deb": "dl_linux_deb",
+  "linux-appimage": "dl_linux_appimage",
+};
+
+/** The device type a build is for; the cabinet has no Linux device of its own. */
+const KOVRA_DEVICES: Readonly<Record<AppSystem, readonly DeviceId[]>> = {
+  iphone: ["iphone"],
+  mac: ["mac"],
+  windows: ["windows"],
+  linux: [],
+  android: ["android"],
+};
+
+/** Our own app, a row per build that is out. */
+export const KOVRA_ROWS: readonly AppRow[] = APP_BUILDS.map((b) => ({
+  key: `kovra-${b.id}`,
+  labelKey: KOVRA_LABELS[b.id],
+  href: b.href,
+  platforms: KOVRA_DEVICES[b.system],
+  download: b.file !== null,
+}));
+
+/** Our app is out for this device type, or the type is not known. O(n). */
+export function kovraFirst(platform: DeviceId | null): boolean {
+  return platform === null || KOVRA_ROWS.some((r) => r.platforms.includes(platform));
 }
 
 export const HAPP_ROWS: readonly AppRow[] = [
