@@ -39,6 +39,11 @@ export const APPS_META: PageMeta = {
   description: "Download the Kovra app for iPhone, iPad, Mac, Windows and Linux. Sign in with a short code from your account, no link to copy.",
 };
 
+export const ROUTER_META: PageMeta = {
+  title: "Kovra for OpenWrt routers: install and sign in | Kovra",
+  description: "Install Kovra on an OpenWrt router with one command: the whole home network goes through it. OpenWrt 24.10 or newer, ARM64 or x86-64.",
+};
+
 /** What a search result shows before it cuts the line. */
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 160;

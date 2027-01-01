@@ -18,6 +18,7 @@
 
 import type { Lang } from "@/i18n/dict";
 import type { FaqItem } from "./faq-items";
+import { features } from "./features";
 import { DEVICE_ADDON_PRICE, PLAN_PRICES, REFUND_WINDOW_DAYS, usd } from "./plan-prices";
 
 const en = {
@@ -72,6 +73,7 @@ const en = {
   faq_apps_a: "Our own Kovra app on iPhone, iPad, Mac, Windows and Linux. On Android and TV, Happ or INCY with your Kovra link.",
   faq_devices_q: "How many devices can I use?",
   faq_devices_a: "A plan covers 1 or 3 devices. Each extra device costs {addon} per 30 days.",
+  faq_devices_router: "A router needs the router plan of its own: device plans and extra slots do not cover it.",
   faq_logs_q: "Do you keep logs?",
   faq_logs_a: "We keep what billing needs: per-account traffic totals and last-connection time, plus the data listed in our Privacy Policy.",
   faq_renew_q: "Does Kovra renew automatically?",
@@ -139,6 +141,7 @@ const ru: HomeDict = {
   faq_apps_a: "Наше приложение Kovra на iPhone, iPad, Mac, Windows и Linux. На Android и ТВ - Happ или INCY со ссылкой Kovra.",
   faq_devices_q: "Сколько устройств можно использовать?",
   faq_devices_a: "Тариф рассчитан на 1 или 3 устройства. Каждое дополнительное: {addon} за 30 дней.",
+  faq_devices_router: "Для роутера нужен свой тариф: тарифы на устройства и дополнительные слоты его не покрывают.",
   faq_logs_q: "Вы храните логи?",
   faq_logs_a: "Мы храним то, что нужно для оплаты: объём трафика на аккаунт и время последнего подключения, а также данные, перечисленные в Политике конфиденциальности.",
   faq_renew_q: "Продлевается ли Kovra автоматически?",
@@ -203,6 +206,7 @@ const es: HomeDict = {
   faq_apps_a: "Nuestra propia app Kovra en iPhone, iPad, Mac, Windows y Linux. En Android y TV, Happ o INCY con tu enlace de Kovra.",
   faq_devices_q: "¿Cuántos dispositivos puedo usar?",
   faq_devices_a: "Un plan cubre 1 o 3 dispositivos. Cada dispositivo extra cuesta {addon} por 30 días.",
+  faq_devices_router: "Un router necesita su propio plan de router: los planes para dispositivos y los espacios extra no lo cubren.",
   faq_logs_q: "¿Guardan registros?",
   faq_logs_a: "Guardamos lo que exige el cobro: el volumen de tráfico por cuenta y la hora de la última conexión, además de los datos indicados en nuestra Política de privacidad.",
   faq_renew_q: "¿Kovra se renueva automáticamente?",
@@ -267,6 +271,7 @@ const de: HomeDict = {
   faq_apps_a: "Unsere eigene Kovra-App auf iPhone, iPad, Mac, Windows und Linux. Auf Android und TV Happ oder INCY mit deinem Kovra-Link.",
   faq_devices_q: "Wie viele Geräte kann ich nutzen?",
   faq_devices_a: "Ein Tarif deckt 1 oder 3 Geräte. Jedes weitere Gerät kostet {addon} pro 30 Tage.",
+  faq_devices_router: "Ein Router braucht seinen eigenen Router-Tarif: Gerätetarife und Zusatzplätze gelten dafür nicht.",
   faq_logs_q: "Speichert ihr Logs?",
   faq_logs_a: "Wir speichern, was die Abrechnung braucht: das Datenvolumen pro Konto und den Zeitpunkt der letzten Verbindung, dazu die in unserer Datenschutzerklärung genannten Daten.",
   faq_renew_q: "Verlängert sich Kovra automatisch?",
@@ -331,6 +336,7 @@ const fr: HomeDict = {
   faq_apps_a: "Notre propre app Kovra sur iPhone, iPad, Mac, Windows et Linux. Sur Android et TV, Happ ou INCY avec votre lien Kovra.",
   faq_devices_q: "Combien d'appareils puis-je utiliser ?",
   faq_devices_a: "Une offre couvre 1 ou 3 appareils. Chaque appareil supplémentaire coûte {addon} pour 30 jours.",
+  faq_devices_router: "Un routeur a besoin de son propre forfait routeur : les forfaits pour appareils et les emplacements supplémentaires ne le couvrent pas.",
   faq_logs_q: "Conservez-vous des journaux ?",
   faq_logs_a: "Nous conservons ce que la facturation exige : le volume de trafic par compte et l'heure de la dernière connexion, ainsi que les données listées dans notre Politique de confidentialité.",
   faq_renew_q: "Kovra se renouvelle-t-il automatiquement ?",
@@ -393,5 +399,13 @@ export const HOME_FAQ_KEYS = ["blocked", "email", "pay", "apps", "devices", "log
 
 export function homeFaq(lang: Lang): FaqItem[] {
   const copy = homeCopyFor(lang);
-  return HOME_FAQ_KEYS.map((key) => ({ q: copy[`faq_${key}_q`], a: copy[`faq_${key}_a`] }));
+  return HOME_FAQ_KEYS.map((key) => ({
+    q: copy[`faq_${key}_q`],
+    a: key === "devices" ? withRouterNote(copy[`faq_${key}_a`], copy.faq_devices_router) : copy[`faq_${key}_a`],
+  }));
+}
+
+/** An answer about device plans: the router's own plan is named only while it is on sale. */
+export function withRouterNote(answer: string, note: string): string {
+  return features.routerInstallUrl === null ? answer : `${answer} ${note}`;
 }

@@ -17,7 +17,7 @@
 // pages to it.
 
 import type { FaqItem } from "./faq-items";
-import { homeCopyFor } from "./home-copy";
+import { homeCopyFor, withRouterNote } from "./home-copy";
 import { DEVICE_ADDON_PRICE, PLAN_PRICES, REFUND_WINDOW_DAYS, usd } from "./plan-prices";
 
 const home = homeCopyFor("en");
@@ -110,7 +110,10 @@ export const VLESS_FAQ: readonly FaqItem[] = [
   },
   {
     q: "Can I use one link on two devices?",
-    a: `No. Each link is bound to one device. A plan covers 1 or 3 devices, and an extra device costs ${PRICES.extraDevice} per 30 days.`,
+    a: withRouterNote(
+      `No. Each link is bound to one device. A plan covers 1 or 3 devices, and an extra device costs ${PRICES.extraDevice} per 30 days.`,
+      home.faq_devices_router,
+    ),
   },
   {
     q: "Is REALITY detectable?",

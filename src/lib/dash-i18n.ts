@@ -248,6 +248,9 @@ export interface DashDict {
   router_until: Str;
   router_ended: Str;
   router_own_plan: Str;
+  router_taken: Str;
+  router_add: Str;
+  router_slot_free: Str;
   // ── apps ──
   apps_title: Str;
   apps_recommended: Str;
@@ -631,6 +634,9 @@ const en: DashDict = {
   router_until: "Router: active until {date}",
   router_ended: "Router: plan ended {date}",
   router_own_plan: "Own plan",
+  router_taken: "One router per account",
+  router_add: "Set up a router",
+  router_slot_free: "Router slot free",
 
   apps_title: "Get the app",
   apps_recommended: "Recommended",
@@ -1011,6 +1017,9 @@ const ru: DashDict = {
   router_until: "Роутер: активен до {date}",
   router_ended: "Роутер: тариф закончился {date}",
   router_own_plan: "Свой тариф",
+  router_taken: "Один роутер на аккаунт",
+  router_add: "Настроить роутер",
+  router_slot_free: "Свободно место для роутера",
 
   apps_title: "Приложения",
   apps_recommended: "Рекомендуем",
@@ -1386,6 +1395,9 @@ const es: DashDict = {
   router_until: "Router: activo hasta el {date}",
   router_ended: "Router: el plan terminó el {date}",
   router_own_plan: "Plan propio",
+  router_taken: "Un router por cuenta",
+  router_add: "Configurar un router",
+  router_slot_free: "Espacio para router libre",
 
   apps_title: "Descarga la app",
   apps_recommended: "Recomendada",
@@ -1761,6 +1773,9 @@ const de: DashDict = {
   router_until: "Router: aktiv bis {date}",
   router_ended: "Router: Tarif endete am {date}",
   router_own_plan: "Eigener Tarif",
+  router_taken: "Ein Router pro Konto",
+  router_add: "Router einrichten",
+  router_slot_free: "Platz für den Router frei",
 
   apps_title: "App herunterladen",
   apps_recommended: "Empfohlen",
@@ -2136,6 +2151,9 @@ const fr: DashDict = {
   router_until: "Routeur : actif jusqu’au {date}",
   router_ended: "Routeur : forfait terminé le {date}",
   router_own_plan: "Forfait dédié",
+  router_taken: "Un routeur par compte",
+  router_add: "Configurer un routeur",
+  router_slot_free: "Emplacement routeur libre",
 
   apps_title: "Télécharger l’app",
   apps_recommended: "Recommandée",

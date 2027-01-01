@@ -384,7 +384,11 @@ export default function HomeView({ countries }: HomeViewProps) {
 
                 <ul className="kv-list">
                   {planFeatures.map((p) => (
-                    <li key={p}><ICheck />{p}</li>
+                    <li key={p}>
+                      <ICheck />
+                      {/* What a router has to be is worth checking before paying: the page says how. */}
+                      {p === t.plan4_router_need ? <a className="kv-feat-link" href="/router">{p}</a> : p}
+                    </li>
                   ))}
                 </ul>
                 <a className="k-btn k-btn-gold" href="/register">{t.price_btn}<IArrow /></a>

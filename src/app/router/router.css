@@ -1,0 +1,43 @@
+/* src/app/router/router.css — the router page. It stands on /apps' frame
+   (.ka, apps.css); here is only what that page does not have. Prefix .kr. */
+
+/* ── Kovra's page on the router: a picture of it, always dark ── */
+.kr-shot { overflow: hidden; border: 1px solid var(--k-border-hover); border-radius: 12px; background: #050506; box-shadow: var(--k-shadow); }
+.kr-shot img { display: block; width: 100%; height: auto; }
+.kr .ka-hero { padding-bottom: 112px; }
+.kr .ka-file { max-width: 46ch; min-height: 0; }
+
+/* ── Steps ── */
+.kr-install { scroll-margin-top: 72px; border-top: 1px solid var(--k-border); border-bottom: 1px solid var(--k-border); background: var(--k-bg-alt); }
+.kr-install .ka-wrap { padding-top: 104px; padding-bottom: 104px; }
+.kr-install .ka-steps { border-bottom: 1px solid var(--k-border); }
+.kr-install .ka-steps li { grid-template-columns: 64px minmax(0, 1fr); padding: 28px 0; }
+.kr-install .ka-steps h3 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
+.kr-install .ka-steps p { margin: 8px 0 0; max-width: 62ch; color: var(--k-text-2); font-size: 16px; line-height: 1.55; }
+.kr-know { padding-top: 112px; }
+.kr-nowrap { white-space: nowrap; }
+
+/* ── A command to copy ── */
+.ka .kr-cmd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; max-width: 864px; margin-top: 16px; padding: 6px 6px 6px 16px; border: 1px solid var(--k-border-hover); border-radius: 10px; background: var(--k-bg); }
+.ka .kr-cmd code { display: block; width: auto; margin: 0; padding: 8px 0; overflow-wrap: anywhere; color: var(--k-text); font-family: var(--k-mono); font-size: 13.5px; line-height: 1.5; }
+.kr-cmd button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--k-text-2); font: 500 14px/1 var(--k-font); cursor: pointer; transition: color 0.25s ease; }
+.kr-cmd button:hover { color: var(--k-text); }
+.kr-cmd button:focus-visible { outline: 2px solid var(--k-text); outline-offset: -2px; }
+.kr-cmd-msg { grid-column: 1 / -1; color: var(--k-text-2); font-size: 14px; }
+.kr-cmd-msg:not(:empty) { padding: 0 10px 8px 0; }
+
+.kr-files { list-style: none; margin: 14px 0; padding: 0; font-family: var(--k-mono); font-size: 13px; line-height: 2; overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+  .kr .ka-hero { padding-bottom: 88px; }
+  .kr-install .ka-wrap { padding-top: 80px; padding-bottom: 80px; }
+  .kr-know { padding-top: 88px; }
+}
+@media (max-width: 620px) {
+  .kr-install .ka-steps li { grid-template-columns: 36px minmax(0, 1fr); padding: 24px 0; }
+  .ka .kr-cmd { grid-template-columns: minmax(0, 1fr); padding: 6px 14px 4px; }
+  .kr-cmd button { justify-self: start; margin-left: -14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kr-cmd button { transition: none; }
+}

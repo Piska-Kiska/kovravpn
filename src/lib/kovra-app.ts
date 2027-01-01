@@ -12,7 +12,7 @@
 export const APP_VERSION = "0.3.46";
 
 /** Where the files are kept: the releases of this site's own repository. */
-const RELEASE_FILES = "https://github.com/Piska-Kiska/kovravpn/releases/download";
+export const RELEASE_FILES = "https://github.com/Piska-Kiska/kovravpn/releases/download";
 
 /** Apple's public invitation to the test builds for iPhone and iPad. */
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/n58An6g7";
