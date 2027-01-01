@@ -250,6 +250,7 @@ export interface DashDict {
   router_own_plan: Str;
   router_taken: Str;
   router_sale_off: Str;
+  router_no_renew: Str;
   router_add: Str;
   router_slot_free: Str;
   // ── apps ──
@@ -637,6 +638,7 @@ const en: DashDict = {
   router_own_plan: "Own plan",
   router_taken: "One router per account",
   router_sale_off: "The router plan is not on sale right now. The plans below are for phones, computers and TVs, not for a router.",
+  router_no_renew: "The router plan is not on sale right now, so it cannot be renewed.",
   router_add: "Set up a router",
   router_slot_free: "Router slot free",
 
@@ -1021,6 +1023,7 @@ const ru: DashDict = {
   router_own_plan: "Свой тариф",
   router_taken: "Один роутер на аккаунт",
   router_sale_off: "Тариф для роутера сейчас не продаётся. Тарифы ниже подходят телефонам, компьютерам и ТВ, но не роутеру.",
+  router_no_renew: "Тариф для роутера сейчас не продаётся, продлить его нельзя.",
   router_add: "Настроить роутер",
   router_slot_free: "Свободно место для роутера",
 
@@ -1400,6 +1403,7 @@ const es: DashDict = {
   router_own_plan: "Plan propio",
   router_taken: "Un router por cuenta",
   router_sale_off: "El plan para router no está a la venta en este momento. Los planes de abajo son para teléfonos, ordenadores y TV, no para un router.",
+  router_no_renew: "El plan para router no está a la venta en este momento y no se puede renovar.",
   router_add: "Configurar un router",
   router_slot_free: "Espacio para router libre",
 
@@ -1779,6 +1783,7 @@ const de: DashDict = {
   router_own_plan: "Eigener Tarif",
   router_taken: "Ein Router pro Konto",
   router_sale_off: "Der Router-Tarif wird gerade nicht verkauft. Die Tarife unten sind für Handys, Computer und TV, nicht für einen Router.",
+  router_no_renew: "Der Router-Tarif wird gerade nicht verkauft und lässt sich nicht verlängern.",
   router_add: "Router einrichten",
   router_slot_free: "Platz für den Router frei",
 
@@ -2158,6 +2163,7 @@ const fr: DashDict = {
   router_own_plan: "Forfait dédié",
   router_taken: "Un routeur par compte",
   router_sale_off: "Le forfait routeur n’est pas en vente en ce moment. Les forfaits ci-dessous sont pour téléphones, ordinateurs et TV, pas pour un routeur.",
+  router_no_renew: "Le forfait routeur n’est pas en vente en ce moment et ne peut pas être renouvelé.",
   router_add: "Configurer un routeur",
   router_slot_free: "Emplacement routeur libre",
 

@@ -86,11 +86,12 @@ export function routerPickable(routersOn: boolean, routerOffered: boolean, route
 }
 
 /**
- * Whether to say that the router plan is not on sale: to a person who has or
- * had one and came to renew it, where only plans for other devices are left.
+ * Whether to say that the router plan is not on sale: to a person who has one,
+ * or whose router is still in the cabinet (the server names no date of a plan
+ * that has ended), where only plans for other devices are left to renew.
  */
-export function routerSaleStopped(account: AccountData | null, routerOffered: boolean): boolean {
-  return !routerOffered && (account?.router?.maxExpiry ?? 0) > 0;
+export function routerSaleStopped(account: AccountData | null, profiles: readonly Profile[], routerOffered: boolean): boolean {
+  return !routerOffered && ((account?.router?.maxExpiry ?? 0) > 0 || profiles.some(isRouterProfile));
 }
 
 /** A router slot counts only while the router can be picked. */

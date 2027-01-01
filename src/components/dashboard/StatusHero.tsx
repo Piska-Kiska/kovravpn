@@ -25,6 +25,8 @@ export interface StatusHeroProps {
   total: number;
   /** A second line under the date: the router plan beside an ordinary one. */
   note: string | null;
+  /** False when there is nothing to buy or renew: the plan shown is not on sale. */
+  withAction: boolean;
   onNavigate(target: NavTarget): void;
 }
 
@@ -54,7 +56,7 @@ function SlotMeter({ t, used, total }: { t: DashDict; used: number; total: numbe
   );
 }
 
-export function StatusHero({ t, lang, state, planLabel, days, date, used, total, note, onNavigate }: StatusHeroProps) {
+export function StatusHero({ t, lang, state, planLabel, days, date, used, total, note, withAction, onNavigate }: StatusHeroProps) {
   const wide = useMediaQuery("(min-width: 768px)");
   const rise = useRise();
   const r = rise(0);
@@ -106,17 +108,19 @@ export function StatusHero({ t, lang, state, planLabel, days, date, used, total,
 
         {live && total > 0 ? <SlotMeter t={t} used={used} total={total} /> : null}
 
-        <div className="kc-hero-cta">
-          {state === "active" ? (
-            <HashLink to="plan" onNavigate={onNavigate} variant="ghost">
-              {t.renew}
-            </HashLink>
-          ) : (
-            <HashLink to="plan" onNavigate={onNavigate} variant="cta">
-              {state === "none" ? t.choose_plan_cta : t.renew}
-            </HashLink>
-          )}
-        </div>
+        {withAction ? (
+          <div className="kc-hero-cta">
+            {state === "active" ? (
+              <HashLink to="plan" onNavigate={onNavigate} variant="ghost">
+                {t.renew}
+              </HashLink>
+            ) : (
+              <HashLink to="plan" onNavigate={onNavigate} variant="cta">
+                {state === "none" ? t.choose_plan_cta : t.renew}
+              </HashLink>
+            )}
+          </div>
+        ) : null}
       </div>
     </section>
   );

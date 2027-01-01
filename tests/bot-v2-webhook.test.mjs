@@ -24,6 +24,9 @@ process.env.TELEGRAM_WEBHOOK_SECRET = ["kovra", "v2", "test", "secret"].join("-"
 process.env.TELEGRAM_BOT_TOKEN = ["222222222", "KOVRA-v2-test-token"].join(":");
 process.env.NEXT_PUBLIC_SITE_ORIGIN = "https://kovra.test";
 process.env.INTERNAL_API_KEY = "kovra-test-internal";
+// The router plan is on sale; with the sale stopped: router-sale-off.test.mjs.
+process.env.NEXT_PUBLIC_ROUTER_INSTALL_URL = "https://kovra.test/router";
+delete process.env.NEXT_PUBLIC_ROUTER_SALE;
 delete process.env.KOVRA_STATIC_PANELS;
 delete process.env.KOVRA_BOT_V2_ALL;
 

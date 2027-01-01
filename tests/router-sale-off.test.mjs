@@ -7,13 +7,15 @@
 //
 // Ids and tokens are made up.
 
-import { test, describe, beforeEach } from "node:test";
+import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 process.env.NEXT_PUBLIC_ROUTER_INSTALL_URL = "https://kovra.test/router";
 process.env.NEXT_PUBLIC_ROUTER_SALE = " Off ";
-process.env.TELEGRAM_BOT_TOKEN = "";
+process.env.TELEGRAM_BOT_TOKEN = ["333333333", "KOVRA-sale-off-test"].join(":");
+process.env.CRON_SECRET = "kovra-test-cron";
+delete process.env.KOVRA_BOT_V2_ALL;
 process.env.PLATEGA_MERCHANT_ID = ["test", "merchant"].join("-");
 process.env.PLATEGA_SECRET = ["test", "platega", "secret"].join("-");
 
@@ -36,6 +38,10 @@ const { NextRequest } = await import("next/server");
 const { POST: accountPost } = await import("../src/app/api/account/route.ts");
 const { POST: subscribe } = await import("../src/app/api/subscribe/route.ts");
 const { POST: platega } = await import("../src/app/api/platega/create/route.ts");
+const { GET: cron } = await import("../src/app/api/cron/expiry-check/route.ts");
+const { V2_DICTS } = await import("../src/lib/bot-v2/i18n.ts");
+const { deviceScreen } = await import("../src/lib/bot-v2/screens.ts");
+const { resetBotV2Cache, BOT_V2_SET } = await import("../src/lib/bot-v2/gate.ts");
 
 const USER = "tg_100000002";
 const LANGS = ["en", "ru", "es", "de", "fr"];
@@ -119,18 +125,37 @@ describe("a router that is paid for goes on", () => {
 
 describe("what people are told", () => {
   test("whoever had a router plan learns it is not sold, the others see nothing", () => {
-    const withRouter = { router: { slots: 0, hasActive: false, maxExpiry: 1, nextExpiry: 0, daysRemaining: 0 } };
-    assert.equal(plans.routerSaleStopped(withRouter, false), true);
-    assert.equal(plans.routerSaleStopped(withRouter, true), false);
-    assert.equal(plans.routerSaleStopped({}, false), false);
-    assert.equal(plans.routerSaleStopped(null, false), false);
-    assert.match(read("components/dashboard/PlanView.tsx"), /routerSaleStopped\(account, pricing\.router !== undefined\) \? <Notice tone="info">\{t\.router_sale_off\}/);
+    const running = { router: { slots: 1, hasActive: true, maxExpiry: Date.now() + 1000, nextExpiry: 0, daysRemaining: 0 } };
+    const phone = [{ uuid: "p", deviceType: "iphone" }];
+    const router = [{ uuid: "r", deviceType: "router" }];
+    assert.equal(plans.routerSaleStopped(running, [], false), true);
+    assert.equal(plans.routerSaleStopped(running, router, true), false);
+    assert.equal(plans.routerSaleStopped({}, phone, false), false);
+    assert.equal(plans.routerSaleStopped(null, [], false), false);
+    assert.match(read("components/dashboard/PlanView.tsx"), /routerSaleStopped\(account, p\.profiles, pricing\.router !== undefined\) \? <Notice tone="info">\{t\.router_sale_off\}/);
+  });
+
+  test("so does whoever's router plan has ended: the server names no date of it", async () => {
+    mem.store.set(`subs:${USER}`, JSON.stringify([{ id: "r", kind: "router", slots: 1, createdAt: 1, expiresAt: Date.now() - 86_400_000 }]));
+    mem.store.set(`profiles:${USER}`, JSON.stringify([{ uuid: "0a1b2c3d-0000-4000-8000-000000000001", clientEmail: "k_r", vlessUrl: "", createdAt: 1, deviceType: "router", subToken: "tokR" }]));
+    const a = await (await post(accountPost, "/api/account", {})).json();
+    assert.equal(a.account.router.maxExpiry, 0);
+    assert.equal(a.profiles.length, 1);
+    assert.equal(plans.routerSaleStopped(a.account, a.profiles, a.pricing.router !== undefined), true);
+  });
+
+  test("the cabinet has no button that would lead a router to plans for phones", () => {
+    assert.match(read("components/dashboard/DashboardView.tsx"), /const heroNoRenew = heroRouter && !routerOffered;/);
+    assert.match(read("components/dashboard/DashboardView.tsx"), /withAction=\{!heroNoRenew\}/);
+    assert.match(read("components/dashboard/StatusHero.tsx"), /\{withAction \? \(\s*<div className="kc-hero-cta">/);
+    assert.match(read("components/dashboard/DeviceCard.tsx"), /\) : \(\s*<p className="kc-small kc-dev-note">\{t\.router_no_renew\}<\/p>/);
   });
 
   test("the router page says it in place of the prices", () => {
     assert.match(read("components/RouterView.tsx"), /\{onSale \? price : d\.saleOff\}/);
     for (const lang of LANGS) {
-      for (const text of [ROUTER[lang].saleOff, DASH_DICT[lang].router_sale_off]) {
+      const bot = V2_DICTS[lang];
+      for (const text of [ROUTER[lang].saleOff, ROUTER[lang].addOffB, DASH_DICT[lang].router_sale_off, DASH_DICT[lang].router_no_renew, bot["dev.routerPausedOff"], bot["nt.expiringRouterOff"], bot["nt.expiredRouterOff"]]) {
         assert.ok(text.length > 20, lang);
         assert.doesNotMatch(text, /—|–|VPN/, lang);
       }
@@ -148,6 +173,60 @@ describe("what people are told", () => {
     for (const path of ["app/HomeView.tsx", "app/sitemap.ts", "components/AppsView.tsx", "components/RouterView.tsx", "lib/home-copy.ts"]) {
       assert.match(read(path), /features\.routerOnSale/, path);
       assert.doesNotMatch(read(path), /features\.routerInstallUrl/, path);
+    }
+  });
+});
+
+describe("the bot does not ask to renew what is not sold", () => {
+  const CHAT = 100000002;
+  const ASKS = /\brenew (it|the)|продлите|renuév|renueva|verlängere|renouvelez/i;
+  const realFetch = globalThis.fetch;
+  let sent = [];
+  beforeEach(() => {
+    sent = [];
+    resetBotV2Cache();
+    mem.store.set(`user:${USER}`, JSON.stringify({ authMethod: "telegram", telegramId: CHAT, createdAt: 1 }));
+    globalThis.fetch = async (url, init) => {
+      assert.match(String(url), /^https:\/\/api\.telegram\.org\//);
+      sent.push(JSON.parse(String(init?.body ?? "{}")));
+      return Response.json({ ok: true, result: { message_id: 1 } });
+    };
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+  const remind = async (days) => {
+    mem.store.set(`subs:${USER}`, JSON.stringify([{ id: "r", kind: "router", slots: 1, createdAt: 1, expiresAt: Date.now() + days * 86_400_000 }]));
+    const res = await cron(new NextRequest("https://kovra.test/api/cron/expiry-check", { headers: { authorization: "Bearer kovra-test-cron" } }));
+    assert.equal(res.status, 200);
+    assert.equal(sent.length, 1);
+    return sent[0].text;
+  };
+
+  test("the reminders of the old interface", async () => {
+    for (const days of [0.5, -1]) {
+      const text = await remind(days);
+      assert.match(text, /not on sale right now/);
+      assert.doesNotMatch(text, ASKS);
+      sent = [];
+    }
+  });
+
+  test("the reminders of the new one", async () => {
+    await mem.redis.sadd(BOT_V2_SET, String(CHAT));
+    resetBotV2Cache();
+    const first = (key) => V2_DICTS.en[key].split("\n")[1];
+    assert.ok((await remind(0.5)).includes(first("nt.expiringRouterOff")));
+    sent = [];
+    assert.ok((await remind(-1)).includes(first("nt.expiredRouterOff")));
+  });
+
+  test("the screen of a paused router, in every language", () => {
+    const view = { lang: "en", activeUntil: 0, activeSlots: 0, routerUntil: 0, balanceCents: 0, devices: [] };
+    for (const lang of LANGS) {
+      const screen = deviceScreen(view, { uuid: "0a1b2c3d-0000-4000-8000-000000000001", kind: "router", label: "Router" }, lang);
+      assert.ok(screen.text.includes(V2_DICTS[lang]["dev.routerPausedOff"]), lang);
+      for (const key of ["dev.routerPausedOff", "nt.expiringRouterOff", "nt.expiredRouterOff"]) assert.doesNotMatch(V2_DICTS[lang][key], ASKS, `${lang} ${key}`);
     }
   });
 });

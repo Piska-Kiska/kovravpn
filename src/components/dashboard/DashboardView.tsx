@@ -988,8 +988,11 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
   const routerAccess = account?.router ?? NO_ROUTER_ACCESS;
   const heroRouter = account !== null && !account.hasActive && routerAccess.hasActive;
   const heroClock = heroRouter ? routerAccess : account;
-  const heroNote =
-    heroRouter || routerAccess.maxExpiry === 0
+  // Only a router plan runs and it is not sold: "Renew" would lead to plans for phones.
+  const heroNoRenew = heroRouter && !routerOffered;
+  const heroNote = heroNoRenew
+    ? t.router_no_renew
+    : heroRouter || routerAccess.maxExpiry === 0
       ? null
       : fmt(routerAccess.hasActive ? t.router_until : t.router_ended, { date: fmtDate(routerAccess.maxExpiry, lang) });
   const hState = heroState(heroClock, nowTs);
@@ -1162,6 +1165,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
           used={heroRouter ? routerRoom.used : deviceRoom.used}
           total={heroRouter ? routerRoom.slots : deviceRoom.slots}
           note={heroNote}
+          withAction={!heroNoRenew}
           onNavigate={(target) => (heroRouter && routerOffered && target === "plan" ? toRouterPlan() : navigate(target))}
         />
         <DevicesSection
@@ -1211,6 +1215,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
         lang={lang}
         pricing={pricing}
         account={account}
+        profiles={profiles}
         activeKind={activePlanKind}
         effectiveKind={effectiveKind}
         term={term}

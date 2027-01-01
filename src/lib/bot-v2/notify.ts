@@ -16,6 +16,7 @@
 import { getUserRecord } from "../accounts";
 import { resolveLang, type BotLang } from "../bot-i18n";
 import { getBalanceCents } from "../bot-wallet";
+import { features } from "../features";
 import { fetchWithTimeout } from "../fetch-timeout";
 import { DEVICE_ADDON_DAYS, REFERRAL_REWARD_DAYS, type ParsedOrder, type PlanKind, type Term } from "../subscriptions";
 import { cb } from "./callbacks";
@@ -88,12 +89,12 @@ export function renderNotice(notice: UserNotice, lang: BotLang, pendingPay: Pend
       return { text: tr("nt.ref", lang, { days: REFERRAL_REWARD_DAYS }), kb: [devices, open] };
     case "expiring":
       return {
-        text: tr(notice.router ? "nt.expiringRouter" : "nt.expiring", lang, { hours: Math.max(1, Math.round(notice.hoursLeft)) }),
+        text: tr(notice.router ? (features.routerOnSale ? "nt.expiringRouter" : "nt.expiringRouterOff") : "nt.expiring", lang, { hours: Math.max(1, Math.round(notice.hoursLeft)) }),
         kb: notice.router ? [open] : [renew, open],
       };
     case "expired":
       return notice.router
-        ? { text: tr("nt.expiredRouter", lang), kb: [open] }
+        ? { text: tr(features.routerOnSale ? "nt.expiredRouter" : "nt.expiredRouterOff", lang), kb: [open] }
         : { text: tr("nt.expired", lang), kb: [renew, open] };
   }
 }

@@ -14,6 +14,7 @@ import { PLAN_PRICES, DEVICE_ADDON_PRICE, REFERRAL_REWARD_DAYS, type DevicePlanK
 import { productPriceCents } from "../wallet-purchase";
 import type { TopupMethod } from "../wallet-topup";
 import type { LavaMethodId } from "../lava-methods";
+import { features } from "../features";
 import { cb, DEVICE_KINDS, type AppDeviceKind, type DeviceKind, type Origin, type ProductKey, type V2Action, type LavaCurrencyChoice } from "./callbacks";
 import { escapeHtml, fmtDate, fmtUsd, fmtUsdShort, tr, type V2Key } from "./i18n";
 import {
@@ -321,7 +322,7 @@ export function deviceScreen(v: AccountView, d: DeviceDetail, lang: BotLang, not
   const until = d.until && d.until > 0 ? d.until : router ? (v.routerUntil ?? 0) : v.activeUntil;
   // A router's plan is chosen in the cabinet, so its screen names no button of the bot's own plans.
   const status = router
-    ? [runs && !noSlot ? tr("dev.active", lang, { date: fmtDate(until, lang) }) : tr("dev.routerPaused", lang)]
+    ? [runs && !noSlot ? tr("dev.active", lang, { date: fmtDate(until, lang) }) : tr(features.routerOnSale ? "dev.routerPaused" : "dev.routerPausedOff", lang)]
     : !runs
       ? [tr("dev.paused", lang)]
       : noSlot

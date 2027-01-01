@@ -28,10 +28,14 @@ export interface RouterDoc {
   readonly fitH: string;
   readonly fit: readonly { readonly t: string; readonly b: string }[];
   readonly checkT: string;
+  /** The same while the plan is not on sale. */
+  readonly checkOffT: string;
   readonly checkB: string;
   readonly installH: string;
   readonly addT: string;
   readonly addB: string;
+  /** The same while the plan is not on sale: for who has paid already. */
+  readonly addOffB: string;
   readonly sshT: string;
   readonly sshB: string;
   readonly runT: string;
@@ -73,10 +77,12 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
       { t: "Free space", b: "About 16 MB in the router's own storage." },
     ],
     checkT: "Check before you pay",
+    checkOffT: "Check your router",
     checkB: "Run this on the router. You need version 24.10 or higher, aarch64 or x86_64, and at least 16 MB in the Available column.",
     installH: "How to install",
     addT: "Add the router in your account",
     addB: "Buy the router plan, then add a device and choose “Router”.",
+    addOffB: "If the router plan is already paid, add a device and choose “Router”.",
     sshT: "Connect to the router",
     sshB: "On a computer at home open a terminal and run this. The address and the password are those of your router's page.",
     runT: "Run one command there",
@@ -123,10 +129,12 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
       { t: "Свободное место", b: "Около 16 МБ в памяти самого роутера." },
     ],
     checkT: "Проверьте до оплаты",
+    checkOffT: "Проверьте роутер",
     checkB: "Выполните это на роутере. Нужны версия 24.10 или выше, aarch64 или x86_64 и не меньше 16 МБ в столбце Available.",
     installH: "Как установить",
     addT: "Добавьте роутер в кабинете",
     addB: "Купите тариф для роутера, затем добавьте устройство и выберите «Роутер».",
+    addOffB: "Если тариф для роутера уже оплачен, добавьте устройство и выберите «Роутер».",
     sshT: "Подключитесь к роутеру",
     sshB: "На компьютере дома откройте терминал и выполните команду. Адрес и пароль те же, что у страницы роутера.",
     runT: "Выполните там одну команду",
@@ -173,10 +181,12 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
       { t: "Espacio libre", b: "Unos 16 MB en la memoria del propio router." },
     ],
     checkT: "Compruébalo antes de pagar",
+    checkOffT: "Comprueba tu router",
     checkB: "Ejecuta esto en el router. Necesitas la versión 24.10 o superior, aarch64 o x86_64, y al menos 16 MB en la columna Available.",
     installH: "Cómo instalar",
     addT: "Añade el router en tu cuenta",
     addB: "Compra el plan para router, luego añade un dispositivo y elige «Router».",
+    addOffB: "Si el plan para router ya está pagado, añade un dispositivo y elige «Router».",
     sshT: "Conéctate al router",
     sshB: "En un ordenador de casa abre una terminal y ejecuta esto. La dirección y la contraseña son las de la página de tu router.",
     runT: "Ejecuta allí un solo comando",
@@ -223,10 +233,12 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
       { t: "Freier Speicher", b: "Etwa 16 MB im Speicher des Routers selbst." },
     ],
     checkT: "Prüfe es vor dem Bezahlen",
+    checkOffT: "Prüfe deinen Router",
     checkB: "Führe das auf dem Router aus. Du brauchst Version 24.10 oder höher, aarch64 oder x86_64 und mindestens 16 MB in der Spalte Available.",
     installH: "So installierst du es",
     addT: "Router im Konto hinzufügen",
     addB: "Kaufe den Router-Tarif, füge dann ein Gerät hinzu und wähle „Router“.",
+    addOffB: "Wenn der Router-Tarif schon bezahlt ist, füge ein Gerät hinzu und wähle „Router“.",
     sshT: "Mit dem Router verbinden",
     sshB: "Öffne an einem Computer zu Hause ein Terminal und führe das aus. Adresse und Passwort sind die der Router-Seite.",
     runT: "Dort einen Befehl ausführen",
@@ -273,10 +285,12 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
       { t: "Espace libre", b: "Environ 16 Mo dans la mémoire du routeur lui-même." },
     ],
     checkT: "Vérifiez avant de payer",
+    checkOffT: "Vérifiez votre routeur",
     checkB: "Lancez ceci sur le routeur. Il faut la version 24.10 ou supérieure, aarch64 ou x86_64, et au moins 16 Mo dans la colonne Available.",
     installH: "Comment installer",
     addT: "Ajoutez le routeur dans votre compte",
     addB: "Achetez le forfait routeur, puis ajoutez un appareil et choisissez « Routeur ».",
+    addOffB: "Si le forfait routeur est déjà payé, ajoutez un appareil et choisissez « Routeur ».",
     sshT: "Connectez-vous au routeur",
     sshB: "Sur un ordinateur de la maison, ouvrez un terminal et lancez ceci. L’adresse et le mot de passe sont ceux de la page de votre routeur.",
     runT: "Lancez-y une seule commande",
