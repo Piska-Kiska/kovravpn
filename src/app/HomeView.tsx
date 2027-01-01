@@ -50,7 +50,7 @@ interface Level {
 const LEVELS: readonly Level[] = [
   { kind: "plan3", terms: termsFor("plan3"), devKey: "plan_devices", featKeys: ["plan4"] },
   { kind: "plan1", terms: termsFor("plan1"), devKey: "plan_devices1", featKeys: ["plan4_one"] },
-  ...(features.routerInstallUrl !== null
+  ...(features.routerOnSale
     ? [{ kind: "router", terms: termsFor("router"), devKey: "plan_devices_router", featKeys: ["plan4_router", "plan4_router_need"] } satisfies Level]
     : []),
 ];

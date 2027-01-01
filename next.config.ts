@@ -21,8 +21,10 @@ const FRAME_ANCESTORS_CSP = "frame-ancestors 'self' https://web.telegram.org htt
  * The switch of everything about routers (src/lib/features.ts): the address of
  * the page people install Kovra on a router from. It is on here, in the code,
  * because a router plan that was sold must not stop working when a variable is
- * lost. NEXT_PUBLIC_ROUTER_INSTALL_URL in Vercel still wins: any value that is
- * not an https address, "off" for one, takes the plan off sale at the next deploy.
+ * lost. NEXT_PUBLIC_ROUTER_INSTALL_URL in Vercel still wins, and a value that is
+ * not an https address switches routers off at the next deploy, for those who
+ * have paid too: they could no longer add their router. To stop only the sale
+ * set NEXT_PUBLIC_ROUTER_SALE=off instead.
  */
 const ROUTER_INSTALL_URL = process.env.NEXT_PUBLIC_ROUTER_INSTALL_URL ?? "https://kovravpn.com/router";
 

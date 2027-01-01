@@ -183,7 +183,7 @@ const MOCK_PRICING: Pricing = {
   plan1: { "1": { term: 1, total: 5, perMonth: 5, refMonthly: 5 }, "6": { term: 6, total: 22.5, perMonth: 3.75, refMonthly: 5 }, "12": { term: 12, total: 33, perMonth: 2.75, refMonthly: 5 } },
   plan3: { "1": { term: 1, total: 11.99, perMonth: 11.99, refMonthly: 11.99 }, "6": { term: 6, total: 53.94, perMonth: 8.99, refMonthly: 11.99 }, "12": { term: 12, total: 79.08, perMonth: 6.59, refMonthly: 11.99 } },
   // as in production: only while the router plan is on sale
-  ...(features.routerInstallUrl ? { router: { "1": { term: 1, total: 15, perMonth: 15, refMonthly: 15 }, "6": { term: 6, total: 67.5, perMonth: 11.25, refMonthly: 15 }, "12": { term: 12, total: 99, perMonth: 8.25, refMonthly: 15 } } } : {}),
+  ...(features.routerOnSale ? { router: { "1": { term: 1, total: 15, perMonth: 15, refMonthly: 15 }, "6": { term: 6, total: 67.5, perMonth: 11.25, refMonthly: 15 }, "12": { term: 12, total: 99, perMonth: 8.25, refMonthly: 15 } } } : {}),
   plan1Slots: 1, plan3Slots: 3, deviceAddonPrice: 5, deviceAddonDays: 30,
   // show the full method catalog in the preview (lava.top configured)
   lavaEnabled: true,

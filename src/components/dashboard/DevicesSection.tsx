@@ -11,7 +11,7 @@ import { fmt, plural, type Lang } from "@/lib/cabinet-lang";
 import type { DashDict } from "@/lib/dash-i18n";
 import { useShellT } from "@/lib/i18n-shell";
 import { isDeviceId, type DeviceId } from "@/lib/dashboard/devices";
-import { addRoom, isRouterProfile, noSlotFillsCell, type SlotRoom } from "@/lib/dashboard/plans";
+import { addRoom, isRouterProfile, noSlotFillsCell, routerPickable, type SlotRoom } from "@/lib/dashboard/plans";
 import { features } from "@/lib/features";
 import type { Profile } from "@/lib/dashboard/types";
 import { DeviceCard } from "./DeviceCard";
@@ -93,7 +93,8 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
 
   const pickerOpen = p.showPicker || p.creating;
   const underCap = profiles.length < 100;
-  const { free, routerOnly } = addRoom(p.room, p.routerRoom, features.routerInstallUrl !== null);
+  const withRouter = routerPickable(features.routerInstallUrl !== null, p.onRouterPlan !== null, p.routerRoom);
+  const { free, routerOnly } = addRoom(p.room, p.routerRoom, withRouter);
   const canCreate = underCap && free > 0;
   const noSlot = underCap && p.room.free === 0;
   const addTile = canCreate && !pickerOpen;
@@ -186,7 +187,7 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
 
         {pickerOpen ? (
           <div className="kc-dev-full">
-            <DevicePicker t={t} pending={p.creating ? p.pendingDevice : null} routerRoom={p.routerRoom.free > 0} routerTaken={p.routerRoom.slots > 0 && p.routerRoom.free === 0} onPick={p.onPick} onCancel={p.onCancelPick} />
+            <DevicePicker t={t} pending={p.creating ? p.pendingDevice : null} withRouter={withRouter} routerRoom={p.routerRoom.free > 0} routerTaken={p.routerRoom.slots > 0 && p.routerRoom.free === 0} onPick={p.onPick} onCancel={p.onCancelPick} />
           </div>
         ) : null}
 

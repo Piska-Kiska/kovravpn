@@ -96,12 +96,12 @@ test("the search result fits its limits", () => {
 
 test("the sitemap lists the page only while the router plan is on sale", () => {
   const source = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
-  assert.match(source, /features\.routerInstallUrl !== null\s*\?\s*\[\{ url: `\$\{base\}\/router`/);
+  assert.match(source, /features\.routerOnSale\s*\?\s*\[\{ url: `\$\{base\}\/router`/);
 });
 
 test("the apps page leads to the router only while its plan is on sale", () => {
   const source = readFileSync(new URL("../src/components/AppsView.tsx", import.meta.url), "utf8");
-  assert.match(source, /features\.routerInstallUrl !== null \? \(\s*<div>\s*<dt>\{d\.routerH\}[\s\S]{0,200}href="\/router"/);
+  assert.match(source, /features\.routerOnSale \? \(\s*<div>\s*<dt>\{d\.routerH\}[\s\S]{0,200}href="\/router"/);
   for (const lang of LANGS) for (const key of ["routerH", "router", "routerLink"]) assert.ok(APPS[lang][key].length > 0, `${lang}.${key}`);
 });
 

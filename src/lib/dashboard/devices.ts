@@ -27,7 +27,7 @@ const APP_DEVICE_ORDER: readonly AppDeviceId[] = ["android", "iphone", "mac", "w
 
 /**
  * The picker's tiles: the visitor's own platform first, then the others, and
- * the router last, only where it is offered (features.routerInstallUrl).
+ * the router last, only where it can be picked (plans.ts routerPickable).
  */
 export function pickerOrder(platform: AppDeviceId | null, withRouter: boolean): readonly DeviceId[] {
   const apps: readonly DeviceId[] = platform ? [platform, ...APP_DEVICE_ORDER.filter((d) => d !== platform)] : APP_DEVICE_ORDER;

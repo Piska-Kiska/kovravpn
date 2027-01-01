@@ -190,7 +190,7 @@ export default function AppsView() {
             <dt>{d.updatesH}</dt>
             <dd>{d.updates}</dd>
           </div>
-          {features.routerInstallUrl !== null ? (
+          {features.routerOnSale ? (
             <div>
               <dt>{d.routerH}</dt>
               <dd>

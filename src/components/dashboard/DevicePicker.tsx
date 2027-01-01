@@ -1,6 +1,6 @@
 // src/components/dashboard/DevicePicker.tsx
 // "Which device are you setting up?" — five platform tiles, and a router where
-// it is offered (features.routerInstallUrl). The visitor's own
+// it can be picked (lib/dashboard/plans.ts routerPickable). The visitor's own
 // platform, the likeliest pick, comes first and carries a "This device" badge
 // in a third grid row that every tile reserves (an empty span stands in on the
 // others), so icons and names line up; the router's tile says "OpenWrt" there,
@@ -14,12 +14,13 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Icon, cx } from "@/components/cabinet";
 import type { DashDict } from "@/lib/dash-i18n";
 import { DEVICE_DEFS, detectPlatform, pickerOrder, type AppDeviceId, type DeviceId } from "@/lib/dashboard/devices";
-import { features } from "@/lib/features";
 
 export interface DevicePickerProps {
   t: DashDict;
   /** Device being created, or null. */
   pending: DeviceId | null;
+  /** The router is one of the choices. */
+  withRouter: boolean;
   /** A running router plan has room for a router. */
   routerRoom: boolean;
   /** A router plan runs and its router is set up: buying again adds no router. */
@@ -28,10 +29,10 @@ export interface DevicePickerProps {
   onCancel(): void;
 }
 
-export function DevicePicker({ t, pending, routerRoom, routerTaken, onPick, onCancel }: DevicePickerProps) {
+export function DevicePicker({ t, pending, withRouter, routerRoom, routerTaken, onPick, onCancel }: DevicePickerProps) {
   const [platform] = useState<AppDeviceId | null>(() => (typeof navigator === "undefined" ? null : detectPlatform(navigator.userAgent)));
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const order = pickerOrder(platform, features.routerInstallUrl !== null);
+  const order = pickerOrder(platform, withRouter);
 
   // Opening the picker moves focus to its question.
   useEffect(() => {

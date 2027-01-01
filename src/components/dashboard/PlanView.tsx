@@ -14,14 +14,14 @@
 
 import { useState, type ReactNode } from "react";
 import { ArrowUpRight, Check, Plus } from "lucide-react";
-import { Button, ButtonLink, Icon, cx } from "@/components/cabinet";
+import { Button, ButtonLink, Icon, Notice, cx } from "@/components/cabinet";
 import type { DashHost } from "./host";
 import { fmt, type Lang } from "@/lib/cabinet-lang";
 import type { DashDict } from "@/lib/dash-i18n";
 import { fmtDate, fmtUsd } from "@/lib/dashboard/format";
 import { WALLET_KEY, buildPayOptions, choosePayKey, readPayMethod, writePayMethod, type PayRoute } from "@/lib/dashboard/pay-methods";
 import { usdToCentsClient } from "@/lib/dashboard/wallet";
-import { NO_ROUTER_ACCESS, offeredKinds, pricesOf } from "@/lib/dashboard/plans";
+import { NO_ROUTER_ACCESS, offeredKinds, pricesOf, routerSaleStopped } from "@/lib/dashboard/plans";
 import type { AccountData, DevicePlanKind, PlanKind, Pricing, Term } from "@/lib/dashboard/types";
 import { features } from "@/lib/features";
 import { OrderSummary, type OrderPaid, type OrderPending } from "./OrderSummary";
@@ -134,6 +134,7 @@ export function PlanView(p: PlanViewProps) {
             <h2 id="kc-plan-choose" className="kc-h2">
               {isRenewal && kinds.length === 1 ? t.plan_title_renew : t.plan_title_new}
             </h2>
+            {routerSaleStopped(account, pricing.router !== undefined) ? <Notice tone="info">{t.router_sale_off}</Notice> : null}
             {kinds.length > 1 ? (
               <fieldset className="kc-kinds">
                 <legend className="kc-label kc-kinds-legend">{kinds.includes("router") ? t.plan_kind_any : t.plan_kind_label}</legend>

@@ -77,6 +77,22 @@ export interface AddRoom {
   routerOnly: boolean;
 }
 
+/**
+ * Whether the picker shows a router: with its plan on sale, or with a running
+ * router plan. With neither it would lead to a plan for other devices.
+ */
+export function routerPickable(routersOn: boolean, routerOffered: boolean, router: SlotRoom): boolean {
+  return routersOn && (routerOffered || router.slots > 0);
+}
+
+/**
+ * Whether to say that the router plan is not on sale: to a person who has or
+ * had one and came to renew it, where only plans for other devices are left.
+ */
+export function routerSaleStopped(account: AccountData | null, routerOffered: boolean): boolean {
+  return !routerOffered && (account?.router?.maxExpiry ?? 0) > 0;
+}
+
 /** A router slot counts only while the router can be picked. */
 export function addRoom(device: SlotRoom, router: SlotRoom, routerPickable: boolean): AddRoom {
   const routerFree = routerPickable ? router.free : 0;

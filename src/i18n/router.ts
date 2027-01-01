@@ -21,6 +21,8 @@ export interface RouterDoc {
   readonly toPlan: string;
   /** The router plan's prices: {m1}, {m6} and {m12} are the sums. */
   readonly price: string;
+  /** Stands in place of the prices while the plan is not on sale. */
+  readonly saleOff: string;
   /** What the picture of the router's page shows. */
   readonly alt: string;
   readonly fitH: string;
@@ -62,6 +64,7 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
     toInstall: "How to install",
     toPlan: "See the plan",
     price: "The router plan: {m1} for 1 month, {m6} for 6 months, {m12} for 12 months. Paid once, nothing renews by itself.",
+    saleOff: "The router plan is not on sale right now. Routers already paid for keep working.",
     alt: "Kovra's page on the router: connected, with the country, the list of countries and the button that turns it off.",
     fitH: "Will it run on your router",
     fit: [
@@ -111,6 +114,7 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
     toInstall: "Как установить",
     toPlan: "Посмотреть тариф",
     price: "Тариф для роутера: {m1} за 1 месяц, {m6} за 6 месяцев, {m12} за 12 месяцев. Платёж разовый, сам ничего не продлевается.",
+    saleOff: "Тариф для роутера сейчас не продаётся. Уже оплаченные роутеры работают как обычно.",
     alt: "Страница Kovra на роутере: соединение включено, видны страна, список стран и кнопка выключения.",
     fitH: "Подойдёт ли ваш роутер",
     fit: [
@@ -160,6 +164,7 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
     toInstall: "Cómo instalar",
     toPlan: "Ver el plan",
     price: "El plan para router: {m1} por 1 mes, {m6} por 6 meses, {m12} por 12 meses. Un solo pago, nada se renueva solo.",
+    saleOff: "El plan para router no está a la venta en este momento. Los routers ya pagados siguen funcionando.",
     alt: "La página de Kovra en el router: conectada, con el país, la lista de países y el botón para apagarla.",
     fitH: "¿Sirve para tu router?",
     fit: [
@@ -209,6 +214,7 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
     toInstall: "So installierst du es",
     toPlan: "Tarif ansehen",
     price: "Der Router-Tarif: {m1} für 1 Monat, {m6} für 6 Monate, {m12} für 12 Monate. Eine Zahlung, nichts verlängert sich von selbst.",
+    saleOff: "Der Router-Tarif wird gerade nicht verkauft. Bereits bezahlte Router laufen weiter.",
     alt: "Die Kovra-Seite auf dem Router: verbunden, mit dem Land, der Länderliste und der Schaltfläche zum Ausschalten.",
     fitH: "Passt es auf deinen Router?",
     fit: [
@@ -258,6 +264,7 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
     toInstall: "Comment installer",
     toPlan: "Voir le forfait",
     price: "Le forfait routeur : {m1} pour 1 mois, {m6} pour 6 mois, {m12} pour 12 mois. Un seul paiement, rien ne se renouvelle tout seul.",
+    saleOff: "Le forfait routeur n’est pas en vente en ce moment. Les routeurs déjà payés continuent de fonctionner.",
     alt: "La page de Kovra sur le routeur : connectée, avec le pays, la liste des pays et le bouton pour l’arrêter.",
     fitH: "Votre routeur convient-il ?",
     fit: [

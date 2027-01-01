@@ -67,7 +67,7 @@ function WithMenu({ text }: { text: string }) {
 export default function RouterView() {
   const lang = useLang();
   const d = ROUTER[lang];
-  const onSale = features.routerInstallUrl !== null;
+  const onSale = features.routerOnSale;
   const price = d.price
     .replace("{m1}", usd(PLAN_PRICES.router[1].total))
     .replace("{m6}", usd(PLAN_PRICES.router[6].total))
@@ -89,7 +89,7 @@ export default function RouterView() {
             </a>
             {onSale ? <Link className="k-btn k-btn-ghost" href="/#pricing">{d.toPlan}</Link> : null}
           </div>
-          {onSale ? <p className="ka-file">{price}</p> : null}
+          <p className="ka-file">{onSale ? price : d.saleOff}</p>
         </div>
         {/* Kovra's page on the router: Russian or English, always dark */}
         <div className="kr-shot">
