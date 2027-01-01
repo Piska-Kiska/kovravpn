@@ -462,6 +462,8 @@ html { scroll-padding-top: 96px; }
   font-size: 15.5px;
 }
 .kv-list svg { color: var(--k-text); flex: 0 0 auto; }
+.kv-list .kv-feat-link { text-decoration: underline; text-decoration-color: var(--k-accent); text-decoration-thickness: 1px; text-underline-offset: 5px; transition: color 0.25s ease; }
+.kv-list .kv-feat-link:hover { color: var(--k-text); }
 .kv-panel .k-btn { width: 100%; }
 
 /* honest card */

@@ -237,7 +237,7 @@ test("the landing pages are in the sitemap, the IndexNow ping, llms.txt and ever
 
 test("llms.txt quotes only the prices the module has", () => {
   const allowed = new Set([pp.usd(pp.DEVICE_ADDON_PRICE), pp.usd(pp.lowestPerMonth())]);
-  for (const kind of ["plan1", "plan3"]) for (const term of pp.TERMS) allowed.add(pp.usd(pp.PLAN_PRICES[kind][term].total));
+  for (const kind of ["plan1", "plan3", "router"]) for (const term of pp.TERMS) allowed.add(pp.usd(pp.PLAN_PRICES[kind][term].total));
   const quoted = [...read("public/llms.txt").matchAll(/\$\d[\d.,]*\d|\$\d/g)].map((m) => m[0]);
   assert.ok(quoted.length >= 6, "llms.txt names the plans");
   for (const amount of quoted) assert.ok(allowed.has(amount), `llms.txt quotes ${amount}, which no plan charges`);

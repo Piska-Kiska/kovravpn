@@ -44,6 +44,10 @@ export interface AppsDoc {
   readonly iphone: string;
   readonly updatesH: string;
   readonly updates: string;
+  /** Kovra on a router: shown only while its plan is on sale (features.routerInstallUrl). */
+  readonly routerH: string;
+  readonly router: string;
+  readonly routerLink: string;
   readonly androidH: string;
   readonly android: string;
   readonly guide: string;
@@ -95,6 +99,9 @@ export const APPS: Readonly<Record<Lang, AppsDoc>> = {
     iphone: "Install TestFlight from the App Store first, then open our link on the same device.",
     updatesH: "Updates",
     updates: "The app does not update itself on computers yet. New versions appear on this page.",
+    routerH: "Router",
+    router: "Kovra also runs on an OpenWrt router and then covers every device at home. It needs the router plan.",
+    routerLink: "What fits and how to install",
     androidH: "Android and TV",
     android: "Our app is not out for Android yet. Your Kovra link works in Happ on Android and TV:",
     guide: "setup guide",
@@ -144,6 +151,9 @@ export const APPS: Readonly<Record<Lang, AppsDoc>> = {
     iphone: "Сначала установите TestFlight из App Store, потом откройте нашу ссылку на том же устройстве.",
     updatesH: "Обновления",
     updates: "На компьютерах приложение пока не обновляется само. Новые версии появляются на этой странице.",
+    routerH: "Роутер",
+    router: "Kovra работает и на роутере с OpenWrt: тогда через неё идут все устройства дома. Нужен тариф роутера.",
+    routerLink: "Что подойдёт и как установить",
     androidH: "Android и ТВ",
     android: "Для Android нашего приложения пока нет. Ссылка Kovra работает на Android и ТВ в Happ:",
     guide: "инструкция",
@@ -193,6 +203,9 @@ export const APPS: Readonly<Record<Lang, AppsDoc>> = {
     iphone: "Instala primero TestFlight desde el App Store y abre después nuestro enlace en el mismo dispositivo.",
     updatesH: "Actualizaciones",
     updates: "En ordenadores la app aún no se actualiza sola. Las versiones nuevas aparecen en esta página.",
+    routerH: "Router",
+    router: "Kovra también funciona en un router con OpenWrt y entonces cubre todos los dispositivos de casa. Hace falta el plan del router.",
+    routerLink: "Qué router sirve y cómo instalarla",
     androidH: "Android y TV",
     android: "Nuestra app aún no está disponible para Android. Tu enlace de Kovra funciona en Happ en Android y TV:",
     guide: "guía de configuración",
@@ -242,6 +255,9 @@ export const APPS: Readonly<Record<Lang, AppsDoc>> = {
     iphone: "Installiere zuerst TestFlight aus dem App Store und öffne dann unseren Link auf demselben Gerät.",
     updatesH: "Updates",
     updates: "Auf Computern aktualisiert sich die App noch nicht selbst. Neue Versionen erscheinen auf dieser Seite.",
+    routerH: "Router",
+    router: "Kovra läuft auch auf einem Router mit OpenWrt und deckt dann alle Geräte zu Hause ab. Dafür brauchst du den Router-Tarif.",
+    routerLink: "Was passt und wie du sie installierst",
     androidH: "Android und TV",
     android: "Für Android gibt es unsere App noch nicht. Dein Kovra-Link funktioniert auf Android und TV in Happ:",
     guide: "Anleitung",
@@ -291,6 +307,9 @@ export const APPS: Readonly<Record<Lang, AppsDoc>> = {
     iphone: "Installez d’abord TestFlight depuis l’App Store, puis ouvrez notre lien sur le même appareil.",
     updatesH: "Mises à jour",
     updates: "Sur ordinateur, l’app ne se met pas encore à jour toute seule. Les nouvelles versions paraissent sur cette page.",
+    routerH: "Routeur",
+    router: "Kovra fonctionne aussi sur un routeur OpenWrt et couvre alors tous les appareils de la maison. Il faut la formule routeur.",
+    routerLink: "Quel routeur convient et comment l’installer",
     androidH: "Android et TV",
     android: "Notre app n’est pas encore disponible pour Android. Votre lien Kovra fonctionne dans Happ sur Android et TV :",
     guide: "guide d’installation",

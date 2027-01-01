@@ -13,6 +13,7 @@ import { AppDuo, AppShot } from "@/components/apps/AppShot";
 import Reveal from "@/components/fx/Reveal";
 import { APPS } from "@/i18n/apps";
 import { useLang } from "@/i18n/useLang";
+import { features } from "@/lib/features";
 import { APP_BUILDS, APP_SUMS_HREF, appGroups, appSystem, type AppBuild, type AppSystem } from "@/lib/kovra-app";
 
 const DEB_COMMAND = "sudo apt install ./{deb}";
@@ -189,6 +190,14 @@ export default function AppsView() {
             <dt>{d.updatesH}</dt>
             <dd>{d.updates}</dd>
           </div>
+          {features.routerInstallUrl !== null ? (
+            <div>
+              <dt>{d.routerH}</dt>
+              <dd>
+                {d.router} <Link href="/router" className="ka-link">{d.routerLink}</Link>
+              </dd>
+            </div>
+          ) : null}
         </dl>
       </section>
 

@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { features } from "@/lib/features";
 import { GUIDES } from "@/lib/guides";
 import { LANDING_PAGES } from "@/lib/site-meta";
 
@@ -20,6 +21,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     })),
     { url: `${base}/apps`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
+    // The router page is listed while the router plan is on sale.
+    ...(features.routerInstallUrl !== null
+      ? [{ url: `${base}/router`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 }]
+      : []),
     { url: `${base}/guide`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/guides`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
     ...GUIDES.map((g) => ({
