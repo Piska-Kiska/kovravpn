@@ -1,111 +1,204 @@
 // src/components/AppsView.tsx
 //
-// The body of /apps in the visitor's language (src/i18n/apps.ts): the builds
-// of our app with those of the visitor's own system in front, how to sign in,
-// and what to know before installing. Laid out like the support page
-// (components/SupportView.tsx).
+// The body of /apps in the visitor's language (src/i18n/apps.ts): a first
+// screen with the file for the visitor's own system, every build on a board of
+// systems with that system in front, what the app looks like, how to sign in,
+// and what to know before installing. Styles: src/app/apps/apps.css.
 "use client";
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { ArrowUpRight, Download } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
+import { AppDuo, AppShot } from "@/components/apps/AppShot";
+import Reveal from "@/components/fx/Reveal";
 import { APPS } from "@/i18n/apps";
 import { useLang } from "@/i18n/useLang";
-import { APP_BUILDS, APP_SUMS_HREF, appSystem, buildsFor, type AppSystem } from "@/lib/kovra-app";
+import { APP_BUILDS, APP_SUMS_HREF, appGroups, appSystem, type AppBuild, type AppSystem } from "@/lib/kovra-app";
 
-const LINK_CLASS = "text-nm-accent hover:underline";
+const DEB_COMMAND = "sudo apt install ./{deb}";
 
 const noChange = (): (() => void) => () => {};
 const thisSystem = (): AppSystem | null => appSystem(navigator.userAgent, navigator.maxTouchPoints);
 const serverSystem = (): AppSystem | null => null;
+
+/** A store opens in its own tab; a file of ours downloads in place. */
+function buildLink(b: AppBuild): { href: string; target?: "_blank"; rel?: string } {
+  return b.file === null ? { href: b.href, target: "_blank", rel: "noopener noreferrer" } : { href: b.href };
+}
+
+function BuildIcon({ build }: { build: AppBuild }) {
+  const Icon = build.file === null ? ArrowUpRight : Download;
+  return <Icon size={18} strokeWidth={1.5} aria-hidden="true" />;
+}
 
 export default function AppsView() {
   const lang = useLang();
   const d = APPS[lang];
   // The server does not know the visitor's system: its order is the list's own.
   const system = useSyncExternalStore(noChange, thisSystem, serverSystem);
+  const groups = appGroups(system);
+  const own = groups.find((g) => g.system === system) ?? null;
+  const [mine, other] = own?.builds ?? [];
   const deb = APP_BUILDS.find((b) => b.id === "linux-deb")?.file ?? "";
+  const [linuxBefore, linuxAfter = ""] = d.linux.split(DEB_COMMAND);
 
   const android = (
-    <section className="space-y-2">
-      <h2 className="text-lg font-semibold text-nm-text">{d.androidH}</h2>
-      <p>
+    <li className="ka-group" key="android">
+      <div className="ka-sys">
+        <h3>{d.androidH}</h3>
+        {system === "android" ? <span className="ka-yours">{d.yours}</span> : null}
+      </div>
+      <p className="ka-plain">
         {d.android}{" "}
-        <Link href="/guide" className={LINK_CLASS}>
+        <Link href="/guide" className="ka-link">
           {d.guide}
         </Link>
-        .
       </p>
-    </section>
+    </li>
   );
 
   return (
-    <article className="space-y-10" lang={lang}>
-      <header className="space-y-3">
-        <h1 className="font-heading text-3xl md:text-4xl font-bold text-nm-text tracking-tight">{d.title}</h1>
-        <p className="text-base leading-relaxed text-nm-text-secondary">{d.intro}</p>
+    <article lang={lang}>
+      <header className="ka-wrap ka-hero">
+        <div>
+          <h1 className="ka-h1">
+            {d.title}
+            <span className="ka-dot" aria-hidden="true">.</span>
+          </h1>
+          <p className="ka-text">{d.intro}</p>
+          <div className="ka-cta">
+            {own !== null && mine !== undefined ? (
+              <a className="k-btn k-btn-gold" {...buildLink(mine)}>
+                {d.get[own.system]}
+                <BuildIcon build={mine} />
+              </a>
+            ) : null}
+            <a className={`k-btn ${own === null ? "k-btn-gold" : "k-btn-ghost"}`} href="#get">
+              {d.all}
+              <ArrowDown size={18} strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          </div>
+          <p className="ka-file">
+            {mine !== undefined ? `${d.builds[mine.id].name}. ${d.builds[mine.id].note}.` : null}
+            {other !== undefined ? (
+              <>
+                <br />
+                {d.other}{" "}
+                <a className="ka-link" {...buildLink(other)}>
+                  {d.builds[other.id].name}
+                </a>
+              </>
+            ) : null}
+          </p>
+        </div>
+        <AppDuo lang={lang} alt={d.altHome} />
       </header>
 
-      <div className="space-y-10 text-sm leading-relaxed text-nm-text-secondary">
-        {system === "android" ? android : null}
-
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-nm-text">{d.getH}</h2>
-          <ul className="border-t border-nm-text/10">
-            {buildsFor(system).map((b) => {
-              const Icon = b.file === null ? ArrowUpRight : Download;
-              return (
-                <li key={b.id} className="border-b border-nm-text/10">
-                  <a
-                    href={b.href}
-                    className="group flex items-center justify-between gap-4 py-4"
-                    {...(b.file === null ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  >
-                    <span className="min-w-0">
-                      <span className="flex flex-wrap items-baseline gap-x-3 text-base font-medium text-nm-text">
-                        {d.builds[b.id].name}
-                        {b.system === system ? <span className="text-xs font-normal text-nm-accent">{d.yours}</span> : null}
+      <section className="ka-wrap ka-get" id="get">
+        <h2 className="ka-h2">{d.getH}</h2>
+        <ul className="ka-board">
+          {system === "android" ? android : null}
+          {groups.map((g) => (
+            <li className="ka-group" key={g.system}>
+              <div className="ka-sys">
+                <h3>{d.systems[g.system]}</h3>
+                {g.system === system ? <span className="ka-yours">{d.yours}</span> : null}
+              </div>
+              <ul className="ka-rows">
+                {g.builds.map((b) => (
+                  <li key={b.id}>
+                    <a className="ka-row" {...buildLink(b)}>
+                      <span>
+                        <b>{d.builds[b.id].name}</b>
+                        <small>{d.builds[b.id].note}</small>
                       </span>
-                      <span className="block">{d.builds[b.id].note}</span>
-                    </span>
-                    <Icon size={18} aria-hidden="true" className="shrink-0 transition-colors group-hover:text-nm-text" />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+                      <code>{b.file === null ? "" : b.file.slice(b.file.lastIndexOf("."))}</code>
+                      <BuildIcon build={b} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+          {system === "android" ? null : android}
+        </ul>
+        <p className="ka-sums">
+          <a href={APP_SUMS_HREF} className="ka-link">
+            {d.sums}
+          </a>
+        </p>
+      </section>
 
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-nm-text">{d.signH}</h2>
-          <ol className="list-decimal space-y-2 pl-5">
+      <section className="ka-look">
+        <div className="ka-wrap ka-look-in">
+          <div className="ka-look-text">
+            <h2 className="ka-h2">{d.lookH}</h2>
+            <dl className="ka-points">
+              {d.look.map((p) => (
+                <div key={p.t}>
+                  <dt>{p.t}</dt>
+                  <dd>{p.b}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <Reveal className="ka-look-shot">
+            <AppShot screen="phone-locations" lang={lang} alt={d.altLocations} />
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="ka-wrap ka-sign">
+        <AppShot screen="window-sign-in" lang={lang} alt={d.altSign} />
+        <div>
+          <h2 className="ka-h2">{d.signH}</h2>
+          <ol className="ka-steps">
             {d.sign.map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ol>
-          <p>{d.signNote}</p>
-          <p>
-            <Link href="/dashboard" className={LINK_CLASS}>
+          <p className="ka-text">{d.signNote}</p>
+          <p className="ka-text">
+            <Link href="/dashboard" className="ka-link">
               {d.cabinet}
             </Link>
           </p>
-        </section>
+        </div>
+      </section>
 
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold text-nm-text">{d.knowH}</h2>
-          <p>{d.iphone}</p>
-          <p>{d.windows}</p>
-          <p className="break-words">{d.linux.replace("{deb}", deb)}</p>
-          <p>{d.updates}</p>
-          <p>
-            <a href={APP_SUMS_HREF} className={LINK_CLASS}>
-              {d.sums}
-            </a>
-          </p>
-        </section>
+      <section className="ka-wrap ka-know">
+        <h2 className="ka-h2">{d.knowH}</h2>
+        <dl>
+          <div>
+            <dt>{d.systems.iphone}</dt>
+            <dd>{d.iphone}</dd>
+          </div>
+          <div>
+            <dt>{d.systems.windows}</dt>
+            <dd>{d.windows}</dd>
+          </div>
+          <div>
+            <dt>{d.systems.linux}</dt>
+            <dd>
+              {linuxBefore}
+              <code>{DEB_COMMAND.replace("{deb}", deb)}</code>
+              {linuxAfter}
+            </dd>
+          </div>
+          <div>
+            <dt>{d.updatesH}</dt>
+            <dd>{d.updates}</dd>
+          </div>
+        </dl>
+      </section>
 
-        {system === "android" ? null : android}
-      </div>
+      <section className="ka-wrap ka-end">
+        <h2 className="ka-h2">{d.noAccount}</h2>
+        <div className="ka-cta">
+          <Link className="k-btn k-btn-gold" href="/register">{d.register}</Link>
+          <Link className="k-btn k-btn-ghost" href="/#pricing">{d.pricing}</Link>
+        </div>
+      </section>
     </article>
   );
 }

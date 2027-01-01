@@ -109,6 +109,9 @@ html { scroll-padding-top: 96px; }
   font-weight: 600;
   letter-spacing: -0.045em;
 }
+/* each line of the headline on its own row: as inline blocks two short lines
+   met on one row without a space (the Russian headline on a wide screen) */
+.kv-h1 .k-word { display: block; }
 .kv-hero-sub {
   margin: 34px auto 0;
   max-width: 62ch;
@@ -250,6 +253,14 @@ html { scroll-padding-top: 96px; }
   font-size: 18px;
   max-width: 52ch;
 }
+
+/* ── Our own app: the pair of pictures is cut by the section's edge ── */
+.kv-app { margin-top: 64px; overflow: hidden; border-top: 1px solid var(--k-border); border-bottom: 1px solid var(--k-border); background: var(--k-bg-alt); }
+.kv-app-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 72px; align-items: center; }
+.kv-app-text { padding: 110px 0; }
+.kv-app .k-btn { margin-top: 36px; color: var(--k-btn-fg); }
+/* the ratio cuts both frames below the slider at every width */
+.kv-app-shot { align-self: end; aspect-ratio: 1.04; margin-top: 88px; }
 
 /* ── How: three quiet numbered rows ──────────────────── */
 .kv-how { padding: 110px 0; }
@@ -564,6 +575,7 @@ html { scroll-padding-top: 96px; }
   .kv-price-grid { grid-template-columns: 1fr; }
   .kv-faq-grid { grid-template-columns: 1fr; gap: 36px; }
   .kv-where-grid { grid-template-columns: 1fr; gap: 40px; }
+  .kv-app-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
 }
 @media (max-width: 760px) {
   .kv-wrap { padding: 0 20px; }
@@ -577,6 +589,11 @@ html { scroll-padding-top: 96px; }
   .kv-orb { left: 26px; bottom: 30px; }
   .kv-how, .kv-price, .kv-faq { padding: 76px 0; }
   .kv-where { padding: 20px 0 76px; }
+  .kv-app { margin-top: 40px; }
+  .kv-app-grid { grid-template-columns: minmax(0, 1fr); gap: 52px; }
+  .kv-app-text { padding: 76px 0 0; }
+  .kv-app-shot { margin-top: 0; max-width: 440px; }
+  .kv-app .k-btn { width: 100%; }
   .kv-hero-flags { margin-top: 36px; font-size: 22px; gap: 8px 16px; }
   .kv-steps { margin-top: 40px; }
   .kv-step { grid-template-columns: 64px 1fr; gap: 16px; padding: 26px 2px; }

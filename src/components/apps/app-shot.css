@@ -1,0 +1,51 @@
+/* src/components/apps/app-shot.css — frames around the app's pictures
+   (AppShot.tsx). Radii are percentages of the frame, so a frame keeps its
+   shape at any width. */
+
+.kshot { position: relative; width: 100%; }
+.kshot-screen { position: relative; overflow: hidden; }
+.kshot-screen img { display: block; width: 100%; height: auto; }
+
+.kshot .kshot-light { display: none; }
+[data-theme="light"] .kshot .kshot-light { display: block; }
+[data-theme="light"] .kshot .kshot-dark { display: none; }
+
+/* phone: a dark rim with a hairline of light, and the camera island */
+.kshot-phone {
+  padding: 2.4%;
+  border-radius: 16.4% / 7.7%;
+  background: #17171a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 44px 80px -36px rgba(0, 0, 0, 0.75);
+}
+.kshot-phone .kshot-screen { border-radius: 14.4% / 6.6%; }
+.kshot-phone .kshot-screen::after {
+  content: "";
+  position: absolute;
+  top: 1.5%;
+  left: 50%;
+  width: 29%;
+  height: 4%;
+  border-radius: 999px;
+  background: #000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transform: translateX(-50%);
+}
+[data-theme="light"] .kshot-phone { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 44px 70px -36px rgba(0, 0, 0, 0.38); }
+
+/* window: one bar with three quiet rings, no system's own look */
+.kshot-window {
+  overflow: hidden;
+  border: 1px solid var(--k-border-hover);
+  border-radius: 12px;
+  background: #0b0b0c;
+  box-shadow: var(--k-shadow);
+}
+.kshot-bar { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-bottom: 1px solid var(--k-border); }
+.kshot-bar i { width: 9px; height: 9px; border: 1px solid var(--k-text-3); border-radius: 50%; }
+[data-theme="light"] .kshot-window { background: #f2f0eb; }
+
+/* the pair: the phone stands lower and in front, and covers only the window's
+   own margin, so no word on the window is cut in half */
+.kduo { position: relative; }
+.kduo .kshot-window { width: 63%; margin-left: 37%; }
+.kduo .kshot-phone { position: absolute; left: 0; bottom: -12%; width: 37.6%; }

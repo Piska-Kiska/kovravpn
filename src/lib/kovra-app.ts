@@ -83,7 +83,16 @@ export function appSystem(ua: string, touchPoints = 0): AppSystem | null {
   return null;
 }
 
-/** The builds with those of `system` in front, each group in the list's own order. O(n). */
-export function buildsFor(system: AppSystem | null): AppBuild[] {
-  return [...APP_BUILDS.filter((b) => b.system === system), ...APP_BUILDS.filter((b) => b.system !== system)];
+export interface AppGroup {
+  readonly system: Exclude<AppSystem, "android">;
+  readonly builds: readonly AppBuild[];
+}
+
+/** The builds by system, the visitor's own system first. O(n). */
+export function appGroups(system: AppSystem | null): AppGroup[] {
+  const groups = (["iphone", "mac", "windows", "linux"] as const).map((s) => ({
+    system: s,
+    builds: APP_BUILDS.filter((b) => b.system === s),
+  }));
+  return [...groups.filter((g) => g.system === system), ...groups.filter((g) => g.system !== system)];
 }

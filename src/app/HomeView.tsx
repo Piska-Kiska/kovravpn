@@ -10,6 +10,7 @@
 // come from src/lib/plan-prices.ts, the numbers the server charges.
 
 import { useEffect, useMemo, useState } from "react";
+import { AppDuo } from "@/components/apps/AppShot";
 import Reveal from "@/components/fx/Reveal";
 import DigitRoll from "@/components/fx/DigitRoll";
 import "./home.css";
@@ -46,7 +47,9 @@ const LEVELS: { terms: Term[]; devKey: "plan_devices" | "plan_devices1"; featKey
   { terms: TERMS_1, devKey: "plan_devices1", featKey: "plan4_one" },
 ];
 
-const PLATFORMS = "iOS · Android · Windows · macOS · TV";
+const PLATFORMS = "iOS · Android · Windows · macOS · Linux · TV";
+/** Where our own app is out (src/lib/kovra-app.ts). */
+const APP_PLATFORMS = "iPhone · Mac · Windows · Linux";
 /** Payment rails as the cabinet names them: coins its crypto invoice takes, and cards. */
 const PAYMENTS = "USDT · BTC · ETH · CARD";
 
@@ -254,6 +257,21 @@ export default function HomeView({ countries }: HomeViewProps) {
                 <p>{t.b4_b}</p>
                 <div className="kv-platforms k-mono" aria-hidden="true">{PAYMENTS}</div>
               </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ── Our own app ── */}
+        <section className="kv-app" id="app">
+          <div className="kv-wrap kv-app-grid">
+            <Reveal className="kv-app-text">
+              <p className="kv-kicker k-mono">{APP_PLATFORMS}</p>
+              <h2 className="kv-h2">{t.apps_h2}</h2>
+              <p className="kv-lead">{t.apps_lead}</p>
+              <a className="k-btn k-btn-gold" href="/apps">{t.apps_btn} <IArrow /></a>
+            </Reveal>
+            <Reveal className="kv-app-shot" delay={100}>
+              <AppDuo lang={lang} alt={t.apps_alt} />
             </Reveal>
           </div>
         </section>

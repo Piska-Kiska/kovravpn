@@ -6,9 +6,10 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import "./support/load-ts.mjs";
 
-const { APP_BUILDS, APP_SUMS_HREF, APP_VERSION, TESTFLIGHT_URL, appSystem, buildsFor, releaseFileUrl } = await import("../src/lib/kovra-app.ts");
+const { APP_BUILDS, APP_SUMS_HREF, APP_VERSION, TESTFLIGHT_URL, appSystem, appGroups, releaseFileUrl } = await import("../src/lib/kovra-app.ts");
 const { APPS } = await import("../src/i18n/apps.ts");
 const { DASH_DICT } = await import("../src/lib/dash-i18n.ts");
 const { KOVRA_ROWS, kovraFirst, rowsFor } = await import("../src/lib/dashboard/apps.ts");
@@ -71,10 +72,24 @@ test("the visitor's system", () => {
 
 test("the visitor's own builds come first and none is lost", () => {
   for (const system of ["iphone", "mac", "windows", "linux", "android", null]) {
-    const list = buildsFor(system);
-    assert.equal(new Set(list.map((b) => b.id)).size, APP_BUILDS.length);
-    const own = APP_BUILDS.filter((b) => b.system === system).length;
-    assert.ok(list.slice(0, own).every((b) => b.system === system), String(system));
+    const groups = appGroups(system);
+    assert.equal(new Set(groups.flatMap((g) => g.builds.map((b) => b.id))).size, APP_BUILDS.length);
+    assert.ok(groups.every((g) => g.builds.length > 0 && g.builds.every((b) => b.system === g.system)));
+    if (APP_BUILDS.some((b) => b.system === system)) assert.equal(groups[0].system, system);
+  }
+});
+
+/** The app's own caption of the code field (its `pair.code.label`). */
+const APP_CODE_FIELD = { en: "Code for the app", ru: "Код для приложения", es: "Código para la app", de: "Code für die App", fr: "Code pour l’application" };
+
+test("every picture of the app is there, in both themes and every language", () => {
+  for (const screen of ["phone-home", "phone-locations", "window-home", "window-sign-in"]) {
+    for (const theme of ["dark", "light"]) {
+      for (const lang of LANGS) {
+        const url = new URL(`../public/apps/${screen}-${theme}-${lang}.webp`, import.meta.url);
+        assert.ok(existsSync(url), `${screen} ${theme} ${lang}`);
+      }
+    }
   }
 });
 
@@ -87,7 +102,9 @@ test("every language names every build, in the cabinet and on the page", () => {
     for (const r of KOVRA_ROWS) assert.ok(DASH_DICT[lang][r.labelKey], `${lang} ${r.key}`);
     assert.equal(APPS[lang].sign.length, 3);
     assert.ok(APPS[lang].sign[1].includes(DASH_DICT[lang].app_code), `${lang}: the page quotes the cabinet's button`);
-    assert.ok(APPS[lang].linux.includes("{deb}"), lang);
+    assert.ok(APPS[lang].sign[2].includes(APP_CODE_FIELD[lang]), `${lang}: the page quotes the app's field`);
+    assert.ok(DASH_DICT[lang].app_code_body.includes(APP_CODE_FIELD[lang]), `${lang}: so does the cabinet`);
+    assert.ok(APPS[lang].linux.includes("sudo apt install ./{deb}"), lang);
     assert.doesNotMatch(JSON.stringify(APPS[lang]), /—/, "short hyphens only");
   }
   for (const lang of ["en", "es", "de", "fr"]) assert.doesNotMatch(JSON.stringify(APPS[lang]), /[А-Яа-яЁё]/, lang);

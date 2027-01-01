@@ -13,12 +13,13 @@ Kovra is a paid VPN. What it is and is not:
 - **Payments:** crypto invoices through NOWPayments (the coin and network are chosen on the invoice) and CryptoBot in the Telegram bot (USDT, TON, BTC), plus cards through third-party processors. Crypto payments activate after network confirmation, usually 5–30 minutes; network fees are added at checkout.
 - **Pricing:** one device: $5 for 1 month, $22.50 for 6 months, $33 for 12 months. Three devices: $11.99, $53.94, $79.08. Extra devices $5 per 30 days. Every plan is a one-time payment; nothing renews automatically.
 - **Blocked networks:** REALITY is designed for networks that fingerprint protocols and probe servers, where WireGuard, OpenVPN and IKEv2 are often dropped. No protocol gets through every network, and Kovra has not tested its service from inside China or Iran.
-- **Platforms:** iOS, Android, Windows, macOS, TV. One subscription link per device, imported into Happ (recommended) or INCY.
+- **Platforms:** our own Kovra app on iPhone, iPad (TestFlight), Mac, Windows and Linux, signed in with a short code from the account. On Android and TV, one subscription link per device imported into Happ (recommended) or INCY.
 - **Not supported:** BitTorrent is blocked on all Kovra servers.
 
 ## Core pages
 
 - [Homepage](https://kovravpn.com/) — overview, pricing, FAQ, signup
+- [The Kovra app](https://kovravpn.com/apps) — downloads for iPhone, iPad, Mac, Windows and Linux, and how to sign in
 - [VLESS subscription](https://kovravpn.com/vless) — one link per device for Happ and INCY, plans and refund rule
 - [Pay with USDT or other crypto](https://kovravpn.com/crypto) — Telegram signup, coins, timing, what is stored
 - [Setup guide](https://kovravpn.com/guide) — step-by-step for Android, iOS, Windows, macOS
