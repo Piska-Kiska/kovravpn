@@ -113,3 +113,24 @@ test("the router's requirement in the price list leads to the page that explains
 test("the page says what was tried on x86-64 and what was not", () => {
   for (const lang of LANGS) assert.match(ROUTER[lang].know[0].b, /ARM64[\s\S]+x86-64/, lang);
 });
+
+test("the router plan is on sale by the code, and a word in Vercel takes it off", async () => {
+  const { httpsUrlOrNull } = await import("../src/lib/features.ts");
+  const KEY = "NEXT_PUBLIC_ROUTER_INSTALL_URL";
+  const before = process.env[KEY];
+  const configWith = async (value) => {
+    if (value === undefined) delete process.env[KEY];
+    else process.env[KEY] = value;
+    const config = await import(`../next.config.ts?switch=${String(value)}`);
+    return httpsUrlOrNull(config.default.env[KEY]);
+  };
+  try {
+    assert.equal(await configWith(undefined), "https://kovravpn.com/router");
+    assert.equal(await configWith("off"), null);
+    assert.equal(await configWith(""), null);
+    assert.equal(await configWith("https://example.com/router"), "https://example.com/router");
+  } finally {
+    if (before === undefined) delete process.env[KEY];
+    else process.env[KEY] = before;
+  }
+});
