@@ -22,9 +22,9 @@ export const features = {
   enotCryptoEnabled: process.env.NEXT_PUBLIC_ENOT_CRYPTO_ENABLED === "true",
   /**
    * The page people install Kovra on an OpenWrt router from. It is also the
-   * switch of the "Router" choice in the cabinet: null (the variable is unset
-   * or not an https address) means the choice is not offered, so it can never
-   * be on with nowhere to get the package.
+   * switch of the "Router" choice in the cabinet: null (the variable is not an
+   * https address) means the choice is not offered, so it can never be on with
+   * nowhere to get the package. next.config.ts sets it when Vercel does not.
    */
   routerInstallUrl: httpsUrlOrNull(process.env.NEXT_PUBLIC_ROUTER_INSTALL_URL),
 } as const;

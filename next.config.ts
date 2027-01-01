@@ -17,7 +17,17 @@ import type { NextConfig } from "next";
  */
 const FRAME_ANCESTORS_CSP = "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org";
 
+/**
+ * The switch of everything about routers (src/lib/features.ts): the address of
+ * the page people install Kovra on a router from. It is on here, in the code,
+ * because a router plan that was sold must not stop working when a variable is
+ * lost. NEXT_PUBLIC_ROUTER_INSTALL_URL in Vercel still wins: any value that is
+ * not an https address, "off" for one, takes the plan off sale at the next deploy.
+ */
+const ROUTER_INSTALL_URL = process.env.NEXT_PUBLIC_ROUTER_INSTALL_URL ?? "https://kovravpn.com/router";
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_ROUTER_INSTALL_URL: ROUTER_INSTALL_URL },
   async headers() {
     return [
       {

@@ -1,7 +1,7 @@
 // tests/router-plan-off.test.mjs — run: npm test
 //
-// The router plan before routers are released: NEXT_PUBLIC_ROUTER_INSTALL_URL
-// is unset, as in production. Nothing may be sold that cannot be installed,
+// The router plan off sale: NEXT_PUBLIC_ROUTER_INSTALL_URL gives no address, as
+// "off" in Vercel does (next.config.ts). Nothing may be sold that cannot be installed,
 // nothing on the public pages or in the cabinet may mention it, and nobody
 // who uses Kovra today may notice. An order that was paid is granted all the
 // same: taking a plan off sale must never cost a person their payment.
