@@ -10,7 +10,7 @@ import { fmtDate } from "@/lib/dashboard/format";
 import type { SubItem } from "@/lib/dashboard/types";
 
 export function subLabel(t: DashDict, k: SubItem["kind"]): string {
-  return k === "plan3" ? t.sub_plan3 : k === "plan1" ? t.sub_plan1 : k === "device" ? t.sub_device : t.sub_referral;
+  return k === "plan3" ? t.sub_plan3 : k === "plan1" ? t.sub_plan1 : k === "router" ? t.sub_router : k === "device" ? t.sub_device : t.sub_referral;
 }
 
 export function SubsList({ t, lang, subs }: { t: DashDict; lang: Lang; subs: readonly SubItem[] }) {

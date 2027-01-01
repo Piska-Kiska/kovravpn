@@ -38,9 +38,9 @@ import {
   getSubscriptions,
   parseSubOrderId,
   resolvePlan,
-  summarize,
 } from "@/lib/subscriptions";
 import { syncAllExpiry } from "@/lib/balance";
+import { orderSummary, purchaseReceipt } from "@/lib/purchase-receipt";
 import { grantReferralReward } from "@/lib/referrals";
 import { releaseDedupKey, reserveDedupKey } from "@/lib/dedup";
 import {
@@ -617,16 +617,14 @@ export async function handleLavaWebhook(
   }
 
   // ── Ступень 1: выдача (граница, после которой повтор удваивал бы) ─────────
-  let summaryLine = "";
+  const summaryLine = orderSummary(parsed);
   try {
     if (parsed.type === "plan") {
       const plan = resolvePlan(parsed.kind, parsed.term);
       if (!plan) return NextResponse.json({ ok: true, ignored: "bad plan" });
       await applyPlanPurchase(grantee, plan);
-      summaryLine = `${parsed.kind === "plan3" ? "3 devices" : "1 device"} · ${parsed.term} mo`;
     } else {
       await applyDeviceAddon(grantee);
-      summaryLine = "+1 device · 30 days";
     }
   } catch (err) {
     console.error("[lava-webhook] grant failed, requesting retry:", err);
@@ -646,17 +644,17 @@ export async function handleLavaWebhook(
   }
 
   const subs = await getSubscriptions(grantee).catch(() => []);
-  const s = summarize(subs);
+  const receipt = purchaseReceipt(parsed, subs);
   const lines = [
     `✅ <b>Payment received</b>`,
     ``,
     `🎟 ${summaryLine}`,
-    `📱 Active devices: <b>${s.activeSlots}</b>`,
+    receipt.slotsLine,
   ];
-  if (s.maxExpiry > 0) lines.push(`📅 Active until: <b>${fmtDate(s.maxExpiry)}</b>`);
+  if (receipt.untilMs > 0) lines.push(`📅 Active until: <b>${fmtDate(receipt.untilMs)}</b>`);
   await notifyUser(
     grantee,
-    { kind: "purchase", product: noticeProductOf(parsed), activeSlots: s.activeSlots, untilMs: s.maxExpiry },
+    { kind: "purchase", product: noticeProductOf(parsed), activeSlots: receipt.slots, untilMs: receipt.untilMs },
     lines.join("\n"),
   );
 

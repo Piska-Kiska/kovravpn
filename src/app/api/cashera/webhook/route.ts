@@ -37,10 +37,10 @@ import {
   applyPlanPurchase,
   applyDeviceAddon,
   applyReferralReward,
-  summarize,
   getSubscriptions,
 } from "@/lib/subscriptions";
 import { syncAllExpiry } from "@/lib/balance";
+import { orderSummary, purchaseReceipt } from "@/lib/purchase-receipt";
 import { grantReferralReward } from "@/lib/referrals";
 import { addBalanceUsd, parseTopupOrderId } from "@/lib/bot-wallet";
 import { reserveDedupKey, releaseDedupKey } from "@/lib/dedup";
@@ -360,7 +360,6 @@ export async function POST(req: NextRequest) {
     // answering 5xx makes the Cashera retry re-run the grant cleanly.
     // After this stage a retry would double-credit, so later failures must
     // NOT release the key (see stage 2).
-    let summaryLine = "";
     try {
       if (parsed.type === "plan") {
         const plan = resolvePlan(parsed.kind, parsed.term);
@@ -368,11 +367,8 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ ok: true, ignored: "bad plan" });
         }
         await applyPlanPurchase(userId, plan);
-        const label = parsed.kind === "plan3" ? "3 devices" : "1 device";
-        summaryLine = `${label} · ${parsed.term} mo`;
       } else {
         await applyDeviceAddon(userId);
-        summaryLine = "+1 device · 30 days";
       }
     } catch (err) {
       console.error("[cashera-webhook] grant failed, requesting retry:", err);
@@ -399,19 +395,19 @@ export async function POST(req: NextRequest) {
     }
 
     const subs = await getSubscriptions(userId).catch(() => []);
-    const s = summarize(subs);
+    const receipt = purchaseReceipt(parsed, subs);
 
     const lines = [
       `✅ <b>Payment received</b>`,
       ``,
-      `🎟 ${summaryLine}`,
-      `📱 Active devices: <b>${s.activeSlots}</b>`,
+      `🎟 ${orderSummary(parsed)}`,
+      receipt.slotsLine,
     ];
-    if (s.maxExpiry > 0)
-      lines.push(`📅 Active until: <b>${fmtDate(s.maxExpiry)}</b>`);
+    if (receipt.untilMs > 0)
+      lines.push(`📅 Active until: <b>${fmtDate(receipt.untilMs)}</b>`);
     await notifyUser(
       userId,
-      { kind: "purchase", product: noticeProductOf(parsed), activeSlots: s.activeSlots, untilMs: s.maxExpiry },
+      { kind: "purchase", product: noticeProductOf(parsed), activeSlots: receipt.slots, untilMs: receipt.untilMs },
       lines.join("\n"),
     );
 
@@ -439,7 +435,7 @@ export async function POST(req: NextRequest) {
     console.log("[cashera-webhook] paid processed", {
       uuid,
       userId,
-      order: summaryLine,
+      order: orderSummary(parsed),
     });
     return NextResponse.json({ ok: true });
   } catch (error) {

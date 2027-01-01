@@ -11,9 +11,10 @@
 import { markTopup, resolveUserId } from '@/lib/accounts';
 import {
   parseSubOrderId, resolvePlan, applyPlanPurchase, applyDeviceAddon,
-  applyReferralReward, summarize, getSubscriptions,
+  applyReferralReward, getSubscriptions,
 } from '@/lib/subscriptions';
 import { syncAllExpiry } from '@/lib/balance';
+import { orderSummary, purchaseReceipt } from '@/lib/purchase-receipt';
 import { grantReferralReward } from '@/lib/referrals';
 import { reserveDedupKey, releaseDedupKey } from '@/lib/dedup';
 import { noticeProductOf, notifyUser } from '@/lib/bot-v2/notify';
@@ -88,16 +89,13 @@ export async function POST(req: Request) {
   // If this throws, nothing was granted: release the key and answer 500 so
   // FK retries. After it, a retry would grant a second time, so nothing below
   // may release the key or fail the response.
-  let summaryLine = '';
   try {
     if (parsed.type === 'plan') {
       const plan = resolvePlan(parsed.kind, parsed.term);
       if (!plan) return ok('YES');
       await applyPlanPurchase(userId, plan);
-      summaryLine = `${parsed.kind === 'plan3' ? '3 devices' : '1 device'} · ${parsed.term} mo`;
     } else {
       await applyDeviceAddon(userId);
-      summaryLine = '+1 device · 30 days';
     }
   } catch (e) {
     await releaseDedupKey(dedupKey).catch(() => {}); // отпускаем для ретрая FK
@@ -114,16 +112,16 @@ export async function POST(req: Request) {
   }
 
   try {
-    const s = summarize(await getSubscriptions(userId));
+    const receipt = purchaseReceipt(parsed, await getSubscriptions(userId));
     const lines = [
       `✅ <b>Payment received</b>`, ``,
-      `🎟 ${summaryLine}`,
-      `📱 Active devices: <b>${s.activeSlots}</b>`,
+      `🎟 ${orderSummary(parsed)}`,
+      receipt.slotsLine,
     ];
-    if (s.maxExpiry > 0) lines.push(`📅 Active until: <b>${fmtDate(s.maxExpiry)}</b>`);
+    if (receipt.untilMs > 0) lines.push(`📅 Active until: <b>${fmtDate(receipt.untilMs)}</b>`);
     await notifyUser(
       userId,
-      { kind: 'purchase', product: noticeProductOf(parsed), activeSlots: s.activeSlots, untilMs: s.maxExpiry },
+      { kind: 'purchase', product: noticeProductOf(parsed), activeSlots: receipt.slots, untilMs: receipt.untilMs },
       lines.join('\n'),
     );
   } catch (err) { console.error('[fk] notify error:', err); }

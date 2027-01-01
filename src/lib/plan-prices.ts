@@ -7,7 +7,10 @@
 // Every plan is a one-time payment for its whole term. Nothing renews by
 // itself: a new term is a new purchase at the same price.
 
-export type PlanKind = "plan1" | "plan3";
+/** Plans for phones, computers and TVs: the two tiers of the landing page. */
+export type DevicePlanKind = "plan1" | "plan3";
+/** Everything sold by the term. "router" is a plan of its own: one router, no ordinary device. */
+export type PlanKind = DevicePlanKind | "router";
 export type Term = 1 | 6 | 12;
 
 export interface PlanPrice {
@@ -20,11 +23,22 @@ export interface PlanPrice {
 export const PLAN_SLOTS: Record<PlanKind, number> = {
   plan1: 1,
   plan3: 3,
+  router: 1,
 };
+
+/** What a plan is called in invoices and receipts, which are in English. */
+export const PLAN_LABELS: Record<PlanKind, string> = {
+  plan1: "1 device",
+  plan3: "3 devices",
+  router: "Router",
+};
+
+/** A router costs this many times the one-device plan: a whole home connects through it. */
+export const ROUTER_PRICE_FACTOR = 3;
 
 // plan1 = 1 device. Base $5/mo. 6mo -25%, 12mo -45% (mirrors plan3 discount curve).
 // plan3 = 3 devices. 1mo 11.99, 6mo 8.99/mo, 12mo 6.59/mo.
-export const PLAN_PRICES: Record<PlanKind, Record<Term, PlanPrice>> = {
+const DEVICE_PLAN_PRICES: Record<DevicePlanKind, Record<Term, PlanPrice>> = {
   plan1: {
     1: { term: 1, total: 5.0, perMonth: 5.0, refMonthly: 5.0 },
     6: { term: 6, total: 22.5, perMonth: 3.75, refMonthly: 5.0 },
@@ -35,6 +49,28 @@ export const PLAN_PRICES: Record<PlanKind, Record<Term, PlanPrice>> = {
     6: { term: 6, total: 53.94, perMonth: 8.99, refMonthly: 11.99 },
     12: { term: 12, total: 79.08, perMonth: 6.59, refMonthly: 11.99 },
   },
+};
+
+/** An amount times the router factor, in whole cents (22.50 → 67.50). */
+function routerAmount(amount: number): number {
+  return Math.round(amount * 100 * ROUTER_PRICE_FACTOR) / 100;
+}
+
+/** The router's price of a term, worked out from the one-device plan so the two never drift apart. */
+function routerPrice(term: Term): PlanPrice {
+  const one = DEVICE_PLAN_PRICES.plan1[term];
+  return {
+    term,
+    total: routerAmount(one.total),
+    perMonth: routerAmount(one.perMonth),
+    refMonthly: routerAmount(one.refMonthly),
+  };
+}
+
+// router = 1 router: three times plan1 (15.00, 67.50, 99.00).
+export const PLAN_PRICES: Record<PlanKind, Record<Term, PlanPrice>> = {
+  ...DEVICE_PLAN_PRICES,
+  router: { 1: routerPrice(1), 6: routerPrice(6), 12: routerPrice(12) },
 };
 
 export const TERMS: readonly Term[] = [1, 6, 12];

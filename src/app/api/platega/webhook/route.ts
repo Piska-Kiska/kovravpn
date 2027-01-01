@@ -22,10 +22,10 @@ import {
   applyPlanPurchase,
   applyDeviceAddon,
   applyReferralReward,
-  summarize,
   getSubscriptions,
 } from "@/lib/subscriptions";
 import { syncAllExpiry } from "@/lib/balance";
+import { orderSummary, purchaseReceipt } from "@/lib/purchase-receipt";
 import { grantReferralReward } from "@/lib/referrals";
 import { reserveDedupKey, releaseDedupKey } from "@/lib/dedup";
 import { verifyPlategaWebhook, type PlategaOrderRecord } from "@/lib/platega";
@@ -201,7 +201,6 @@ export async function POST(req: NextRequest) {
     const userId = await resolveUserId(parsed.userId);
 
     // ─── Stage 1: persist entitlement (retry-safe boundary) ───
-    let summaryLine = "";
     try {
       if (parsed.type === "plan") {
         const plan = resolvePlan(parsed.kind, parsed.term);
@@ -209,11 +208,8 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ ok: true, ignored: "bad plan" });
         }
         await applyPlanPurchase(userId, plan);
-        const label = parsed.kind === "plan3" ? "3 devices" : "1 device";
-        summaryLine = `${label} · ${parsed.term} mo`;
       } else {
         await applyDeviceAddon(userId);
-        summaryLine = "+1 device · 30 days";
       }
     } catch (err) {
       console.error("[platega-webhook] grant failed, requesting retry:", err);
@@ -240,17 +236,17 @@ export async function POST(req: NextRequest) {
     }
 
     const subs = await getSubscriptions(userId).catch(() => []);
-    const s = summarize(subs);
+    const receipt = purchaseReceipt(parsed, subs);
     const lines = [
       `✅ <b>Payment received</b>`,
       ``,
-      `🎟 ${summaryLine}`,
-      `📱 Active devices: <b>${s.activeSlots}</b>`,
+      `🎟 ${orderSummary(parsed)}`,
+      receipt.slotsLine,
     ];
-    if (s.maxExpiry > 0) lines.push(`📅 Active until: <b>${fmtDate(s.maxExpiry)}</b>`);
+    if (receipt.untilMs > 0) lines.push(`📅 Active until: <b>${fmtDate(receipt.untilMs)}</b>`);
     await notifyUser(
       userId,
-      { kind: "purchase", product: noticeProductOf(parsed), activeSlots: s.activeSlots, untilMs: s.maxExpiry },
+      { kind: "purchase", product: noticeProductOf(parsed), activeSlots: receipt.slots, untilMs: receipt.untilMs },
       lines.join("\n"),
     );
 
@@ -275,7 +271,7 @@ export async function POST(req: NextRequest) {
       console.error("[platega-webhook] referral reward error:", err);
     }
 
-    console.log("[platega-webhook] paid processed", { txId, userId, order: summaryLine });
+    console.log("[platega-webhook] paid processed", { txId, userId, order: orderSummary(parsed) });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("[platega-webhook] unhandled error:", error);

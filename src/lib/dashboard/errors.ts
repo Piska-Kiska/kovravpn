@@ -10,12 +10,13 @@ import { localizeError } from "@/lib/i18n-shell";
 /** src/lib/balance.ts canCreateProfileAsync() and src/app/api/vpn/{delete,reset-hwid}. */
 type DashErrorKey = keyof Pick<
   DashDict,
-  "max_devices" | "err_no_slot" | "err_device_gone" | "err_reset_failed" | "err_delete_retry" | "err_generic"
+  "max_devices" | "err_no_slot" | "err_no_router_slot" | "err_device_gone" | "err_reset_failed" | "err_delete_retry" | "err_generic"
 >;
 
 const DASH_ERROR_TABLE: Readonly<Record<string, DashErrorKey>> = {
   "Maximum 100 devices": "max_devices",
   "No active device slot. Buy a plan or add a device to connect.": "err_no_slot",
+  "No active router slot. Buy a router plan to connect a router.": "err_no_router_slot",
   "Profile not found": "err_device_gone",
   "No profiles": "err_device_gone",
   "Reset failed": "err_reset_failed",

@@ -15,6 +15,7 @@
 
 import crypto from "crypto";
 import { fetchWithTimeout } from "@/lib/fetch-timeout";
+import type { PlanKind } from "@/lib/plan-prices";
 
 const BASE_URL = "https://app.platega.io";
 const MERCHANT_ID = process.env.PLATEGA_MERCHANT_ID || "";
@@ -40,7 +41,7 @@ export function plategaEnabled(): boolean {
 
 export interface PlategaOrderRecord {
   userId: string;
-  kind: "plan1" | "plan3" | "device";
+  kind: PlanKind | "device";
   term?: number;
   amountUsd: number;
   amountCharged: number; // major units actually charged (EUR / USD)

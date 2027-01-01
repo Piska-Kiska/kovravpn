@@ -98,7 +98,7 @@ test("crypto timing in the copy is the cabinet's: 'usually 5-30 minutes' after n
 });
 
 test("the plan shape the copy words is the module's: 1 or 3 devices, terms of 1, 6 and 12 months, 30 days per extra device", () => {
-  assert.deepEqual(pp.PLAN_SLOTS, { plan1: 1, plan3: 3 });
+  assert.deepEqual(pp.PLAN_SLOTS, { plan1: 1, plan3: 3, router: 1 });
   assert.deepEqual([...pp.TERMS], [1, 6, 12]);
   assert.equal(pp.DEVICE_ADDON_DAYS, 30);
   const days = { en: /per (\d+) days/, ru: /за (\d+) дней/, es: /por (\d+) días/, de: /pro (\d+) Tage/, fr: /pour (\d+) jours/ };

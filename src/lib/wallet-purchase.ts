@@ -21,6 +21,8 @@
 //
 // • An extra device slot is sold only on top of a running plan: without one
 //   it would cost more than a plan and switch every old device back on.
+// • The router plan stands beside an ordinary one: it is sold whatever else
+//   runs, from the day it is on sale (lib/plan-offer.ts).
 //
 // After the lock is released, outside the money transaction: the expiry sync
 // with the VPN panels (slow, network, never throws) and the referral reward,
@@ -37,10 +39,12 @@ import {
   applyPlanPurchase,
   getSubscriptions,
   resolvePlan,
+  type DevicePlanKind,
   type PlanKind,
   type Term,
 } from "./subscriptions";
 import { syncAllExpiry } from "./balance";
+import { planOffered } from "./plan-offer";
 
 export type WalletProductKind = PlanKind | "device";
 
@@ -81,7 +85,7 @@ export type WalletPurchaseResult =
       status: "conflict";
       reason: "busy" | "in_progress" | "request_reused" | "other_plan_active" | "no_plan";
       /** For `other_plan_active`: the tier that is running (renew that one). */
-      activePlan?: PlanKind;
+      activePlan?: DevicePlanKind;
     }
   | {
       status: "error";
@@ -97,6 +101,8 @@ export interface WalletPurchaseDeps {
   syncExpiry(userId: string): Promise<void>;
   /** The referral reward for this purchase (idempotent per referred user). */
   rewardReferrer(userId: string): Promise<void>;
+  /** Whether this plan is on sale (lib/plan-offer.ts). */
+  offered(kind: PlanKind): boolean;
   now(): number;
 }
 
@@ -116,6 +122,7 @@ const defaultDeps: WalletPurchaseDeps = {
     const { rewardReferrerForPurchase } = await import("./referral-reward");
     await rewardReferrerForPurchase(userId);
   },
+  offered: planOffered,
   now: () => Date.now(),
 };
 
@@ -135,7 +142,7 @@ export function isValidRequestId(v: unknown): v is string {
 export function parseWalletProduct(kind: unknown, term: unknown): WalletProduct | null {
   const tm = typeof term === "string" && /^\d{1,2}$/.test(term) ? Number(term) : term;
   if (tm !== 1 && tm !== 6 && tm !== 12) return null;
-  if (kind !== "plan1" && kind !== "plan3" && kind !== "device") return null;
+  if (kind !== "plan1" && kind !== "plan3" && kind !== "router" && kind !== "device") return null;
   return { kind, term: tm };
 }
 
@@ -285,13 +292,16 @@ async function chargeAndGrantLocked(a: LockedArgs): Promise<WalletPurchaseResult
     return { status: "conflict", reason: "in_progress" };
   }
 
-  // 2. While a plan runs, only that tier can be bought (it renews). Same rule
-  //    as the bot's and the cabinet's buy screens. A device slot needs a
-  //    running plan to sit on.
+  // 2. Only what is on sale: asked after the replay, so a purchase made while
+  //    it was keeps its answer. Then, while a plan runs, only that tier can be
+  //    bought (it renews). Same rule as the bot's and the cabinet's buy
+  //    screens. A device slot needs a running plan to sit on. A router plan
+  //    needs nothing and stands in nobody's way.
+  if (product.kind !== "device" && !deps.offered(product.kind)) return { status: "error", reason: "invalid_request" };
   const running = activePlanKindOf(await getSubscriptions(userId), deps.now());
   if (product.kind === "device") {
     if (running === null) return { status: "conflict", reason: "no_plan" };
-  } else if (running !== null && running !== product.kind) {
+  } else if (product.kind !== "router" && running !== null && running !== product.kind) {
     return { status: "conflict", reason: "other_plan_active", activePlan: running };
   }
 

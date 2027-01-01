@@ -32,8 +32,9 @@ export type UserNotice =
   | { kind: "topup"; amountCents: number; balanceCents: number }
   | { kind: "purchase"; product: NoticeProduct; activeSlots: number; untilMs: number }
   | { kind: "referral_reward" }
-  | { kind: "expiring"; hoursLeft: number }
-  | { kind: "expired" };
+  /** `router`: about the router plan, which the bot does not sell: the cabinet does. */
+  | { kind: "expiring"; hoursLeft: number; router?: boolean }
+  | { kind: "expired"; router?: boolean };
 
 /** An order the person topped up for, once the balance covers it. */
 export type PendingPay = PendingOrder;
@@ -73,7 +74,10 @@ export function renderNotice(notice: UserNotice, lang: BotLang, pendingPay: Pend
         text: [
           tr("nt.purchase", lang, { summary: productLine(notice.product, lang) }),
           notice.untilMs > 0
-            ? tr("nt.until", lang, { date: fmtDate(notice.untilMs, lang), slots: notice.activeSlots })
+            ? tr(notice.product.kind === "router" ? "nt.untilRouter" : "nt.until", lang, {
+                date: fmtDate(notice.untilMs, lang),
+                slots: notice.activeSlots,
+              })
             : null,
         ]
           .filter((l): l is string => l !== null)
@@ -83,9 +87,14 @@ export function renderNotice(notice: UserNotice, lang: BotLang, pendingPay: Pend
     case "referral_reward":
       return { text: tr("nt.ref", lang, { days: REFERRAL_REWARD_DAYS }), kb: [devices, open] };
     case "expiring":
-      return { text: tr("nt.expiring", lang, { hours: Math.max(1, Math.round(notice.hoursLeft)) }), kb: [renew, open] };
+      return {
+        text: tr(notice.router ? "nt.expiringRouter" : "nt.expiring", lang, { hours: Math.max(1, Math.round(notice.hoursLeft)) }),
+        kb: notice.router ? [open] : [renew, open],
+      };
     case "expired":
-      return { text: tr("nt.expired", lang), kb: [renew, open] };
+      return notice.router
+        ? { text: tr("nt.expiredRouter", lang), kb: [open] }
+        : { text: tr("nt.expired", lang), kb: [renew, open] };
   }
 }
 

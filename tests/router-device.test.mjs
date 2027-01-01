@@ -117,18 +117,45 @@ describe("POST /api/vpn/create with the choice on", () => {
     globalThis.fetch = realFetch;
   });
 
-  test("the device is recorded as a router and takes one slot like any other", async () => {
-    const res = await create(
+  const make = (deviceType) =>
+    create(
       new NextRequest("https://kovra.test/api/vpn/create", {
         method: "POST",
         headers: { "content-type": "application/json", "x-internal-key": INTERNAL },
-        body: JSON.stringify({ userId: USER, deviceType: "router" }),
+        body: JSON.stringify({ userId: USER, deviceType }),
       }),
     );
-    assert.equal(res.status, 200);
-    const saved = JSON.parse(mem.store.get(`profiles:${USER}`));
-    assert.equal(saved.length, 1);
-    assert.equal(saved[0].deviceType, "router");
+  const sub = (kind, slots) => ({ id: kind, kind, slots, createdAt: 1, expiresAt: Date.now() + 30 * 86_400_000 });
+  const setSubs = (...subs) => mem.store.set(`subs:${USER}`, JSON.stringify(subs));
+  const types = () => JSON.parse(mem.store.get(`profiles:${USER}`) ?? "[]").map((p) => p.deviceType);
+
+  test("with a router plan the device is recorded as a router and takes its slot", async () => {
+    setSubs(sub("plan3", 3), sub("router", 1));
+    assert.equal((await make("router")).status, 200);
+    assert.deepEqual(types(), ["router"]);
+  });
+
+  test("free phone slots do not make room for a router", async () => {
+    const res = await make("router"); // plan3 alone, three free slots
+    assert.equal(res.status, 403);
+    assert.match((await res.json()).error, /router plan/);
+    assert.deepEqual(types(), []);
+  });
+
+  test("a router plan does not make room for a phone, and covers one router", async () => {
+    setSubs(sub("router", 1));
+    assert.equal((await make("iphone")).status, 403);
+    assert.equal((await make("router")).status, 200);
+    assert.equal((await make("router")).status, 403);
+    assert.deepEqual(types(), ["router"]);
+  });
+
+  test("a router does not take a phone's slot", async () => {
+    setSubs(sub("plan1", 1), sub("router", 1));
+    assert.equal((await make("router")).status, 200);
+    assert.equal((await make("iphone")).status, 200);
+    assert.equal((await make("mac")).status, 403);
+    assert.deepEqual(types().sort(), ["iphone", "router"]);
   });
 });
 
@@ -152,7 +179,7 @@ describe("the words", () => {
   test("no word a public text of Kovra must not have, and no long dash", () => {
     for (const lang of LANGS) {
       for (const [key, value] of Object.entries(DASH_DICT[lang])) {
-        if (!key.startsWith("router_") && key !== "dev_router") continue;
+        if (!/router/.test(key)) continue;
         assert.doesNotMatch(value, /VPN|обход|блокиров|РКН|[—–]/i, `${lang}.${key}`);
       }
     }
@@ -164,7 +191,11 @@ describe("the card of a router", () => {
 
   test("it offers the code instead of the link, the QR code and the scanner", () => {
     const [router, app] = card.slice(card.indexOf("{isRouter ? (\n")).split("\n      ) : (\n");
-    assert.match(router, /^\{isRouter \? \(\n\s+paused \|\| slotPaused \? null : \(/, "a paused card does not send people for a code");
+    const [paused, running] = router.split(") : slotPaused ? null : (\n");
+    assert.match(paused, /^\{isRouter \? \(\n\s+paused \? \(/);
+    assert.match(paused, /onClick=\{onRouterPlan\}/, "a router without its plan leads to that plan");
+    assert.doesNotMatch(paused, /router_get_code/, "a paused card does not send people for a code");
+    assert.match(running, /t\.router_get_code/);
     assert.match(router, /t\.router_get_code/);
     assert.match(router, /onClick=\{onRequestAppCode\}/);
     assert.doesNotMatch(router, /CopyField|QrToggle|openInHapp/);

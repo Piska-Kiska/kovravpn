@@ -28,6 +28,7 @@ import { redis } from "@/lib/redis";
 import { newPanelSubId } from "@/lib/panel-sub-id";
 import { releaseTakenMark, takeDeviceUuid } from "@/lib/uuid-pool";
 import { safeErrorText } from "@/lib/safe-error-text";
+import { poolOfDevice } from "@/lib/device-capacity";
 import { features } from "@/lib/features";
 
 /** VLESS url из первой резолвящейся записи реестра (DE priority 0). */
@@ -63,6 +64,7 @@ export async function POST(req: NextRequest) {
       deviceType?: unknown;
     };
     const deviceType = newDeviceType(body.deviceType, features.routerInstallUrl !== null);
+    const pool = poolOfDevice(deviceType);
 
     const auth = await authenticateRequest(req, body);
     if (!auth.userId) {
@@ -94,7 +96,7 @@ export async function POST(req: NextRequest) {
       if (!account) account = await createAccount(userId);
       const profiles = await getProfiles(userId);
 
-      const check = await canCreateProfileAsync(userId);
+      const check = await canCreateProfileAsync(userId, pool);
       if (!check.ok) {
         return NextResponse.json(
           { error: check.error, limit: true },
@@ -109,8 +111,10 @@ export async function POST(req: NextRequest) {
       // /sub/<subId> without a login (lib/panel-sub-id.ts).
       const panelSubId = newPanelSubId();
 
-      const expiryTime = await calcExpiryForUser(userId);
-      account.paidUntil = expiryTime;
+      // The panels get the end of the slots this device lives on; the account
+      // keeps the furthest date of all it has paid for.
+      const expiryTime = await calcExpiryForUser(userId, pool);
+      account.paidUntil = await calcExpiryForUser(userId);
       await redis.set(`account:${userId}`, JSON.stringify(account));
 
       // Пишем клиента на все статик-панели (DE/UK). Успех = принял хотя бы один сервер.

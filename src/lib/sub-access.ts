@@ -12,17 +12,22 @@
 //   2. a token its owner deleted gets the "removed" notice;
 //   3. the token must exist: `sub_prof:<token>` (one device, the current
 //      model) or `sub_token:<token>` (the legacy per-account link);
-//   4. HWID binding, one link = one device: an app that sends x-hwid binds
+//   4. our router package gets only the link of a router device: a router has
+//      a plan of its own (lib/plan-offer.ts needsRouterSlot says when this is
+//      asked). Decided before the binding, so a refused router never takes a
+//      phone's link;
+//   5. HWID binding, one link = one device: an app that sends x-hwid binds
 //      the link on its first fetch, and another device's x-hwid gets the
 //      "device limit" notice. Apps that send no x-hwid pass unbound. The
 //      binding is written only for a token that exists (step 3), so random
 //      tokens no longer leave year-long keys behind. One exception, for our
 //      own app only: a "code for the app" redeemed minutes ago lets it take
 //      the link out of another app (`claimedHwidKey` below);
-//   5. the account and the device must exist (404 otherwise);
-//   6. no running slot at all: the "no active plan" notice;
-//   7. the device holds no slot (more devices than slots, KM-03): the
-//      "paused" notice. The legacy link serves only the devices that do.
+//   6. the account and the device must exist (404 otherwise);
+//   7. no running slot for a device of this kind: the "no active plan" notice;
+//   8. the device holds no slot (more devices than slots, KM-03): the
+//      "paused" notice. The legacy link serves only the devices that do, and
+//      never a router.
 //
 // Redis reads: sub_deleted, sub_prof and sub_token in one MGET; then the
 // binding, account, profiles and subs at once. Two round trips instead of six
@@ -33,8 +38,8 @@
 
 import { redis } from "./redis";
 import { getAccount, getProfiles, type VpnProfile } from "./accounts";
-import { getSubscriptions, activeSlots } from "./subscriptions";
-import { deviceAccess } from "./device-capacity";
+import { getSubscriptions } from "./subscriptions";
+import { deviceAccess, poolOfDevice } from "./device-capacity";
 
 /** How long an HWID binding holds; resetting the device clears it sooner. */
 export const HWID_BINDING_TTL_SEC = 60 * 60 * 24 * 365;
@@ -100,6 +105,8 @@ export type SubRefusal =
   | { kind: "not-found"; message: string }
   | { kind: "deleted" }
   | { kind: "second-device" }
+  /** Our router package on a link that is not a router's. */
+  | { kind: "router-slot" }
   | { kind: "no-plan" }
   | { kind: "paused" };
 
@@ -146,7 +153,8 @@ function early<T>(read: () => Promise<T>): Promise<T> {
  * `hwid` is the x-hwid request header, or null/empty when the app sent none.
  * `ownApp` is the caller's reading of the User-Agent (lib/own-app.ts): only
  * our own app may take a link by a claim, and only our app's bindings are
- * recorded as ours.
+ * recorded as ours. `routerApp`: the caller is our router package and needs a
+ * router's link (lib/plan-offer.ts needsRouterSlot).
  * Throws only when Redis fails or a stored record is corrupt.
  */
 export async function resolveSubAccess(
@@ -154,6 +162,7 @@ export async function resolveSubAccess(
   hwid: string | null,
   now: number = Date.now(),
   ownApp = false,
+  routerApp = false,
 ): Promise<SubAccess> {
   if (!token || token.length < 8) return { kind: "invalid" };
 
@@ -168,6 +177,12 @@ export async function resolveSubAccess(
   const accountRead = early(() => getAccount(owner.userId));
   const profilesRead = early(() => getProfiles(owner.userId));
   const subsRead = early(() => getSubscriptions(owner.userId));
+
+  if (routerApp) {
+    if (owner.kind === "account") return { kind: "router-slot" };
+    const own = (await profilesRead).find((p) => p.uuid === owner.uuid);
+    if (own && poolOfDevice(own.deviceType) !== "router") return { kind: "router-slot" };
+  }
 
   if (boundRead) {
     const bound = await boundRead;
@@ -185,20 +200,19 @@ export async function resolveSubAccess(
   if (owner.kind === "device") {
     const index = profiles.findIndex((p) => p.uuid === owner.uuid);
     if (index < 0) return { kind: "not-found", message: "Profile not found" };
-    const subs = await subsRead;
-    if (activeSlots(subs, now) <= 0) return { kind: "no-plan" };
-    const access = deviceAccess(profiles, subs, now)[index];
+    const access = deviceAccess(profiles, await subsRead, now)[index];
+    if (access.state === "expired") return { kind: "no-plan" };
     if (access.state !== "active") return { kind: "paused" };
     return { kind: "device", userId: owner.userId, profile: profiles[index], expireSec: Math.floor(access.until / 1000) };
   }
 
-  if (profiles.length === 0) return { kind: "not-found", message: "No profiles" };
-  const subs = await subsRead;
-  if (activeSlots(subs, now) <= 0) return { kind: "no-plan" };
-  // The legacy link serves every device of the account: only those that hold
-  // a slot (KM-03).
-  const access = deviceAccess(profiles, subs, now);
-  const served = profiles.filter((_, i) => access[i].state === "active");
+  // The legacy link serves every ordinary device of the account: only those
+  // that hold a slot (KM-03). A router has a link of its own.
+  const devices = profiles.filter((p) => poolOfDevice(p.deviceType) === "device");
+  if (devices.length === 0) return { kind: "not-found", message: "No profiles" };
+  const access = deviceAccess(devices, await subsRead, now);
+  if (access.every((a) => a.state === "expired")) return { kind: "no-plan" };
+  const served = devices.filter((_, i) => access[i].state === "active");
   if (served.length === 0) return { kind: "paused" };
   const expireSec = Math.floor(Math.max(...access.map((a) => a.until)) / 1000);
   return { kind: "account", userId: owner.userId, profiles: served, expireSec };

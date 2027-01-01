@@ -3,6 +3,9 @@
 import type { Lang } from "@/i18n/dict";
 import type { AccountData } from "./types";
 
+/** What the plan state is read from: the account, or its router part. */
+export type PlanClock = Pick<AccountData, "hasActive" | "maxExpiry" | "daysRemaining">;
+
 /** Reward days per friend who buys a plan (copy and maths use this one constant). */
 export const REF_REWARD_DAYS = 14;
 
@@ -69,7 +72,7 @@ export function fmtUsdShort(n: number, lang: Lang): string {
 export type HeroState = "active" | "expiring" | "expired" | "none";
 
 /** Whole days left on the plan: the server value, else derived from maxExpiry. */
-export function daysLeft(account: AccountData, now: number): number {
+export function daysLeft(account: PlanClock, now: number): number {
   if (Number.isFinite(account.daysRemaining) && account.daysRemaining > 0) return Math.floor(account.daysRemaining);
   if (account.maxExpiry > now) return Math.ceil((account.maxExpiry - now) / 864e5);
   return 0;
@@ -81,7 +84,7 @@ export function daysLeft(account: AccountData, now: number): number {
  * expired  — no active plan but one existed (maxExpiry > 0);
  * none     — never had a plan.
  */
-export function heroState(account: AccountData | null, now: number): HeroState {
+export function heroState(account: PlanClock | null, now: number): HeroState {
   if (!account) return "none";
   if (account.hasActive) return daysLeft(account, now) > EXPIRING_DAYS ? "active" : "expiring";
   return account.maxExpiry > 0 ? "expired" : "none";

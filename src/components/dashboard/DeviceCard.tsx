@@ -38,10 +38,12 @@ export interface DeviceCardProps {
   onRequestAppCode(): void;
   onRequestReset(): void;
   onRequestDelete(): void;
+  /** Leads to the router plan; null when it is not on sale. */
+  onRouterPlan: (() => void) | null;
   onDismissError(): void;
 }
 
-export function DeviceCard({ t, lang, profile, name, subUrl, happUrl, paused, slotPaused, resetDone, error, onRequestAppCode, onRequestReset, onRequestDelete, onDismissError }: DeviceCardProps) {
+export function DeviceCard({ t, lang, profile, name, subUrl, happUrl, paused, slotPaused, resetDone, error, onRequestAppCode, onRequestReset, onRequestDelete, onRouterPlan, onDismissError }: DeviceCardProps) {
   const shell = useShellT();
   const def = isDeviceId(profile.deviceType) ? DEVICE_DEFS[profile.deviceType] : null;
   const isRouter = profile.deviceType === "router";
@@ -72,7 +74,11 @@ export function DeviceCard({ t, lang, profile, name, subUrl, happUrl, paused, sl
         <div className="kc-dev-title">
           <h3 className="kc-h3">{name}</h3>
           <p className="kc-dev-meta">
-            {paused ? t.dev_paused : slotPaused ? t.dev_slot_paused : fmt(t.added_on, { date: fmtDate(profile.createdAt, lang) })}
+            {paused
+              ? isRouter ? t.router_paused : t.dev_paused
+              : slotPaused
+                ? isRouter ? t.router_slot_paused : t.dev_slot_paused
+                : fmt(t.added_on, { date: fmtDate(profile.createdAt, lang) })}
           </p>
         </div>
         <Menu
@@ -88,7 +94,15 @@ export function DeviceCard({ t, lang, profile, name, subUrl, happUrl, paused, sl
       </div>
 
       {isRouter ? (
-        paused || slotPaused ? null : (
+        paused ? (
+          onRouterPlan ? (
+            <div className="kc-dev-actions">
+              <Button variant="ghost" size="sm" onClick={onRouterPlan}>
+                {t.router_plan_cta}
+              </Button>
+            </div>
+          ) : null
+        ) : slotPaused ? null : (
           <>
             <p className="kc-small kc-dev-note">{t.router_note}</p>
             <div className="kc-dev-actions">

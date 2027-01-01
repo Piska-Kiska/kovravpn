@@ -7,18 +7,23 @@
 // Inside the Mini App (`embedded`) the kicker above the title and the balance
 // panel go (the balance chip sits in the top bar), and the extra slot is
 // offered only while a plan runs (it is sold on top of one).
+//
+// The router plan, where it is on sale, is one more choice: it stands beside
+// an ordinary plan, so the chooser shows even while that one runs.
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Check, Plus } from "lucide-react";
-import { Button, Icon, cx } from "@/components/cabinet";
+import { ArrowUpRight, Check, Plus } from "lucide-react";
+import { Button, ButtonLink, Icon, cx } from "@/components/cabinet";
 import type { DashHost } from "./host";
 import { fmt, type Lang } from "@/lib/cabinet-lang";
 import type { DashDict } from "@/lib/dash-i18n";
 import { fmtDate, fmtUsd } from "@/lib/dashboard/format";
 import { WALLET_KEY, buildPayOptions, choosePayKey, readPayMethod, writePayMethod, type PayRoute } from "@/lib/dashboard/pay-methods";
 import { usdToCentsClient } from "@/lib/dashboard/wallet";
-import type { AccountData, PlanKind, Pricing, Term } from "@/lib/dashboard/types";
+import { NO_ROUTER_ACCESS, offeredKinds, pricesOf } from "@/lib/dashboard/plans";
+import type { AccountData, DevicePlanKind, PlanKind, Pricing, Term } from "@/lib/dashboard/types";
+import { features } from "@/lib/features";
 import { OrderSummary, type OrderPaid, type OrderPending } from "./OrderSummary";
 import { fmtCents } from "./WalletPanel";
 import { SubsList } from "./SubsList";
@@ -31,9 +36,10 @@ export interface PlanViewProps {
   lang: Lang;
   pricing: Pricing | null;
   account: AccountData | null;
-  isRenewal: boolean;
+  /** The ordinary plan that runs, or null. */
+  activeKind: DevicePlanKind | null;
+  /** The plan the order is for. */
   effectiveKind: PlanKind;
-  planKind: PlanKind;
   term: Term;
   onPlanKind(k: PlanKind): void;
   onTerm(t: Term): void;
@@ -65,7 +71,9 @@ export interface PlanViewProps {
   suspended: boolean;
 }
 
-const KINDS: readonly PlanKind[] = ["plan3", "plan1"];
+function kindName(t: DashDict, k: PlanKind): string {
+  return k === "router" ? t.plan_router : k === "plan3" ? t.plan_3dev : t.plan_1dev;
+}
 
 export function PlanView(p: PlanViewProps) {
   const { t, lang, pricing, account } = p;
@@ -79,7 +87,13 @@ export function PlanView(p: PlanViewProps) {
     return <ViewHead kicker={kicker} title={t.plan_title} />;
   }
 
-  const prices = p.effectiveKind === "plan3" ? pricing.plan3 : pricing.plan1;
+  const router = account?.router ?? NO_ROUTER_ACCESS;
+  const forRouter = p.effectiveKind === "router";
+  const kinds = offeredKinds(p.activeKind, pricing.router !== undefined);
+  // Buying a plan that runs adds time to it.
+  const isRenewal = forRouter ? router.hasActive : p.activeKind !== null;
+  const until = forRouter ? router.maxExpiry : (account?.maxExpiry ?? 0);
+  const prices = pricesOf(pricing, p.effectiveKind);
   const sel = prices[String(p.term)];
   const total = sel?.total ?? 0;
   const disc = discountOf(sel);
@@ -116,45 +130,52 @@ export function PlanView(p: PlanViewProps) {
       <ViewHead kicker={kicker} title={t.plan_title} />
       <div className="kc-plan-grid">
         <section className={cx("kc-panel kc-plan-main", r1.className)} style={r1.style} aria-labelledby="kc-plan-choose">
-          {p.isRenewal ? (
-            <div className="kc-stack">
-              <h2 id="kc-plan-choose" className="kc-h2">
-                {t.plan_title_renew}
-              </h2>
-              <div className="kc-renew-row">
-                <div>
-                  <p className="kc-small">{t.current_plan}</p>
-                  <p className="kc-h3">{p.effectiveKind === "plan3" ? t.plan_3dev : t.plan_1dev}</p>
-                </div>
-                <p className="kc-renew-until">{fmt(t.current_until, { date: fmtDate(account?.maxExpiry ?? 0, lang) })}</p>
-              </div>
-              <p className="kc-small">{t.renew_note}</p>
-            </div>
-          ) : (
-            <div className="kc-stack">
-              <h2 id="kc-plan-choose" className="kc-h2">
-                {t.plan_title_new}
-              </h2>
+          <div className="kc-stack">
+            <h2 id="kc-plan-choose" className="kc-h2">
+              {isRenewal && kinds.length === 1 ? t.plan_title_renew : t.plan_title_new}
+            </h2>
+            {kinds.length > 1 ? (
               <fieldset className="kc-kinds">
-                <legend className="kc-label kc-kinds-legend">{t.plan_kind_label}</legend>
-                <div className="kc-kinds-grid">
-                  {KINDS.map((k) => {
-                    const pm = (k === "plan3" ? pricing.plan3 : pricing.plan1)[String(p.term)];
+                <legend className="kc-label kc-kinds-legend">{kinds.includes("router") ? t.plan_kind_any : t.plan_kind_label}</legend>
+                <div className={cx("kc-kinds-grid", kinds.length === 3 && "kc-kinds-grid--three")}>
+                  {kinds.map((k) => {
+                    const pm = pricesOf(pricing, k)[String(p.term)];
                     return (
                       <label key={k} className="kc-tile kc-kind-tile">
-                        <input className="kc-sr" type="radio" name="kc-plan-kind" value={k} checked={p.planKind === k} disabled={p.busy} onChange={() => p.onPlanKind(k)} />
+                        <input className="kc-sr" type="radio" name="kc-plan-kind" value={k} checked={p.effectiveKind === k} disabled={p.busy} onChange={() => p.onPlanKind(k)} />
                         <span className="kc-tile-check" aria-hidden="true">
                           <Icon as={Check} size={12} />
                         </span>
-                        <span className="kc-kind-label">{k === "plan3" ? t.plan_3dev : t.plan_1dev}</span>
+                        <span className="kc-kind-label">{kindName(t, k)}</span>
                         {pm ? <span className="kc-kind-sub">{fmt(t.per_month, { price: fmtUsd(pm.perMonth, lang) })}</span> : null}
                       </label>
                     );
                   })}
                 </div>
               </fieldset>
-            </div>
-          )}
+            ) : null}
+            {isRenewal ? (
+              <>
+                <div className="kc-renew-row">
+                  <div>
+                    <p className="kc-small">{t.current_plan}</p>
+                    <p className="kc-h3">{kindName(t, p.effectiveKind)}</p>
+                  </div>
+                  <p className="kc-renew-until">{fmt(t.current_until, { date: fmtDate(until, lang) })}</p>
+                </div>
+                <p className="kc-small">{forRouter ? t.renew_note_router : t.renew_note}</p>
+              </>
+            ) : forRouter ? (
+              <div className="kc-router-note">
+                <p className="kc-small">{t.plan_router_note}</p>
+                {features.routerInstallUrl ? (
+                  <ButtonLink variant="ghost" size="sm" href={features.routerInstallUrl} iconEnd={ArrowUpRight} iconSize={16} target="_blank" rel="noopener noreferrer">
+                    {t.router_install}
+                  </ButtonLink>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
           <hr className="kc-hair kc-plan-hair" />
           <TermRadios t={t} lang={lang} term={p.term} prices={prices} disabled={p.busy} onChange={p.onTerm} />
         </section>
@@ -168,7 +189,7 @@ export function PlanView(p: PlanViewProps) {
             refTotal={(sel?.refMonthly ?? 0) * p.term}
             disc={disc}
             termText={termLabel(t, p.term)}
-            isRenewal={p.isRenewal}
+            isRenewal={isRenewal}
             options={options}
             selected={selected}
             onSelect={onSelect}
@@ -192,7 +213,7 @@ export function PlanView(p: PlanViewProps) {
           {p.balanceCents !== null && !p.embedded ? (
             <WalletPanel t={t} lang={lang} balanceCents={p.balanceCents} onTopup={p.onTopup} disabled={p.busy} />
           ) : null}
-          {p.isRenewal ? (
+          {p.activeKind !== null && !forRouter ? (
           <section className="kc-panel kc-slotpanel" aria-labelledby="kc-slot-title">
             <div className="kc-slotpanel-text">
               <h2 id="kc-slot-title" className="kc-h3">

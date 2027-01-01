@@ -176,6 +176,13 @@ export function feedUi(store: StoreLang | null): Readonly<Record<string, string>
   return store === null ? HAPP_UI : STORE_FEED_UI;
 }
 
+/**
+ * What our router package is told, with a 403, for a code or a link of an
+ * ordinary device. Part of the contract with the package
+ * (`NOT_FOR_ROUTER` in its account/api.rs): do not reword.
+ */
+export const ROUTER_SLOT_REQUIRED = "router_slot_required";
+
 /** The refusals a store build is shown a neutral text for. */
 export type StubKind = "deleted" | "second-device" | "no-plan" | "paused";
 
@@ -274,6 +281,11 @@ function storeStubResponse(kind: StubKind, lang: StoreLang): NextResponse {
  * every other client.
  */
 export function subRefusalResponse(refusal: SubRefusal, store: StoreLang | null = null): NextResponse {
+  // The router package knows this word and says the rest on its own page; it
+  // shows no notice lines.
+  if (refusal.kind === "router-slot") {
+    return NextResponse.json({ error: ROUTER_SLOT_REQUIRED }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
   if (store !== null && refusal.kind !== "invalid" && refusal.kind !== "not-found") {
     return storeStubResponse(refusal.kind, store);
   }

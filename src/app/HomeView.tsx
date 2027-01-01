@@ -21,6 +21,7 @@ import { isLang } from "@/i18n/resolve";
 import { setLang as persistLang } from "@/i18n/runtime";
 import { homeCopyFor, homeFaq } from "@/lib/home-copy";
 import { planRows, type PlanKind } from "@/lib/plan-prices";
+import { features } from "@/lib/features";
 import { firstScreenCountries, type PublicCountryView } from "@/lib/public-locations";
 
 type TermId = "m1" | "m6" | "m12";
@@ -38,13 +39,20 @@ function termsFor(kind: PlanKind): Term[] {
   }));
 }
 
-// Level 0: up to 3 devices. Level 1: 1 device.
-const TERMS_3: Term[] = termsFor("plan3");
-const TERMS_1: Term[] = termsFor("plan1");
+interface Level {
+  kind: PlanKind;
+  terms: Term[];
+  devKey: "plan_devices" | "plan_devices1" | "plan_devices_router";
+  featKeys: readonly ("plan4" | "plan4_one" | "plan4_router" | "plan4_router_need")[];
+}
 
-const LEVELS: { terms: Term[]; devKey: "plan_devices" | "plan_devices1"; featKey: "plan4" | "plan4_one" }[] = [
-  { terms: TERMS_3, devKey: "plan_devices", featKey: "plan4" },
-  { terms: TERMS_1, devKey: "plan_devices1", featKey: "plan4_one" },
+/** The plans on sale, the first one chosen; the router's by the same switch as its sale (lib/plan-offer.ts). */
+const LEVELS: readonly Level[] = [
+  { kind: "plan3", terms: termsFor("plan3"), devKey: "plan_devices", featKeys: ["plan4"] },
+  { kind: "plan1", terms: termsFor("plan1"), devKey: "plan_devices1", featKeys: ["plan4_one"] },
+  ...(features.routerInstallUrl !== null
+    ? [{ kind: "router", terms: termsFor("router"), devKey: "plan_devices_router", featKeys: ["plan4_router", "plan4_router_need"] } satisfies Level]
+    : []),
 ];
 
 const PLATFORMS = "iOS · Android · Windows · macOS · Linux · TV";
@@ -103,9 +111,9 @@ export interface HomeViewProps {
 
 export default function HomeView({ countries }: HomeViewProps) {
   const [lang, setLang] = useState<Lang>("en");
-  const [level, setLevel] = useState<0 | 1>(0);
-  const [term3, setTerm3] = useState<TermId>("m12");
-  const [term1, setTerm1] = useState<TermId>("m12");
+  const [level, setLevel] = useState(0);
+  /** The term picked for each plan; 12 months until one is. */
+  const [terms, setTerms] = useState<Partial<Record<PlanKind, TermId>>>({});
   const [scrolled, setScrolled] = useState(false);
   const [heroIn, setHeroIn] = useState(false);
 
@@ -157,8 +165,8 @@ export default function HomeView({ countries }: HomeViewProps) {
 
   const lv = LEVELS[level];
   const TERMS = lv.terms;
-  const term = level === 0 ? term3 : term1;
-  const setTerm = level === 0 ? setTerm3 : setTerm1;
+  const term: TermId = terms[lv.kind] ?? "m12";
+  const setTerm = (id: TermId) => setTerms((cur) => ({ ...cur, [lv.kind]: id }));
   const sel = TERMS.find((x) => x.id === term)!;
   const devicesLabel = t[lv.devKey];
   const termLabel = (id: TermId) => (id === "m1" ? t.term1 : id === "m6" ? t.term6 : t.term12);
@@ -166,7 +174,7 @@ export default function HomeView({ countries }: HomeViewProps) {
   // `ref` is the same term bought month by month, never a "renewal price".
   const onceLabel = sel.n === 1 ? t.plan_once1 : t.plan_oncen.replace("{n}", String(sel.n));
   const vsMonthly = sel.ref ? t.plan_vs.replace("{ref}", sel.ref).replace("{n}", String(sel.n)) : "";
-  const planFeatures = [t.plan1, t.plan2, t.plan3, t[lv.featKey], t.plan5];
+  const planFeatures = [t.plan1, t.plan2, t.plan3, ...lv.featKeys.map((k) => t[k]), t.plan5];
 
   return (
     <div className="k-page kv" id="top">
@@ -329,19 +337,19 @@ export default function HomeView({ countries }: HomeViewProps) {
           <div className="kv-wrap">
             <Reveal className="kv-price-head">
               <p className="kv-kicker k-mono">{t.price_kicker}</p>
-              <h2 className="kv-h2">{t.price_h2}</h2>
+              <h2 className="kv-h2">{LEVELS.length === 3 ? t.price_h2_router : t.price_h2}</h2>
               <p className="kv-lead">{t.price_meta}</p>
             </Reveal>
 
             <div className="kv-price-grid">
               <Reveal className="kv-panel" delay={100}>
-                <div className="kv-seg" role="group" aria-label={t.price_kicker}>
+                <div className={`kv-seg${LEVELS.length === 3 ? " kv-seg-3" : ""}`} role="group" aria-label={t.price_kicker}>
                   {LEVELS.map((l, i) => (
                     <button
                       key={l.devKey}
                       className={level === i ? "on" : ""}
                       aria-pressed={level === i}
-                      onClick={() => setLevel(i as 0 | 1)}
+                      onClick={() => setLevel(i)}
                     >
                       {t[l.devKey]}
                     </button>
@@ -371,7 +379,7 @@ export default function HomeView({ countries }: HomeViewProps) {
                   <span>{t.plan_permo} · {devicesLabel}</span>
                 </div>
                 <p className="kv-fine">
-                  <b>{sel.total}</b> {onceLabel}. {t.plan_no_renew}
+                  <b>{sel.total}</b> {onceLabel.replace(/\.$/, "")}. {t.plan_no_renew}
                 </p>
 
                 <ul className="kv-list">

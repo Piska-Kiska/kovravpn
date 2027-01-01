@@ -42,7 +42,8 @@ import { DEVICE_DEFS, isDeviceId, type DeviceId } from "@/lib/dashboard/devices"
 import { dashError } from "@/lib/dashboard/errors";
 import { daysLeft, fmtDate, fmtMoney, heroState } from "@/lib/dashboard/format";
 import type { PayRoute, TopupMethodInfo, TopupRoute } from "@/lib/dashboard/pay-methods";
-import type { AccountData, PlanKind, Pricing, Profile, ReferralData, SubItem, Term } from "@/lib/dashboard/types";
+import { NO_ROUTER_ACCESS, activeDevicePlan, effectiveKind as effectivePlanKind, isRouterProfile, pricesOf, slotRooms } from "@/lib/dashboard/plans";
+import type { AccountData, PlanKind, Pricing, Profile, ReferralData, RouterAccess, SubItem, Term } from "@/lib/dashboard/types";
 import {
   clearRequestId,
   keepsRequestId,
@@ -63,6 +64,7 @@ import {
   serializeBaseline,
   type PaidBaseline,
   type PaidKind,
+  type PaidSnapshot,
 } from "@/lib/payment-return";
 import { AccountView, type UserInfo } from "./AccountView";
 import { AppCodeDialog } from "./AppCodeDialog";
@@ -82,6 +84,7 @@ import { WalletChip, fmtCents } from "./WalletPanel";
 import { WEB_HOST, type DashHost } from "./host";
 import { FirstVisitProvider } from "./shared";
 import { PayEmailContext, payEmailMessage, type PayEmailState } from "./PayEmail";
+import { features } from "@/lib/features";
 import { checkPaymentEmail, type PaymentEmailCode } from "@/lib/payment-email";
 import { isDashView, replaceDashUrl, useDashView, type DashView } from "./useDashView";
 import "@/app/dashboard/dashboard.css";
@@ -173,9 +176,14 @@ const MOCK_ACCOUNT: AccountData = {
   // As in production (lib/feature-flags.ts): the encrypted /p link is off for everyone.
   features: { happEncrypted: false },
 };
+const MOCK_ROUTER: RouterAccess = { slots: 1, hasActive: true, maxExpiry: MOCK_NOW + 340 * 864e5, nextExpiry: MOCK_NOW + 340 * 864e5, daysRemaining: 340 };
+const MOCK_ROUTER_SUB: SubItem = { id: "sub_demo2", kind: "router", slots: 1, createdAt: MOCK_NOW - 20 * 864e5, expiresAt: MOCK_NOW + 340 * 864e5 };
+const MOCK_ROUTER_PROFILE: Profile = { uuid: "3c5a9e70-demo-4b2f-8a61-dddddddddddd", clientEmail: "vpn_web_demo_4", vlessUrl: "", createdAt: MOCK_NOW - 1 * 864e5, deviceType: "router", subToken: "demoToken4" };
 const MOCK_PRICING: Pricing = {
   plan1: { "1": { term: 1, total: 5, perMonth: 5, refMonthly: 5 }, "6": { term: 6, total: 22.5, perMonth: 3.75, refMonthly: 5 }, "12": { term: 12, total: 33, perMonth: 2.75, refMonthly: 5 } },
   plan3: { "1": { term: 1, total: 11.99, perMonth: 11.99, refMonthly: 11.99 }, "6": { term: 6, total: 53.94, perMonth: 8.99, refMonthly: 11.99 }, "12": { term: 12, total: 79.08, perMonth: 6.59, refMonthly: 11.99 } },
+  // as in production: only while the router plan is on sale
+  ...(features.routerInstallUrl ? { router: { "1": { term: 1, total: 15, perMonth: 15, refMonthly: 15 }, "6": { term: 6, total: 67.5, perMonth: 11.25, refMonthly: 15 }, "12": { term: 12, total: 99, perMonth: 8.25, refMonthly: 15 } } } : {}),
   plan1Slots: 1, plan3Slots: 3, deviceAddonPrice: 5, deviceAddonDays: 30,
   // show the full method catalog in the preview (lava.top configured)
   lavaEnabled: true,
@@ -207,7 +215,9 @@ function mockWallet(): WalletState {
  * Dev-only variants for the design preview (?mockState=…, read only when
  * MOCK is on): new|none = no plan and no devices; expiring = 5 days left;
  * expired = plan ended 3 days ago; full = 3 of 3 devices; fresh = active
- * plan without devices; router = a phone and a router.
+ * plan without devices; router = a phone and a router, each on its plan;
+ * routeronly = a router plan and nothing else; routerfree = the same without
+ * the router; routerpaused = a phone on a plan and a router without one.
  */
 function mockData(state: string | null): { account: AccountData; profiles: Profile[] } {
   const sub = MOCK_ACCOUNT.subs[0];
@@ -241,11 +251,19 @@ function mockData(state: string | null): { account: AccountData; profiles: Profi
       };
     case "router":
       return {
-        account: MOCK_ACCOUNT,
-        profiles: [
-          MOCK_PROFILES[0],
-          { uuid: "3c5a9e70-demo-4b2f-8a61-dddddddddddd", clientEmail: "vpn_web_demo_4", vlessUrl: "", createdAt: MOCK_NOW - 1 * 864e5, deviceType: "router", subToken: "demoToken4" },
-        ],
+        account: { ...MOCK_ACCOUNT, devices: 1, router: MOCK_ROUTER, subs: [MOCK_ROUTER_SUB, sub] },
+        profiles: [MOCK_PROFILES[0], { ...MOCK_ROUTER_PROFILE, access: "active" }],
+      };
+    case "routeronly":
+    case "routerfree":
+      return {
+        account: { plan: "free", activeSlots: 0, hasActive: false, maxExpiry: 0, nextExpiry: 0, daysRemaining: 0, devices: 0, subs: [MOCK_ROUTER_SUB], router: MOCK_ROUTER, features: { happEncrypted: false } },
+        profiles: state === "routerfree" ? [] : [{ ...MOCK_ROUTER_PROFILE, access: "active" }],
+      };
+    case "routerpaused":
+      return {
+        account: { ...MOCK_ACCOUNT, devices: 1, router: NO_ROUTER_ACCESS },
+        profiles: [MOCK_PROFILES[0], { ...MOCK_ROUTER_PROFILE, access: "expired" }],
       };
     default:
       return { account: MOCK_ACCOUNT, profiles: MOCK_PROFILES };
@@ -258,7 +276,7 @@ async function mockPurchase(product: WalletProduct, balanceCents: number): Promi
   const priceCents =
     product.kind === "device"
       ? Math.round(MOCK_PRICING.deviceAddonPrice * 100) * product.term
-      : Math.round((MOCK_PRICING[product.kind][String(product.term)]?.total ?? 0) * 100);
+      : Math.round((pricesOf(MOCK_PRICING, product.kind)[String(product.term)]?.total ?? 0) * 100);
   if (balanceCents < priceCents) {
     return { status: 402, body: { ok: false, error: "insufficient_balance", priceCents, balanceCents, needCents: priceCents - balanceCents } };
   }
@@ -488,6 +506,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
           daysRemaining: d.account.daysRemaining || 0,
           devices: d.account.devices || 0,
           subs: d.account.subs || [],
+          router: d.account.router || NO_ROUTER_ACCESS,
           features: d.account.features || {},
         });
       }
@@ -509,13 +528,11 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
     fetch("/api/referral").then((r) => r.json()).then((d) => { if (d.code) setReferral(d); }).catch(() => {});
   }, [userId]);
 
-  // Renewal mode: lock the plan tier to the user's currently active plan.
+  // Renewal mode: lock the plan tier to the user's currently active plan. A
+  // router plan stands beside it, so a picked one stays picked.
   useEffect(() => {
-    const n = Date.now();
-    const subs = account?.subs || [];
-    const ak = subs.some((x) => x.kind === "plan3" && x.expiresAt > n) ? "plan3"
-      : subs.some((x) => x.kind === "plan1" && x.expiresAt > n) ? "plan1" : null;
-    if (ak) setPlanKind(ak as "plan1" | "plan3");
+    const ak = activeDevicePlan(account?.subs || [], Date.now());
+    if (ak) setPlanKind((cur) => (cur === "router" ? cur : ak));
   }, [account]);
 
   // Back from a payment: done once the plan or the balance moved against the
@@ -523,15 +540,21 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
   // within 30 minutes before a ?paid= return also counts (card webhooks
   // usually land before the redirect back). Until then, poll.
   const balanceCents = wallet?.balanceCents ?? null;
-  if (paidPending && account && paidBaseline === null) {
-    setPaidBaseline({ maxExpiry: account.maxExpiry, activeSlots: account.activeSlots, balanceCents, kind: null });
+  const paidSnapshot: PaidSnapshot | null = account
+    ? {
+        maxExpiry: account.maxExpiry,
+        activeSlots: account.activeSlots,
+        routerExpiry: account.router?.maxExpiry ?? 0,
+        routerSlots: account.router?.slots ?? 0,
+        balanceCents,
+      }
+    : null;
+  if (paidPending && paidSnapshot && paidBaseline === null) {
+    setPaidBaseline({ ...paidSnapshot, kind: null });
   }
   const recentPaid =
     paidPending && paidFromUrl && account !== null && account.subs.some((x) => x.kind !== "referral" && x.createdAt > mountTs - PAID_RECENT_MS);
-  const paidKind =
-    paidPending && account
-      ? detectPaid(paidBaseline, { maxExpiry: account.maxExpiry, activeSlots: account.activeSlots, balanceCents }, recentPaid)
-      : null;
+  const paidKind = paidPending && paidSnapshot ? detectPaid(paidBaseline, paidSnapshot, recentPaid) : null;
   const paidDone = paidKind !== null;
 
   useEffect(() => {
@@ -581,9 +604,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
    * and runs while the person pays in the browser.
    */
   const openPayment = (url: string, kind: PaidKind) => {
-    const base: PaidBaseline | null = account
-      ? { maxExpiry: account.maxExpiry, activeSlots: account.activeSlots, balanceCents, kind }
-      : null;
+    const base: PaidBaseline | null = paidSnapshot ? { ...paidSnapshot, kind } : null;
     saveBaseline(base);
     if (MOCK) {
       console.info("[dash-mock] payment page:", url);
@@ -608,10 +629,10 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
   const handleBuyPlan = async () => {
     setBuying(true); setPlanError(null);
     try {
-      const r = await fetch("/api/platega/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: planKind, term, method: "card", ...returnTo }) });
+      const r = await fetch("/api/platega/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: effectiveKind, term, method: "card", ...returnTo }) });
       const d = await r.json();
       if (d.paymentUrl) {
-        trackEvent("payment_initiated", { type: "plan", method: "card", provider: "platega", kind: planKind, term });
+        trackEvent("payment_initiated", { type: "plan", method: "card", provider: "platega", kind: effectiveKind, term });
         openPayment(d.paymentUrl, "plan");
       } else setPlanError(errText(d.error, r.status, t.err_pay));
     } catch { setPlanError(t.err_conn); } finally { setBuying(false); }
@@ -632,10 +653,10 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
   const handleBuyPlanCard = async () => {
     setBuyingCard(true); setPlanError(null);
     try {
-      const r = await fetch("/api/cashera/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: planKind, term, ...returnTo }) });
+      const r = await fetch("/api/cashera/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: effectiveKind, term, ...returnTo }) });
       const d = await r.json();
       if (d.paymentUrl) {
-        trackEvent("payment_initiated", { type: "plan", method: "card", provider: "cashera", kind: planKind, term });
+        trackEvent("payment_initiated", { type: "plan", method: "card", provider: "cashera", kind: effectiveKind, term });
         openPayment(d.paymentUrl, "plan");
       } else setPlanError(errText(d.error, r.status, t.err_pay));
     } catch { setPlanError(t.err_conn); } finally { setBuyingCard(false); }
@@ -657,10 +678,10 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
   const handleBuyPlanAlt = async () => {
     setBuyingAlt(true); setPlanError(null);
     try {
-      const r = await fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: planKind, term, ...returnTo }) });
+      const r = await fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: effectiveKind, term, ...returnTo }) });
       const d = await r.json();
       if (d.paymentUrl) {
-        trackEvent("payment_initiated", { type: "plan", method: "crypto", provider: "nowpayments", kind: planKind, term });
+        trackEvent("payment_initiated", { type: "plan", method: "crypto", provider: "nowpayments", kind: effectiveKind, term });
         openPayment(d.paymentUrl, "plan");
       } else setPlanError(errText(d.error, r.status, t.err_pay));
     } catch { setPlanError(t.err_conn); } finally { setBuyingAlt(false); }
@@ -933,23 +954,19 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
   };
 
   // ── derived ──
-  const slots = account?.activeSlots || 0;
-  const canCreate = profiles.length < 100 && profiles.length < slots;
+  const { device: deviceRoom, router: routerRoom } = slotRooms(account, profiles);
   const happEnabled = account?.features?.happEncrypted ?? false;
 
   const nowTs = Date.now();
-  const activePlanKind: PlanKind | null =
-    (account?.subs || []).some((x) => x.kind === "plan3" && x.expiresAt > nowTs) ? "plan3"
-    : (account?.subs || []).some((x) => x.kind === "plan1" && x.expiresAt > nowTs) ? "plan1"
-    : null;
-  const isRenewal = activePlanKind !== null;
-  const effectiveKind: PlanKind = isRenewal && activePlanKind ? activePlanKind : planKind;
+  const activePlanKind = activeDevicePlan(account?.subs || [], nowTs);
+  const routerOffered = pricing?.router !== undefined;
+  const effectiveKind: PlanKind = effectivePlanKind(planKind, activePlanKind, routerOffered);
 
   // The term: the one picked, else the longest the balance covers (so the
   // unified balance pays in one tap), else 12 months.
   const coveredTerm: Term | null = (() => {
     if (!pricing || !wallet) return null;
-    const prices = effectiveKind === "plan3" ? pricing.plan3 : pricing.plan1;
+    const prices = pricesOf(pricing, effectiveKind);
     for (const tm of [12, 6, 1] as const) {
       const cents = usdToCentsClient(prices[String(tm)]?.total ?? Number.NaN);
       if (cents !== null && cents > 0 && wallet.balanceCents >= cents) return tm;
@@ -963,7 +980,16 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
   const labelKind = activePlanKind ?? lastPlan?.kind ?? null;
   const planLabel = labelKind === "plan3" ? t.sub_plan3 : labelKind === "plan1" ? t.sub_plan1 : null;
 
-  const hState = heroState(account, nowTs);
+  // The hero speaks of the ordinary plan; of the router's when only that one
+  // runs: a person with a router and no phone plan is not "without a plan".
+  const routerAccess = account?.router ?? NO_ROUTER_ACCESS;
+  const heroRouter = account !== null && !account.hasActive && routerAccess.hasActive;
+  const heroClock = heroRouter ? routerAccess : account;
+  const heroNote =
+    heroRouter || routerAccess.maxExpiry === 0
+      ? null
+      : fmt(routerAccess.hasActive ? t.router_until : t.router_ended, { date: fmtDate(routerAccess.maxExpiry, lang) });
+  const hState = heroState(heroClock, nowTs);
   const heroGold = hState !== "active";
 
   const devLabel = (i: number) => {
@@ -972,7 +998,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
     const same = profiles.filter((p) => (p.deviceType || "") === ty);
     return same.length > 1 ? `${base} ${profiles.slice(0, i).filter((p) => (p.deviceType || "") === ty).length + 1}` : base;
   };
-  const isRouter = (uuid: string | null | undefined) => uuid != null && profiles.some((p) => p.uuid === uuid && p.deviceType === "router");
+  const isRouter = (uuid: string | null | undefined) => uuid != null && isRouterProfile(profiles.find((p) => p.uuid === uuid));
   const subUrlOf = (p: Profile) =>
     p.subToken ? (happEnabled ? `https://kovravpn.com/p/${p.subToken}` : `https://kovravpn.com/api/sub/${p.subToken}`) : "";
   /**
@@ -1015,7 +1041,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
     route.kind === "wallet" ? walletBusy === "slot"
     : route.kind === "platega" ? buyingDevice : route.kind === "cashera" ? buyingCardDevice : route.kind === "nowpayments" ? buyingAltDevice : buyingLava === `device:${route.id}`;
 
-  const fallbackView: DashView | null = loading ? null : loadError && !account ? "devices" : account?.hasActive || profiles.length > 0 ? "devices" : "plan";
+  const fallbackView: DashView | null = loading ? null : loadError && !account ? "devices" : account?.hasActive || account?.router?.hasActive || profiles.length > 0 ? "devices" : "plan";
   const { view, navigate } = useDashView(!loading, fallbackView);
   const onVisit = useCallback((v: DashView) => setVisited((prev) => (prev.has(v) ? prev : new Set(prev).add(v))), []);
 
@@ -1064,17 +1090,36 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
       : null;
 
   // Plan line of the header account menu (no line while loading or without a plan).
-  const accountDays = account ? daysLeft(account, nowTs) : 0;
+  const accountDays = heroClock ? daysLeft(heroClock, nowTs) : 0;
   const accountTone = loading || !account ? null : statusTone(hState);
   const accountStatus: AccountStatus | null = accountTone
     ? {
         tone: accountTone,
         text:
           accountTone === "danger"
-            ? fmt(t.expired_on, { date: fmtDate(account?.maxExpiry ?? 0, lang) })
+            ? fmt(t.expired_on, { date: fmtDate(heroClock?.maxExpiry ?? 0, lang) })
             : `${accountDays} ${plural(lang, accountDays, t.days_left_unit)}`,
       }
     : null;
+
+  const choosePlan = (k: PlanKind) => { setPlanKind(k); setPlanPaid(null); setPlanError(null); setShortCents(null); setOpenedPayment(null); };
+  const toRouterPlan = () => { choosePlan("router"); navigate("plan"); };
+  /** A device picked in the setup: created, or led to the plan it lacks a slot of. */
+  const pickDevice = (id: DeviceId) => {
+    const room = id === "router" ? routerRoom : deviceRoom;
+    if (room.free > 0) {
+      setPendingDevice(id);
+      void handleCreate(id);
+      return;
+    }
+    setShowDevicePicker(false);
+    if (id === "router") toRouterPlan();
+    else if (activePlanKind !== null) openSlotDialog();
+    else {
+      choosePlan("plan3");
+      navigate("plan");
+    }
+  };
 
   const openSlotDialog = () => { setSlotError(null); setSlotDone(null); setShortCents(null); setSlotDialogOpen(true); };
   /** Something covers the view (a sheet or a confirmation): Telegram's bottom button steps aside. */
@@ -1097,6 +1142,9 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
       <WalletChip t={t} lang={lang} balanceCents={wallet.balanceCents} pending={paidPending && !paidDone && !paidSlow} onClick={() => openTopup(null)} />
     ) : null;
 
+  /** The end of the plan the order is for (shown after a payment from the balance). */
+  const paidUntil = (effectiveKind === "router" ? routerAccess : account)?.maxExpiry ?? 0;
+
   let content: ReactNode = null;
   if (view === "devices") {
     content = (
@@ -1105,22 +1153,25 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
           t={t}
           lang={lang}
           state={hState}
-          planLabel={planLabel}
-          days={account ? daysLeft(account, nowTs) : 0}
-          date={fmtDate(account?.maxExpiry ?? 0, lang)}
-          used={profiles.length}
-          total={slots}
-          onNavigate={navigate}
+          planLabel={heroRouter ? t.sub_router : planLabel}
+          days={accountDays}
+          date={fmtDate(heroClock?.maxExpiry ?? 0, lang)}
+          used={heroRouter ? routerRoom.used : deviceRoom.used}
+          total={heroRouter ? routerRoom.slots : deviceRoom.slots}
+          note={heroNote}
+          onNavigate={(target) => (heroRouter && routerOffered && target === "plan" ? toRouterPlan() : navigate(target))}
         />
         <DevicesSection
           t={t}
           lang={lang}
           index={1}
           profiles={profiles}
-          slots={slots}
-          canCreate={canCreate}
+          room={deviceRoom}
+          routerRoom={routerRoom}
           paused={account !== null && !account.hasActive}
-          countInHero={(hState === "active" || hState === "expiring") && slots > 0}
+          routerPaused={account !== null && !routerAccess.hasActive}
+          onRouterPlan={routerOffered ? toRouterPlan : null}
+          countInHero={(hState === "active" || hState === "expiring") && deviceRoom.slots > 0}
           showPicker={showDevicePicker}
           creating={creating}
           pendingDevice={pendingDevice}
@@ -1136,7 +1187,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
           subUrlOf={subUrlOf}
           happUrlOf={happUrlOf}
           onStartSetup={() => void handleCreate()}
-          onPick={(id) => { setPendingDevice(id); void handleCreate(id); }}
+          onPick={pickDevice}
           onCancelPick={() => setShowDevicePicker(false)}
           onRequestAppCode={(uuid) => setAppCodeFor(uuid)}
           onRequestReset={(uuid) => setConfirmReset(uuid)}
@@ -1157,11 +1208,10 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
         lang={lang}
         pricing={pricing}
         account={account}
-        isRenewal={isRenewal}
+        activeKind={activePlanKind}
         effectiveKind={effectiveKind}
-        planKind={planKind}
         term={term}
-        onPlanKind={(k) => { setPlanKind(k); setPlanError(null); setShortCents(null); setOpenedPayment(null); }}
+        onPlanKind={choosePlan}
         onTerm={(tm) => { setPickedTerm(tm); setPlanError(null); setShortCents(null); setOpenedPayment(null); }}
         busy={payBusy}
         isLoading={planLoading}
@@ -1169,9 +1219,9 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
         planError={planError}
         planErrorAction={shortAction(!slotDialogOpen)}
         onDismissPlanError={() => { setPlanError(null); setShortCents(null); }}
-        planPaid={planPaid ? { amount: fmtCents(planPaid.amountCents, lang), date: account?.hasActive ? fmtDate(account.maxExpiry, lang) : "" } : null}
+        planPaid={planPaid ? { amount: fmtCents(planPaid.amountCents, lang), date: paidUntil > nowTs ? fmtDate(paidUntil, lang) : "" } : null}
         onPlanPaidDone={() => setPlanPaid(null)}
-        onSetupDevice={canCreate ? () => { setPlanPaid(null); navigate("devices"); setShowDevicePicker(true); } : undefined}
+        onSetupDevice={(effectiveKind === "router" ? routerRoom : deviceRoom).free > 0 && profiles.length < 100 ? () => { setPlanPaid(null); navigate("devices"); setShowDevicePicker(true); } : undefined}
         pending={pendingFor("plan")}
         onBuySlot={openSlotDialog}
         balanceCents={wallet ? wallet.balanceCents : null}

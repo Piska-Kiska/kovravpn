@@ -4,7 +4,8 @@
 // platform, the likeliest pick, comes first and carries a "This device" badge
 // in a third grid row that every tile reserves (an empty span stands in on the
 // others), so icons and names line up; the router's tile says "OpenWrt" there,
-// the one system it works on. The clicked tile shows a spinner while the
+// the one system it works on, or "Own plan" while no router plan has room for
+// it (the tile then leads to that plan). The clicked tile shows a spinner while the
 // device is created.
 "use client";
 
@@ -18,11 +19,13 @@ export interface DevicePickerProps {
   t: DashDict;
   /** Device being created, or null. */
   pending: DeviceId | null;
+  /** A running router plan has room for a router. */
+  routerRoom: boolean;
   onPick(id: DeviceId): void;
   onCancel(): void;
 }
 
-export function DevicePicker({ t, pending, onPick, onCancel }: DevicePickerProps) {
+export function DevicePicker({ t, pending, routerRoom, onPick, onCancel }: DevicePickerProps) {
   const [platform] = useState<AppDeviceId | null>(() => (typeof navigator === "undefined" ? null : detectPlatform(navigator.userAgent)));
   const titleRef = useRef<HTMLHeadingElement>(null);
   const order = pickerOrder(platform, features.routerInstallUrl !== null);
@@ -56,7 +59,7 @@ export function DevicePicker({ t, pending, onPick, onCancel }: DevicePickerProps
               {platform === id ? (
                 <span className="kc-badge kc-picker-badge">{t.this_device}</span>
               ) : id === "router" ? (
-                <span className="kc-picker-note">OpenWrt</span>
+                <span className="kc-picker-note">{routerRoom ? "OpenWrt" : t.router_own_plan}</span>
               ) : (
                 <span aria-hidden="true" />
               )}

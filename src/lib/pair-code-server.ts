@@ -24,6 +24,7 @@ import {
   type PairCodeStore,
 } from "./pair-code";
 import { rateLimit } from "./ratelimit";
+import { poolOfDevice } from "./device-capacity";
 import { redis } from "./redis";
 import { claimedHwidKey } from "./sub-access";
 import { plainSubUrl } from "./sub-token-lookup";
@@ -32,6 +33,7 @@ import { plainSubUrl } from "./sub-token-lookup";
 export interface PairCodeDevice {
   readonly uuid: string;
   readonly subToken?: string;
+  readonly deviceType?: string;
 }
 
 export interface DeviceIssueDeps {
@@ -145,4 +147,18 @@ export async function handLinkToOwnApp(userId: string, deviceId: string, deps: L
   if (typeof token !== "string" || token === "") return false;
   await deps.claim(token);
   return true;
+}
+
+/**
+ * Whether the redeemed code is of a router device, for our router package: a
+ * router has a plan of its own and may not take a phone's link
+ * (lib/plan-offer.ts needsRouterSlot). A device that is gone is not one.
+ */
+export async function isRouterCode(
+  userId: string,
+  deviceId: string,
+  devices: LinkHandoverDeps["devices"] = (id) => getProfiles(id),
+): Promise<boolean> {
+  const device = (await devices(userId)).find((d) => d.uuid === deviceId);
+  return device !== undefined && poolOfDevice(device.deviceType) === "router";
 }

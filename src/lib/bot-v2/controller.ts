@@ -31,13 +31,13 @@ import { getBalanceCents } from "../bot-wallet";
 import { getReferralStats, getReferrer, recordReferral, resolveReferralCode } from "../referrals";
 import { redeemPromoToWallet } from "../promo";
 import { acquireLock, rateLimit } from "../ratelimit";
-import { deviceAccess, type DeviceAccess } from "../device-capacity";
+import { deviceAccess, poolOfSub, type DeviceAccess } from "../device-capacity";
 import {
   REFERRAL_REWARD_DAYS,
   activePlanKindOf,
   getSubscriptions,
   summarize,
-  type PlanKind,
+  type DevicePlanKind,
   type Subscription,
 } from "../subscriptions";
 import { purchaseFromWallet } from "../wallet-purchase";
@@ -69,6 +69,7 @@ import {
   deviceName,
   deviceScreen,
   devicesScreen,
+  slotDevices,
   errorScreen,
   helpScreen,
   homeScreen,
@@ -252,7 +253,7 @@ export function accountView(
   const planUntil = planKind
     ? subs.filter((x) => x.kind === planKind && x.expiresAt > now).reduce((m, x) => Math.max(m, x.expiresAt), 0)
     : 0;
-  const lastExpiry = subs.reduce((m, x) => Math.max(m, x.expiresAt), 0);
+  const lastExpiry = subs.filter((x) => poolOfSub(x.kind) === "device").reduce((m, x) => Math.max(m, x.expiresAt), 0);
   const lastPlan = subs
     .filter((x) => x.kind === "plan1" || x.kind === "plan3")
     .sort((a, b) => b.expiresAt - a.expiresAt)[0];
@@ -260,10 +261,11 @@ export function accountView(
     balanceCents,
     activeSlots: s.activeSlots,
     activeUntil: s.maxExpiry,
+    routerUntil: s.router.maxExpiry,
     lastExpiry,
     planKind,
     planUntil,
-    lastPlanKind: lastPlan ? (lastPlan.kind as PlanKind) : null,
+    lastPlanKind: lastPlan ? (lastPlan.kind as DevicePlanKind) : null,
     devices: deviceViews(profiles, lang, deviceAccess(profiles, subs, now)),
   };
 }
@@ -593,7 +595,7 @@ async function createDevice(s: Session, msgId: number, device: AppDeviceKind, an
   await ensureAccount(s.userId);
   await settlePendingReferral(s.chatId, s.userId);
   const before = await loadView(s);
-  if (before.view.activeUntil === 0 || before.view.devices.length >= before.view.activeSlots) {
+  if (before.view.activeUntil === 0 || slotDevices(before.view).length >= before.view.activeSlots) {
     await answer();
     return showEdit(s, msgId, connectScreen(before.view, s.lang));
   }

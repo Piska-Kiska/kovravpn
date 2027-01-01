@@ -1,7 +1,7 @@
 // src/app/api/cashera/create/route.ts
 //
 // Create a Cashera CARD payment (web dashboard).
-// Body: { kind: "plan1" | "plan3", term: 1 | 6 | 12 }   — main plan
+// Body: { kind: "plan1" | "plan3" | "router", term: 1 | 6 | 12 }   — main plan
 //       { kind: "device" }                              — +1 device, 30 days
 //       + returnTo?: "miniapp" — started in the Telegram Mini App: the
 //         provider returns to the Mini App instead of the site.
@@ -13,7 +13,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionFromRequest } from "@/lib/session";
 import { getAccount } from "@/lib/accounts";
-import { resolvePlan } from "@/lib/subscriptions";
+import { resolveOfferedPlan } from "@/lib/plan-offer";
 import { CasheraError } from "@/lib/cashera";
 import {
   createCardPayment,
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     if (body.kind === "device") {
       purchase = { type: "device" };
     } else {
-      const plan = resolvePlan(String(body.kind), Number(body.term));
+      const plan = resolveOfferedPlan(String(body.kind), Number(body.term));
       if (!plan) {
         return NextResponse.json(
           { error: "Invalid plan or term" },

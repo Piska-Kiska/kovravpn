@@ -196,6 +196,9 @@ describe("a router", () => {
   const WHO = `tg_${USER}`;
   beforeEach(() => {
     activePlan(WHO);
+    const subs = JSON.parse(mem.store.get(`subs:${WHO}`));
+    const router = { id: "r1", kind: "router", slots: 1, createdAt: 1, expiresAt: Date.now() + 40 * 86_400_000 };
+    mem.store.set(`subs:${WHO}`, JSON.stringify([...subs, router]));
     mem.store.set(`profiles:${WHO}`, JSON.stringify([profile(U_UUID, "router")]));
   });
 
@@ -217,10 +220,18 @@ describe("a router", () => {
     assert.equal(calls("answerCallbackQuery").length, 1);
   });
 
-  test("after the plan has ended the screen still offers the renewal", async () => {
-    mem.store.delete(`subs:${WHO}`);
-    await tap(USER, `k:dev:${U_UUID}`);
-    assert.ok(buttons(last("editMessageText")).some((b) => b.text === DE["btn.renew"]));
+  test("without a router plan it says so and leads to the cabinet, never to the bot's own plans", async () => {
+    for (const ordinary of [true, false]) {
+      if (ordinary) activePlan(WHO);
+      else mem.store.delete(`subs:${WHO}`);
+      await tap(USER, `k:dev:${U_UUID}`);
+      const screen = last("editMessageText");
+      assert.ok(screen.text.includes(DE["dev.routerPaused"]), screen.text);
+      assert.ok(!screen.text.includes(DE["dev.slotHow"]), "an extra slot or a phone plan does not help a router");
+      const kb = buttons(screen);
+      assert.ok(kb.some((b) => b.web_app?.url?.includes("/tg")), JSON.stringify(kb));
+      assert.ok(!kb.some((b) => /^k:(renew|plans|slot)/.test(b.callback_data ?? "")), JSON.stringify(kb));
+    }
   });
 
   test("the picker does not offer it, and a forged choice creates nothing", async () => {

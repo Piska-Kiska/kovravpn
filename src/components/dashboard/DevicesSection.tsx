@@ -11,6 +11,7 @@ import { fmt, plural, type Lang } from "@/lib/cabinet-lang";
 import type { DashDict } from "@/lib/dash-i18n";
 import { useShellT } from "@/lib/i18n-shell";
 import { isDeviceId, type DeviceId } from "@/lib/dashboard/devices";
+import { isRouterProfile, type SlotRoom } from "@/lib/dashboard/plans";
 import type { Profile } from "@/lib/dashboard/types";
 import { DeviceCard } from "./DeviceCard";
 import { DevicePicker } from "./DevicePicker";
@@ -22,10 +23,15 @@ export interface DevicesSectionProps {
   lang: Lang;
   index: number;
   profiles: readonly Profile[];
-  slots: number;
-  canCreate: boolean;
-  /** No plan runs: the cards say their devices are paused. */
+  /** Slots of phones, computers and TVs; a router has its own (see lib/dashboard/plans.ts). */
+  room: SlotRoom;
+  routerRoom: SlotRoom;
+  /** No ordinary plan runs: the cards say their devices are paused. */
   paused: boolean;
+  /** No router plan runs: the same for routers. */
+  routerPaused: boolean;
+  /** Leads to the router plan; null when it is not on sale. */
+  onRouterPlan: (() => void) | null;
   /** The hero above already shows "used / slots": no second count here. */
   countInHero: boolean;
   showPicker: boolean;
@@ -59,7 +65,8 @@ export interface DevicesSectionProps {
 }
 
 export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
-  const { t, lang, profiles, slots } = p;
+  const { t, lang, profiles } = p;
+  const { used, slots } = p.room;
   const shell = useShellT();
   const rise = useRise();
   const r = rise(p.index);
@@ -84,8 +91,10 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
   const setupUrl = setupProfile ? p.subUrlOf(setupProfile) : "";
 
   const pickerOpen = p.showPicker || p.creating;
-  const noSlot = !p.canCreate && profiles.length >= slots && profiles.length < 100;
-  const free = Math.max(0, slots - profiles.length);
+  const underCap = profiles.length < 100;
+  const free = p.room.free + p.routerRoom.free;
+  const canCreate = underCap && free > 0;
+  const noSlot = underCap && p.room.free === 0;
 
   return (
     <section className={cx("kc-section", r.className)} style={r.style} aria-labelledby="kc-devices-title">
@@ -96,9 +105,9 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
         {slots > 0 && !p.countInHero ? (
           <span className="kc-count">
             <span aria-hidden="true">
-              {profiles.length} / {slots}
+              {used} / {slots}
             </span>
-            <span className="kc-sr">{fmt(t.slots_used_sr, { used: profiles.length, total: slots })}</span>
+            <span className="kc-sr">{fmt(t.slots_used_sr, { used, total: slots })}</span>
           </span>
         ) : null}
       </div>
@@ -106,6 +115,7 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
       <div className="kc-dev-grid">
         {profiles.map((pr, i) => {
           const subUrl = p.subUrlOf(pr);
+          const paused = isRouterProfile(pr) ? p.routerPaused : p.paused;
           return [
             <DeviceCard
               key={pr.uuid}
@@ -115,13 +125,14 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
               name={p.devLabel(i)}
               subUrl={subUrl}
               happUrl={p.happUrlOf(pr)}
-              paused={p.paused}
-              slotPaused={!p.paused && pr.access === "paused"}
+              paused={paused}
+              slotPaused={!paused && pr.access === "paused"}
               resetDone={p.resetDoneId === pr.uuid}
               error={p.deviceError[pr.uuid] ?? null}
               onRequestAppCode={() => p.onRequestAppCode(pr.uuid)}
               onRequestReset={() => p.onRequestReset(pr.uuid)}
               onRequestDelete={() => p.onRequestDelete(pr.uuid)}
+              onRouterPlan={p.onRouterPlan}
               onDismissError={() => p.onDismissDeviceError(pr.uuid)}
             />,
             i === setupAfter && setupDevice && setupProfile ? (
@@ -142,7 +153,7 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
           ];
         })}
 
-        {p.canCreate && !pickerOpen ? (
+        {canCreate && !pickerOpen ? (
           profiles.length === 0 && p.goldSetup ? (
             <div className="kc-dev-full kc-panel kc-firstdev">
               <span className="kc-firstdev-text">
@@ -171,7 +182,7 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
 
         {pickerOpen ? (
           <div className="kc-dev-full">
-            <DevicePicker t={t} pending={p.creating ? p.pendingDevice : null} onPick={p.onPick} onCancel={p.onCancelPick} />
+            <DevicePicker t={t} pending={p.creating ? p.pendingDevice : null} routerRoom={p.routerRoom.free > 0} onPick={p.onPick} onCancel={p.onCancelPick} />
           </div>
         ) : null}
 
@@ -182,7 +193,7 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
         ) : noSlot ? (
           slots === 0 ? (
             // Expired plans keep their device cards; the hero already asks to renew.
-            profiles.length === 0 ? (
+            profiles.length === 0 && !canCreate ? (
               <div className="kc-dev-full kc-panel kc-quiet-panel">
                 <p className="kc-body kc-t2">{t.no_plan_devices}</p>
               </div>

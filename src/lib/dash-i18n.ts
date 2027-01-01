@@ -68,6 +68,7 @@ export interface DashDict {
   choose_plan: Str;
   plan_1dev: Str;
   plan_3dev: Str;
+  plan_router: Str;
   per_mo: Str;
   term_1: Str;
   term_6: Str;
@@ -83,7 +84,10 @@ export interface DashDict {
   current_plan: Str;
   current_until: Str;
   renew_note: Str;
+  renew_note_router: Str;
   plan_kind_label: Str;
+  plan_kind_any: Str;
+  plan_router_note: Str;
   term_label: Str;
   per_month: Str;
   billed_once: Str;
@@ -128,6 +132,7 @@ export interface DashDict {
   subs_title: Str;
   sub_plan1: Str;
   sub_plan3: Str;
+  sub_router: Str;
   sub_device: Str;
   sub_referral: Str;
   active_until: Str;
@@ -237,6 +242,12 @@ export interface DashDict {
   router_reset_note: Str;
   router_reset_done: Str;
   router_delete_body: Str;
+  router_plan_cta: Str;
+  router_paused: Str;
+  router_slot_paused: Str;
+  router_until: Str;
+  router_ended: Str;
+  router_own_plan: Str;
   // ── apps ──
   apps_title: Str;
   apps_recommended: Str;
@@ -308,6 +319,7 @@ export interface DashDict {
   err_pay: Str;
   err_generic: Str;
   err_no_slot: Str;
+  err_no_router_slot: Str;
   err_device_gone: Str;
   err_reset_failed: Str;
   // ── linked accounts ──
@@ -441,6 +453,7 @@ const en: DashDict = {
   choose_plan: "Choose your plan",
   plan_1dev: "1 device",
   plan_3dev: "3 devices",
+  plan_router: "Router",
   per_mo: "/mo",
   term_1: "1 month",
   term_6: "6 months",
@@ -456,7 +469,10 @@ const en: DashDict = {
   current_plan: "Current plan",
   current_until: "Active until {date}",
   renew_note: "Renewing adds time to your current plan. Need another device? Buy an extra slot below.",
+  renew_note_router: "Renewing adds time to your router plan. It stays one router.",
   plan_kind_label: "Devices",
+  plan_kind_any: "For what",
+  plan_router_note: "One router, and everything connected to it goes through Kovra. It needs OpenWrt 24.10 or newer and a 64-bit processor (ARM64 or x86-64). Phones and computers away from it need a device plan.",
   term_label: "Billing period",
   per_month: "{price}/mo",
   billed_once: "{total} billed once",
@@ -501,6 +517,7 @@ const en: DashDict = {
   subs_title: "Your subscriptions",
   sub_plan1: "Plan · 1 device",
   sub_plan3: "Plan · 3 devices",
+  sub_router: "Plan · router",
   sub_device: "Extra device",
   sub_referral: "Referral reward",
   active_until: "until",
@@ -608,6 +625,12 @@ const en: DashDict = {
   router_reset_note: "One device works on one router. Reset the binding if you changed the router, then sign in on the new one with a new code.",
   router_reset_done: "Binding reset. Get a new code and sign in on the router you want to use.",
   router_delete_body: "The router stops connecting through Kovra. This can’t be undone.",
+  router_plan_cta: "Choose the router plan",
+  router_paused: "Paused: a router needs its own plan.",
+  router_slot_paused: "Paused: the router plan covers one router. To turn this one on, delete the other.",
+  router_until: "Router: active until {date}",
+  router_ended: "Router: plan ended {date}",
+  router_own_plan: "Own plan",
 
   apps_title: "Get the app",
   apps_recommended: "Recommended",
@@ -679,6 +702,7 @@ const en: DashDict = {
   err_pay: "Couldn’t start the payment. Try again or pick another method.",
   err_generic: "Something went wrong. Please try again.",
   err_no_slot: "No free device slot. Buy a plan or an extra slot first.",
+  err_no_router_slot: "No free router slot. Buy the router plan first.",
   err_device_gone: "This device no longer exists. Refresh the page.",
   err_reset_failed: "Couldn’t reset the binding. Try again.",
 
@@ -809,6 +833,7 @@ const ru: DashDict = {
   choose_plan: "Выберите тариф",
   plan_1dev: "1 устройство",
   plan_3dev: "3 устройства",
+  plan_router: "Роутер",
   per_mo: "/мес",
   term_1: "1 месяц",
   term_6: "6 месяцев",
@@ -824,7 +849,10 @@ const ru: DashDict = {
   current_plan: "Текущий тариф",
   current_until: "Активен до {date}",
   renew_note: "Продление добавляет время к текущему тарифу. Нужно ещё одно устройство? Купите дополнительный слот ниже.",
+  renew_note_router: "Продление добавляет время к тарифу для роутера. Роутер остаётся один.",
   plan_kind_label: "Устройства",
+  plan_kind_any: "Для чего",
+  plan_router_note: "Один роутер, и всё, что к нему подключено, идёт через Kovra. Нужны OpenWrt 24.10 или новее и 64-битный процессор (ARM64 или x86-64). Телефонам и компьютерам вне этой сети нужен тариф для устройств.",
   term_label: "Срок",
   per_month: "{price}/мес",
   billed_once: "{total} одним платежом",
@@ -869,6 +897,7 @@ const ru: DashDict = {
   subs_title: "Ваши подписки",
   sub_plan1: "Тариф · 1 устройство",
   sub_plan3: "Тариф · 3 устройства",
+  sub_router: "Тариф · роутер",
   sub_device: "Доп. устройство",
   sub_referral: "Бонус за друга",
   active_until: "до",
@@ -976,6 +1005,12 @@ const ru: DashDict = {
   router_reset_note: "Одно устройство работает на одном роутере. Сбросьте привязку, если сменили роутер, и войдите на новом по новому коду.",
   router_reset_done: "Привязка сброшена. Возьмите новый код и войдите на нужном роутере.",
   router_delete_body: "Роутер перестанет подключаться через Kovra. Отменить это нельзя.",
+  router_plan_cta: "Выбрать тариф для роутера",
+  router_paused: "На паузе: роутеру нужен свой тариф.",
+  router_slot_paused: "На паузе: тариф рассчитан на один роутер. Чтобы включить этот, удалите другой.",
+  router_until: "Роутер: активен до {date}",
+  router_ended: "Роутер: тариф закончился {date}",
+  router_own_plan: "Свой тариф",
 
   apps_title: "Приложения",
   apps_recommended: "Рекомендуем",
@@ -1047,6 +1082,7 @@ const ru: DashDict = {
   err_pay: "Не удалось начать оплату. Попробуйте снова или выберите другой способ.",
   err_generic: "Что-то пошло не так. Попробуйте ещё раз.",
   err_no_slot: "Нет свободного слота. Сначала купите тариф или дополнительный слот.",
+  err_no_router_slot: "Нет места для роутера. Сначала купите тариф для роутера.",
   err_device_gone: "Этого устройства больше нет. Обновите страницу.",
   err_reset_failed: "Не удалось сбросить привязку. Попробуйте снова.",
 
@@ -1172,6 +1208,7 @@ const es: DashDict = {
   choose_plan: "Elige tu plan",
   plan_1dev: "1 dispositivo",
   plan_3dev: "3 dispositivos",
+  plan_router: "Router",
   per_mo: "/mes",
   term_1: "1 mes",
   term_6: "6 meses",
@@ -1187,7 +1224,10 @@ const es: DashDict = {
   current_plan: "Plan actual",
   current_until: "Activo hasta el {date}",
   renew_note: "Renovar añade tiempo a tu plan actual. ¿Necesitas otro dispositivo? Compra un espacio extra más abajo.",
+  renew_note_router: "Renovar añade tiempo al plan de tu router. Sigue siendo un solo router.",
   plan_kind_label: "Dispositivos",
+  plan_kind_any: "Para qué",
+  plan_router_note: "Un router, y todo lo que se conecta a él pasa por Kovra. Necesita OpenWrt 24.10 o posterior y un procesador de 64 bits (ARM64 o x86-64). Los móviles y ordenadores fuera de esa red necesitan un plan de dispositivos.",
   term_label: "Periodo de facturación",
   per_month: "{price}/mes",
   billed_once: "{total} en un solo pago",
@@ -1232,6 +1272,7 @@ const es: DashDict = {
   subs_title: "Tus suscripciones",
   sub_plan1: "Plan · 1 dispositivo",
   sub_plan3: "Plan · 3 dispositivos",
+  sub_router: "Plan · router",
   sub_device: "Dispositivo extra",
   sub_referral: "Recompensa por referido",
   active_until: "hasta",
@@ -1339,6 +1380,12 @@ const es: DashDict = {
   router_reset_note: "Un dispositivo funciona en un solo router. Restablece el vínculo si cambiaste de router e inicia sesión en el nuevo con un código nuevo.",
   router_reset_done: "Vínculo restablecido. Obtén un código nuevo e inicia sesión en el router que quieras usar.",
   router_delete_body: "El router dejará de conectarse a través de Kovra. No se puede deshacer.",
+  router_plan_cta: "Elegir el plan para router",
+  router_paused: "En pausa: el router necesita su propio plan.",
+  router_slot_paused: "En pausa: el plan cubre un solo router. Para activar este, elimina el otro.",
+  router_until: "Router: activo hasta el {date}",
+  router_ended: "Router: el plan terminó el {date}",
+  router_own_plan: "Plan propio",
 
   apps_title: "Descarga la app",
   apps_recommended: "Recomendada",
@@ -1410,6 +1457,7 @@ const es: DashDict = {
   err_pay: "No se pudo iniciar el pago. Inténtalo de nuevo o elige otro método.",
   err_generic: "Algo salió mal. Inténtalo de nuevo.",
   err_no_slot: "No hay espacio libre. Compra primero un plan o un espacio extra.",
+  err_no_router_slot: "No hay espacio para un router. Compra primero el plan para router.",
   err_device_gone: "Este dispositivo ya no existe. Actualiza la página.",
   err_reset_failed: "No se pudo restablecer el vínculo. Inténtalo de nuevo.",
 
@@ -1535,6 +1583,7 @@ const de: DashDict = {
   choose_plan: "Tarif wählen",
   plan_1dev: "1 Gerät",
   plan_3dev: "3 Geräte",
+  plan_router: "Router",
   per_mo: "/Mon.",
   term_1: "1 Monat",
   term_6: "6 Monate",
@@ -1550,7 +1599,10 @@ const de: DashDict = {
   current_plan: "Aktueller Tarif",
   current_until: "Aktiv bis {date}",
   renew_note: "Eine Verlängerung gibt deinem Tarif mehr Zeit. Brauchst du ein weiteres Gerät? Kauf unten einen Zusatzplatz.",
+  renew_note_router: "Eine Verlängerung gibt deinem Router-Tarif mehr Zeit. Es bleibt ein Router.",
   plan_kind_label: "Geräte",
+  plan_kind_any: "Wofür",
+  plan_router_note: "Ein Router, und alles, was mit ihm verbunden ist, läuft über Kovra. Nötig sind OpenWrt 24.10 oder neuer und ein 64-Bit-Prozessor (ARM64 oder x86-64). Handys und Computer außerhalb dieses Netzes brauchen einen Gerätetarif.",
   term_label: "Laufzeit",
   per_month: "{price}/Mon.",
   billed_once: "{total} einmalig",
@@ -1595,6 +1647,7 @@ const de: DashDict = {
   subs_title: "Deine Abos",
   sub_plan1: "Tarif · 1 Gerät",
   sub_plan3: "Tarif · 3 Geräte",
+  sub_router: "Tarif · Router",
   sub_device: "Zusatzgerät",
   sub_referral: "Empfehlungsprämie",
   active_until: "bis",
@@ -1702,6 +1755,12 @@ const de: DashDict = {
   router_reset_note: "Ein Gerät funktioniert auf einem Router. Setze die Bindung zurück, wenn du den Router gewechselt hast, und melde dich auf dem neuen mit einem neuen Code an.",
   router_reset_done: "Bindung zurückgesetzt. Hol dir einen neuen Code und melde dich auf dem gewünschten Router an.",
   router_delete_body: "Der Router verbindet sich nicht mehr über Kovra. Das lässt sich nicht rückgängig machen.",
+  router_plan_cta: "Router-Tarif wählen",
+  router_paused: "Pausiert: Ein Router braucht einen eigenen Tarif.",
+  router_slot_paused: "Pausiert: Der Tarif gilt für einen Router. Um diesen einzuschalten, lösche den anderen.",
+  router_until: "Router: aktiv bis {date}",
+  router_ended: "Router: Tarif endete am {date}",
+  router_own_plan: "Eigener Tarif",
 
   apps_title: "App herunterladen",
   apps_recommended: "Empfohlen",
@@ -1773,6 +1832,7 @@ const de: DashDict = {
   err_pay: "Die Zahlung konnte nicht gestartet werden. Versuch es noch einmal oder wähle eine andere Zahlungsart.",
   err_generic: "Etwas ist schiefgelaufen. Bitte versuch es noch einmal.",
   err_no_slot: "Kein freier Geräteplatz. Kauf zuerst einen Tarif oder einen Zusatzplatz.",
+  err_no_router_slot: "Kein freier Platz für einen Router. Kauf zuerst den Router-Tarif.",
   err_device_gone: "Dieses Gerät gibt es nicht mehr. Lade die Seite neu.",
   err_reset_failed: "Die Bindung konnte nicht zurückgesetzt werden. Versuch es noch einmal.",
 
@@ -1898,6 +1958,7 @@ const fr: DashDict = {
   choose_plan: "Choisissez votre forfait",
   plan_1dev: "1 appareil",
   plan_3dev: "3 appareils",
+  plan_router: "Routeur",
   per_mo: "/mois",
   term_1: "1 mois",
   term_6: "6 mois",
@@ -1913,7 +1974,10 @@ const fr: DashDict = {
   current_plan: "Forfait actuel",
   current_until: "Actif jusqu’au {date}",
   renew_note: "Le renouvellement ajoute du temps à votre forfait actuel. Besoin d’un autre appareil ? Achetez un emplacement supplémentaire ci-dessous.",
+  renew_note_router: "Le renouvellement ajoute du temps à votre forfait routeur. Il reste valable pour un seul routeur.",
   plan_kind_label: "Appareils",
+  plan_kind_any: "Pour quoi",
+  plan_router_note: "Un routeur, et tout ce qui s’y connecte passe par Kovra. Il faut OpenWrt 24.10 ou plus récent et un processeur 64 bits (ARM64 ou x86-64). Les téléphones et ordinateurs hors de ce réseau ont besoin d’un forfait appareils.",
   term_label: "Période de facturation",
   per_month: "{price}/mois",
   billed_once: "{total} en une fois",
@@ -1958,6 +2022,7 @@ const fr: DashDict = {
   subs_title: "Vos abonnements",
   sub_plan1: "Forfait · 1 appareil",
   sub_plan3: "Forfait · 3 appareils",
+  sub_router: "Forfait · routeur",
   sub_device: "Appareil supplémentaire",
   sub_referral: "Récompense de parrainage",
   active_until: "jusqu’au",
@@ -2065,6 +2130,12 @@ const fr: DashDict = {
   router_reset_note: "Un appareil fonctionne sur un seul routeur. Réinitialisez la liaison si vous avez changé de routeur, puis connectez-vous sur le nouveau avec un nouveau code.",
   router_reset_done: "Liaison réinitialisée. Obtenez un nouveau code et connectez-vous sur le routeur souhaité.",
   router_delete_body: "Le routeur ne se connectera plus via Kovra. Cette action est irréversible.",
+  router_plan_cta: "Choisir le forfait routeur",
+  router_paused: "En pause : un routeur a besoin de son propre forfait.",
+  router_slot_paused: "En pause : le forfait couvre un seul routeur. Pour activer celui-ci, supprimez l’autre.",
+  router_until: "Routeur : actif jusqu’au {date}",
+  router_ended: "Routeur : forfait terminé le {date}",
+  router_own_plan: "Forfait dédié",
 
   apps_title: "Télécharger l’app",
   apps_recommended: "Recommandée",
@@ -2136,6 +2207,7 @@ const fr: DashDict = {
   err_pay: "Impossible de lancer le paiement. Réessayez ou choisissez un autre moyen.",
   err_generic: "Une erreur s’est produite. Veuillez réessayer.",
   err_no_slot: "Aucun emplacement libre. Achetez d’abord un forfait ou un emplacement supplémentaire.",
+  err_no_router_slot: "Aucun emplacement pour un routeur. Achetez d’abord le forfait routeur.",
   err_device_gone: "Cet appareil n’existe plus. Actualisez la page.",
   err_reset_failed: "Impossible de réinitialiser la liaison. Réessayez.",
 

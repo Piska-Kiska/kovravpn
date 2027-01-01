@@ -22,7 +22,7 @@ const {
 const { langFromCode, pickMiniAppLang, searchWithLang } = await import("../src/lib/miniapp-lang.ts");
 
 const NOW = 1_790_000_000_000;
-const base = { maxExpiry: 5_000, activeSlots: 3, balanceCents: 1_250, kind: null };
+const base = { maxExpiry: 5_000, activeSlots: 3, routerExpiry: 0, routerSlots: 0, balanceCents: 1_250, kind: null };
 
 describe("payment baseline", () => {
   test("round trip", () => {
@@ -43,7 +43,7 @@ describe("payment baseline", () => {
 
   test("an old baseline without balance or kind still reads (plan only)", () => {
     const raw = JSON.stringify({ maxExpiry: 5_000, activeSlots: 3, at: NOW });
-    assert.deepEqual(parseBaseline(raw, NOW), { maxExpiry: 5_000, activeSlots: 3, balanceCents: null, kind: null });
+    assert.deepEqual(parseBaseline(raw, NOW), { maxExpiry: 5_000, activeSlots: 3, routerExpiry: 0, routerSlots: 0, balanceCents: null, kind: null });
   });
 
   test("an unknown kind is dropped, not trusted", () => {
@@ -53,7 +53,7 @@ describe("payment baseline", () => {
 });
 
 describe("detectPaid", () => {
-  const same = { maxExpiry: 5_000, activeSlots: 3, balanceCents: 1_250 };
+  const same = { maxExpiry: 5_000, activeSlots: 3, routerExpiry: 0, routerSlots: 0, balanceCents: 1_250 };
 
   test("nothing changed: not yet", () => {
     assert.equal(detectPaid(base, same, false), null);
@@ -62,6 +62,13 @@ describe("detectPaid", () => {
   test("the plan got longer or wider: plan", () => {
     assert.equal(detectPaid(base, { ...same, maxExpiry: 9_000 }, false), "plan");
     assert.equal(detectPaid(base, { ...same, activeSlots: 4 }, false), "plan");
+  });
+
+  test("a router plan was bought or renewed: plan, though the ordinary one did not move", () => {
+    assert.equal(detectPaid(base, { ...same, routerExpiry: 9_000, routerSlots: 1 }, false), "plan");
+    const running = { ...base, routerExpiry: 9_000, routerSlots: 1 };
+    assert.equal(detectPaid(running, { ...same, routerExpiry: 9_000, routerSlots: 1 }, false), null);
+    assert.equal(detectPaid(running, { ...same, routerExpiry: 12_000, routerSlots: 1 }, false), "plan");
   });
 
   test("the balance went up: top-up; down (a purchase elsewhere) is not a payment", () => {

@@ -24,6 +24,7 @@ import {
   type PlanKind,
   type Term,
 } from "@/lib/subscriptions";
+import { PLAN_LABELS } from "@/lib/plan-prices";
 import { usdToEur } from "@/lib/platega-fx";
 import {
   createPlategaTransaction,
@@ -70,7 +71,7 @@ export async function createPlategaPayment(
     amountUsd = plan.price;
     kind = plan.kind;
     term = plan.term;
-    label = `${plan.kind === "plan3" ? "3 devices" : "1 device"} · ${plan.term} mo`;
+    label = `${PLAN_LABELS[plan.kind]} · ${plan.term} mo`;
   } else {
     externalId = buildDeviceOrderId(userId);
     amountUsd = DEVICE_ADDON_PRICE;

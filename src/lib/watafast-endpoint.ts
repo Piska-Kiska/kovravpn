@@ -55,10 +55,11 @@ import { getUserRecord, type UserRecord } from "./accounts";
 import { resolveSubAccess, type SubAccess } from "./sub-access";
 import { storeLangOf, type StoreLang } from "./client-dist";
 import { isOwnAppUa } from "./own-app";
+import { needsRouterSlot } from "./plan-offer";
 import { resolveInbound } from "./inbound-resolver";
 import { rateLimit } from "./ratelimit";
 import { redis } from "./redis";
-import { storeRefusalText } from "./sub-notices";
+import { ROUTER_SLOT_REQUIRED, storeRefusalText } from "./sub-notices";
 import {
   credentialsCanBeIssued,
   linkAccessOf,
@@ -109,9 +110,11 @@ export interface WatafastEndpointDeps {
   readonly now: () => number;
   readonly rateLimit: (key: string, max: number, windowSec: number) => Promise<RateLimitAnswer>;
   /** lib/sub-access.ts resolveSubAccess. */
-  readonly resolveAccess: (token: string, hwid: string | null, now: number, ownApp: boolean) => Promise<SubAccess>;
+  readonly resolveAccess: (token: string, hwid: string | null, now: number, ownApp: boolean, routerApp: boolean) => Promise<SubAccess>;
   /** lib/own-app.ts isOwnAppUa. */
   readonly isOwnApp: (ua: string | null) => boolean;
+  /** lib/plan-offer.ts needsRouterSlot. */
+  readonly needsRouterSlot: (ua: string | null) => boolean;
   /** lib/inbounds.ts getEnabledInboundsForUser. */
   readonly entriesFor: (userId: string) => Promise<InboundEntry[]>;
   /** lib/inbound-resolver.ts resolveInbound. */
@@ -134,6 +137,7 @@ export function defaultWatafastEndpointDeps(): WatafastEndpointDeps {
     rateLimit,
     resolveAccess: resolveSubAccess,
     isOwnApp: isOwnAppUa,
+    needsRouterSlot,
     entriesFor: getEnabledInboundsForUser,
     resolveEntry: resolveInbound,
     userOf: getUserRecord,
@@ -194,11 +198,13 @@ export async function handleManifest(req: Request, token: string, deps: Watafast
 
     const now = deps.now();
     const hwid = hwidOf(req);
+    const ua = req.headers.get("user-agent");
     const access = linkAccessOf(
-      await deps.resolveAccess(token, hwid === "" ? null : hwid, now, deps.isOwnApp(req.headers.get("user-agent"))),
+      await deps.resolveAccess(token, hwid === "" ? null : hwid, now, deps.isOwnApp(ua), deps.needsRouterSlot(ua)),
     );
     if (access.kind === "not_found") return jsonNoStore({ error: "not_found" }, 404);
     if (access.kind === "second_device") return jsonNoStore({ error: "second_device" }, 403);
+    if (access.kind === "router_slot") return jsonNoStore({ error: ROUTER_SLOT_REQUIRED }, 403);
 
     // Only our app asks for this list, from a store or downloaded from us:
     // one notice for all of them, the neutral text a store build may show.
@@ -274,9 +280,11 @@ export async function handleCredential(req: Request, token: string, key: string,
     const now = deps.now();
     // The binding is lib/sub-access.ts's: the link's first device id binds
     // it, as at /api/sub, which the app has asked with this id already.
-    const access = linkAccessOf(await deps.resolveAccess(token, hwid, now, deps.isOwnApp(req.headers.get("user-agent"))));
+    const ua = req.headers.get("user-agent");
+    const access = linkAccessOf(await deps.resolveAccess(token, hwid, now, deps.isOwnApp(ua), deps.needsRouterSlot(ua)));
     if (access.kind === "not_found") return jsonNoStore({ error: "not_found" }, 404);
     if (access.kind === "second_device") return jsonNoStore({ error: "second_device" }, 403);
+    if (access.kind === "router_slot") return jsonNoStore({ error: ROUTER_SLOT_REQUIRED }, 403);
     if (access.kind === "closed") return jsonNoStore({ error: "not_active" }, 403);
 
     // The question the manifest asks before it names a reserve node.

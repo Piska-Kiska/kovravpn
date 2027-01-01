@@ -13,6 +13,10 @@
 //                                  device that held it (lib/pair-code-server.ts
 //                                  handLinkToOwnApp), for ten minutes
 //   400 {"error":"bad_code"}       not 8 characters of the alphabet
+//   403 {"error":"router_slot_required"}  our router package sent the code
+//                                  of a phone or a computer: a router has a
+//                                  plan and a device of its own. The code is
+//                                  spent, the device's link stays where it was
 //   404 {"error":"not_found"}      wrong, expired, already used, or a retry
 //                                  without the requestId it was spent with:
 //                                  one answer
@@ -35,8 +39,10 @@
 
 import { NextResponse } from "next/server";
 import { redactForLog, redeemPairCode, redeemRequestRefusal, redeemRetryAfter } from "@/lib/pair-code";
-import { handLinkToOwnApp, sitePairCodeStore } from "@/lib/pair-code-server";
+import { handLinkToOwnApp, isRouterCode, sitePairCodeStore } from "@/lib/pair-code-server";
+import { needsRouterSlot } from "@/lib/plan-offer";
 import { getClientIp, rateLimit } from "@/lib/ratelimit";
+import { ROUTER_SLOT_REQUIRED } from "@/lib/sub-notices";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -100,6 +106,12 @@ export async function POST(req: Request) {
     const result = await redeemPairCode({ store: sitePairCodeStore() }, code, requestId);
     switch (result.status) {
       case "ready":
+        // Before the note: a refused router must not take a phone's link. A
+        // lookup that fails refuses nobody here: the router's next request,
+        // for the list, asks the same question (lib/sub-access.ts).
+        if (needsRouterSlot(req.headers.get("user-agent")) && !(await isRouterCode(result.userId, result.deviceId).catch(() => true))) {
+          return answer(403, { error: ROUTER_SLOT_REQUIRED });
+        }
         // The code is spent whatever happens next, so a lost note must not
         // cost the person the link: the app is then told the link is taken,
         // and the cabinet's reset still works.

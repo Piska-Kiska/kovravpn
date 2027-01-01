@@ -15,7 +15,8 @@
 // PAUSED and not listed at all, so the agent drops it (KM-03). With no running
 // slot, every device is listed with the date of the user's furthest
 // subscription, which has passed: the node removes it by its own clock. A
-// user without any subscription has no date to give and is left out.
+// user without any subscription has no date to give and is left out. Routers
+// have slots and dates of their own (the "router" plan), by the same rules.
 //
 // ── Shape ───────────────────────────────────────────────
 // Plain text, one device per line: `<uuid> <date ms>`, sorted by UUID, ending
@@ -42,7 +43,7 @@
 // tests/support/load-ts.mjs for the extensionless import).
 
 import { createHash } from "node:crypto";
-import { deviceAccess, type CapacityProfile, type CapacitySub } from "./device-capacity";
+import { deviceAccess, poolOfDevice, poolOfSub, type CapacityProfile, type CapacitySub, type SlotPool } from "./device-capacity";
 
 /** Lines stay in the answer this long after their date. */
 export const NODE_BODY_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -77,16 +78,16 @@ export function normalizeUuid(value: unknown): string | null {
 }
 
 /**
- * The date the panels hold for every profile of a user: the furthest
- * `expiresAt` of any subscription, active or not (a lapsed one gives a past
- * date, which the node treats as "remove by the clock"). Null when the user
- * has no subscription with a usable date.
+ * The last date of a user's devices, of one pool (routers, or everything
+ * else): the furthest `expiresAt` of its subscriptions, active or not (a
+ * lapsed one gives a past date, which the node treats as "remove by the
+ * clock"). Null when the pool has no subscription with a usable date.
  */
-export function accessUntil(subs: unknown): number | null {
+export function accessUntil(subs: unknown, pool: SlotPool = "device"): number | null {
   if (!Array.isArray(subs)) return null;
   let max = 0;
   for (const s of subs) {
-    if (!s || typeof s !== "object") continue;
+    if (!s || typeof s !== "object" || poolOfSub((s as { kind?: unknown }).kind) !== pool) continue;
     const at = (s as { expiresAt?: unknown }).expiresAt;
     if (typeof at !== "number" || !Number.isFinite(at) || at <= 0 || at > MAX_DATE_MS) continue;
     if (at > max) max = Math.floor(at);
@@ -111,17 +112,17 @@ function capacitySubs(subs: unknown): CapacitySub[] {
   const out: CapacitySub[] = [];
   for (const s of subs) {
     if (!s || typeof s !== "object") continue;
-    const { slots, expiresAt } = s as { slots?: unknown; expiresAt?: unknown };
+    const { slots, expiresAt, kind } = s as { slots?: unknown; expiresAt?: unknown; kind?: unknown };
     if (typeof expiresAt !== "number" || !Number.isFinite(expiresAt) || expiresAt <= 0 || expiresAt > MAX_DATE_MS) continue;
     if (typeof slots !== "number" || !Number.isSafeInteger(slots) || slots <= 0) continue;
-    out.push({ slots, expiresAt });
+    out.push({ slots, expiresAt, kind: typeof kind === "string" ? kind : undefined });
   }
   return out;
 }
 
 /**
  * Every device that may be listed, paired with its date (see the header):
- * the end of its slot, or, with no running slot, the user's furthest date.
+ * the end of its slot, or, with no running slot, the furthest date of its pool.
  * Paused devices are left out. Malformed profiles are skipped and counted.
  * O(total profiles · log).
  */
@@ -129,8 +130,11 @@ export function accessPairs(users: readonly UserAccessRecord[], now: number = Da
   const pairs: UuidPair[] = [];
   let malformed = 0;
   for (const user of users) {
-    const lastDate = accessUntil(user.subs);
-    if (lastDate === null) continue;
+    const lastDate: Record<SlotPool, number | null> = {
+      device: accessUntil(user.subs, "device"),
+      router: accessUntil(user.subs, "router"),
+    };
+    if (lastDate.device === null && lastDate.router === null) continue;
     if (!Array.isArray(user.profiles)) {
       if (user.profiles !== null && user.profiles !== undefined) malformed += 1;
       continue;
@@ -142,15 +146,25 @@ export function accessPairs(users: readonly UserAccessRecord[], now: number = Da
         malformed += 1;
         continue;
       }
-      const createdAt = (p as { createdAt?: unknown }).createdAt;
-      devices.push({ uuid, createdAt: typeof createdAt === "number" ? createdAt : 0 });
+      const { createdAt, deviceType } = p as { createdAt?: unknown; deviceType?: unknown };
+      devices.push({
+        uuid,
+        createdAt: typeof createdAt === "number" ? createdAt : 0,
+        deviceType: typeof deviceType === "string" ? deviceType : undefined,
+      });
     }
-    for (const a of deviceAccess(devices, capacitySubs(user.subs), now)) {
-      if (a.state === "active") pairs.push({ uuid: a.uuid, until: a.until });
+    // In the order of `devices`, one answer per device.
+    deviceAccess(devices, capacitySubs(user.subs), now).forEach((a, i) => {
+      if (a.state === "active") {
+        pairs.push({ uuid: a.uuid, until: a.until });
+        return;
+      }
+      if (a.state !== "expired") return;
       // No running slot: the last date has passed. (A date still ahead here
       // means a subscription without a usable slot count: list nothing.)
-      else if (a.state === "expired" && lastDate <= now) pairs.push({ uuid: a.uuid, until: lastDate });
-    }
+      const last = lastDate[poolOfDevice(devices[i].deviceType)];
+      if (last !== null && last <= now) pairs.push({ uuid: a.uuid, until: last });
+    });
   }
   return { pairs, malformed };
 }

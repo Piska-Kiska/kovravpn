@@ -5,7 +5,7 @@
 // Mini App. All the money rules live in lib/wallet-purchase.ts.
 //
 // Auth: the session (cookie on the site, `Authorization: Bearer` in the Mini
-// App). Body: { kind: "plan1" | "plan3" | "device", term: 1 | 6 | 12,
+// App). Body: { kind: "plan1" | "plan3" | "router" | "device", term: 1 | 6 | 12,
 // requestId: string (8–80 of [A-Za-z0-9_-], one per tap), source?: "web" | "miniapp" }.
 //
 // Answers (always Cache-Control: no-store):

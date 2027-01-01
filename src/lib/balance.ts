@@ -15,7 +15,8 @@
 //   • addBalance(n)    → NO-OP for money. Real crediting happens by adding a
 //                        subscription in the webhook. Returns the account
 //                        unchanged. (Kept so promo/legacy webhooks don't crash.)
-//   • canCreateProfile → allowed iff active slots > current profile count.
+//   • canCreateProfile → allowed iff active slots > current profile count,
+//                        routers and other devices each in their own pool.
 //   • syncAllExpiry    → sets each profile's 3X-UI expiry to the end of the
 //                        slot it holds (device-capacity.ts: newest devices
 //                        first); devices beyond the running slots, or all of
@@ -35,10 +36,12 @@ import {
   summarize,
   maxActiveExpiry,
   activeSlots,
+  summarizePool,
+  type SlotPool,
 } from "./subscriptions";
 import { updateClientOnStaticPanels } from "./kovra-servers-sync";
 import { panelSubIdOf } from "./panel-sub-id";
-import { deviceAccess } from "./device-capacity";
+import { deviceAccess, poolOfDevice } from "./device-capacity";
 
 // ─── Legacy constants (still imported by name in some routes) ─────────
 // Values are now meaningless for billing but must exist. Crypto-only.
@@ -105,11 +108,15 @@ export async function getBalanceInfoAsync(userId: string): Promise<BalanceInfo> 
   };
 }
 
-/** Furthest active subscription expiry (or now if none). */
-export async function calcExpiryForUser(userId: string): Promise<number> {
+/**
+ * Furthest active subscription expiry (or now if none): of the whole account,
+ * or of the slots one kind of device lives on when `pool` is given.
+ */
+export async function calcExpiryForUser(userId: string, pool?: SlotPool): Promise<number> {
   const subs = await getSubscriptions(userId);
-  const max = maxActiveExpiry(subs);
-  return max > Date.now() ? max : Date.now();
+  const now = Date.now();
+  const max = pool === undefined ? maxActiveExpiry(subs, now) : summarizePool(subs, pool, now).maxExpiry;
+  return max > now ? max : now;
 }
 
 /**
@@ -167,7 +174,7 @@ export async function syncAllExpiry(userId: string, overrides: Partial<SyncExpir
     }
 
     console.log(
-      `[syncExpiry] ${userId}: ${profiles.length} devices, activeSlots=${activeSlots(subs, now)}, paused=${paused}, expiry=${new Date(expiryTime).toISOString()}`,
+      `[syncExpiry] ${userId}: ${profiles.length} devices, activeSlots=${activeSlots(subs, now)}, routerSlots=${activeSlots(subs, now, "router")}, paused=${paused}, expiry=${new Date(expiryTime).toISOString()}`,
     );
   } catch (err) {
     console.error("[syncExpiry] Error:", err);
@@ -201,24 +208,30 @@ export function canCreateProfile(
   return { ok: true };
 }
 
-/** Async gate used by the rewritten vpn/create route. */
+/** What the create route answers when the account has no free slot for the new device. */
+export const NO_SLOT_ERRORS: Record<SlotPool, string> = {
+  device: "No active device slot. Buy a plan or add a device to connect.",
+  router: "No active router slot. Buy a router plan to connect a router.",
+};
+
+/**
+ * Async gate used by the rewritten vpn/create route. A router needs a slot of
+ * a router plan and everything else a slot of an ordinary one
+ * (device-capacity.ts): neither counts against the other.
+ */
 export async function canCreateProfileAsync(
   userId: string,
+  pool: SlotPool = "device",
 ): Promise<{ ok: boolean; error?: string }> {
   const subs = await getSubscriptions(userId);
-  const slots = activeSlots(subs);
+  const slots = activeSlots(subs, Date.now(), pool);
   const profiles = await getProfiles(userId);
+  const taken = profiles.filter((p) => poolOfDevice(p.deviceType) === pool).length;
 
   if (profiles.length >= 100) {
     return { ok: false, error: "Maximum 100 devices" };
   }
-  if (slots <= profiles.length) {
-    return {
-      ok: false,
-      error:
-        "No active device slot. Buy a plan or add a device to connect.",
-    };
-  }
+  if (slots <= taken) return { ok: false, error: NO_SLOT_ERRORS[pool] };
   return { ok: true };
 }
 

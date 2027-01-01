@@ -18,6 +18,9 @@ export type PaidKind = "plan" | "slot" | "topup";
 export interface PaidSnapshot {
   maxExpiry: number;
   activeSlots: number;
+  /** The router plan has slots and dates of its own; 0 without one and in an old baseline. */
+  routerExpiry: number;
+  routerSlots: number;
   /** Prepaid balance in cents; null when unknown (an old response). */
   balanceCents: number | null;
 }
@@ -65,7 +68,14 @@ export function parseBaseline(raw: string | null | undefined, now: number): Paid
   if (!(age >= 0 && age < PAID_BASE_MAX_AGE_MS)) return null;
   const balanceCents = finite(o.balanceCents) ? o.balanceCents : null;
   const kind = typeof o.kind === "string" && (KINDS as readonly string[]).includes(o.kind) ? (o.kind as PaidKind) : null;
-  return { maxExpiry: o.maxExpiry, activeSlots: o.activeSlots, balanceCents, kind };
+  return {
+    maxExpiry: o.maxExpiry,
+    activeSlots: o.activeSlots,
+    routerExpiry: finite(o.routerExpiry) ? o.routerExpiry : 0,
+    routerSlots: finite(o.routerSlots) ? o.routerSlots : 0,
+    balanceCents,
+    kind,
+  };
 }
 
 /** `?paid=` values the payment lines return with: "1" (most), "lava" (lava.top). */
@@ -91,7 +101,11 @@ export function detectPaid(
   if (!base) return null;
   const up =
     base.balanceCents !== null && now.balanceCents !== null && now.balanceCents > base.balanceCents;
-  const planChanged = now.maxExpiry !== base.maxExpiry || now.activeSlots !== base.activeSlots;
+  const planChanged =
+    now.maxExpiry !== base.maxExpiry ||
+    now.activeSlots !== base.activeSlots ||
+    now.routerExpiry !== base.routerExpiry ||
+    now.routerSlots !== base.routerSlots;
   // A top-up waits for the balance, whatever else changed meanwhile.
   if (kind === "topup") return up ? "topup" : null;
   if (planChanged) return "plan";
