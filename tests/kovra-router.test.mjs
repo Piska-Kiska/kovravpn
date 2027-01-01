@@ -42,6 +42,18 @@ test("the command fetches the installer of the current release", () => {
   assert.equal(res.headers.get("location"), `${BASE}install.sh`);
 });
 
+test("an installer downloaded before still finds the files of its version", async () => {
+  const past = [["router-v0.1.0", "install.sh"], ["router-v0.1.0", "SHA256SUMS"], ["router-v0.1.0", "kovra-router_0.1.0-r1_aarch64.ipk"], ["router-v0.1.0", "luci-app-kovra-0.1.0-r1_all.apk"]];
+  for (const [release, file] of past) {
+    const res = await get(release, file);
+    assert.equal(res.status, 302, file);
+    assert.equal(res.headers.get("location"), `https://github.com/Piska-Kiska/kovravpn/releases/download/${release}/${file}`);
+  }
+  // A release holds only the files of its own version.
+  assert.equal(routerReleaseUrl("router-v0.1.0", `kovra-router_${ROUTER_VERSION}-r1_aarch64.ipk`), null);
+  assert.equal(routerReleaseUrl(`router-v${ROUTER_VERSION}`, "kovra-router_0.1.0-r1_aarch64.ipk"), null);
+});
+
 test("anything else is not found and leads nowhere", async () => {
   const known = ROUTER_PACKAGES[0].files[0];
   for (const [release, file] of [
@@ -51,6 +63,7 @@ test("anything else is not found and leads nowhere", async () => {
     [`router-v${ROUTER_VERSION}`, "__proto__"],
     [`router-v${ROUTER_VERSION}`, ""],
     ["router-v0.0.1", known],
+    ["constructor", known],
     [`v${ROUTER_VERSION}`, known],
     [`v${APP_VERSION}`, known],
     [`router-v${ROUTER_VERSION}`, "SHA256SUMS.txt"],
