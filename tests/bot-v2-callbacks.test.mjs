@@ -69,6 +69,7 @@ describe("encode and parse", () => {
       "k:",
       "k:nope",
       "k:new:toaster",
+      "k:new:router",
       "k:dev:",
       "k:dev:../../etc",
       "k:dev:" + "a".repeat(65),

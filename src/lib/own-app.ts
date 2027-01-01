@@ -8,7 +8,9 @@
 //
 //   Kovra/<version> (<platform>; appstore|play)   a build from a store
 //   Kovra-Desktop/<version> (<platform>)          a build downloaded from us:
-//                                                 the computers and the APK
+//                                                 the computers and the APK,
+//                                                 and the router package, whose
+//                                                 platform is "OpenWrt <arch>"
 //
 // The two answer different questions. Both are our app, and may take a link by
 // a claim (isOwnAppUa). Only the first is a store build, whose texts may not
@@ -32,6 +34,7 @@ const UA_MAX_LENGTH = 512;
 
 const STORE_UA_RE = /^Kovra\/[^\s()]+ \([^();]+;\s*(?:appstore|play)\)$/;
 const DIRECT_UA_RE = /^Kovra-Desktop\/[^\s()]+ \([^();]+\)$/;
+const ROUTER_UA_RE = /^Kovra-Desktop\/[^\s()]+ \(OpenWrt(?: [^();]+)?\)$/;
 
 /** The agent without the spaces around it, or null for one that cannot be ours. */
 function readable(ua: string | null | undefined): string | null {
@@ -50,4 +53,10 @@ export function isOwnAppUa(ua: string | null | undefined): boolean {
 export function isStoreAppUa(ua: string | null | undefined): boolean {
   const agent = readable(ua);
   return agent !== null && STORE_UA_RE.test(agent);
+}
+
+/** Whether this User-Agent is the one our router package sends. */
+export function isRouterAppUa(ua: string | null | undefined): boolean {
+  const agent = readable(ua);
+  return agent !== null && ROUTER_UA_RE.test(agent);
 }

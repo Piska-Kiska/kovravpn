@@ -10,11 +10,11 @@
 //   • "← Back" last, alone, to the screen's one parent (listed per screen).
 
 import { LANG_NAMES, BOT_LANGS, type BotLang } from "../bot-i18n";
-import { PLAN_PRICES, DEVICE_ADDON_PRICE, REFERRAL_REWARD_DAYS, type PlanKind, type Term } from "../subscriptions";
+import { PLAN_PRICES, DEVICE_ADDON_PRICE, REFERRAL_REWARD_DAYS, type DevicePlanKind, type PlanKind, type Term } from "../subscriptions";
 import { productPriceCents } from "../wallet-purchase";
 import type { TopupMethod } from "../wallet-topup";
 import type { LavaMethodId } from "../lava-methods";
-import { cb, DEVICE_KINDS, type DeviceKind, type Origin, type ProductKey, type V2Action, type LavaCurrencyChoice } from "./callbacks";
+import { cb, DEVICE_KINDS, type AppDeviceKind, type DeviceKind, type Origin, type ProductKey, type V2Action, type LavaCurrencyChoice } from "./callbacks";
 import { escapeHtml, fmtDate, fmtUsd, fmtUsdShort, tr, type V2Key } from "./i18n";
 import {
   HELP_LINKS,
@@ -44,30 +44,37 @@ export interface DeviceView {
   until?: number;
 }
 
+/**
+ * The plan fields are about ordinary devices: a router lives on a plan of its
+ * own (lib/device-capacity.ts), which only `routerUntil` is about.
+ */
 export interface AccountView {
   balanceCents: number;
   /** Device slots of every running subscription. */
   activeSlots: number;
   /** Furthest running expiry, 0 when nothing runs. */
   activeUntil: number;
+  /** When the router plan ends; absent or 0 when none runs. */
+  routerUntil?: number;
   /** Most recent expiry ever, for "ended on …"; 0 for a new account. */
   lastExpiry: number;
   /** The plan tier that runs now, or null. */
-  planKind: PlanKind | null;
+  planKind: DevicePlanKind | null;
   /** When the running plan tier ends (0 without one). */
   planUntil: number;
   /** The tier of the most recent plan, running or not, for "Renew". */
-  lastPlanKind: PlanKind | null;
+  lastPlanKind: DevicePlanKind | null;
   devices: DeviceView[];
 }
 
-export const PLAN_ICON: Readonly<Record<PlanKind, string>> = { plan1: "👤", plan3: "👥" };
+export const PLAN_ICON: Readonly<Record<DevicePlanKind, string>> = { plan1: "👤", plan3: "👥" };
 export const DEVICE_ICON: Readonly<Record<DeviceKind, string>> = {
   android: "🤖",
   iphone: "🍎",
   mac: "💻",
   windows: "🪟",
   tv: "📺",
+  router: "📡",
 };
 
 const b = (text: string, action: V2Action): InlineButton => ({ text, callback_data: cb(action) });
@@ -82,6 +89,17 @@ function isActive(v: AccountView): boolean {
   return v.activeUntil > 0;
 }
 
+/** Devices that live on the ordinary slots: everything but routers. */
+export function slotDevices(v: AccountView): DeviceView[] {
+  return v.devices.filter((d) => d.kind !== "router");
+}
+
+/** "Router: active until …", or null without a running router plan. */
+function routerLine(v: AccountView, lang: BotLang): string | null {
+  const until = v.routerUntil ?? 0;
+  return until > 0 ? tr("home.router", lang, { date: fmtDate(until, lang) }) : null;
+}
+
 /** Where Back leads from the first screen of a purchase flow started at `from`. */
 function originParent(from: Origin): V2Action {
   return from === "c" ? { a: "home" } : from === "d" ? { a: "devs" } : { a: "wallet" };
@@ -93,7 +111,7 @@ function slotButton(v: AccountView, lang: BotLang, from: Origin): InlineButton |
 }
 
 export function planName(kind: PlanKind, lang: BotLang): string {
-  return tr(kind === "plan3" ? "plan.plan3" : "plan.plan1", lang);
+  return tr(kind === "plan3" ? "plan.plan3" : kind === "router" ? "plan.router" : "plan.plan1", lang);
 }
 
 export function deviceName(kind: DeviceKind | null, lang: BotLang): string {
@@ -104,6 +122,7 @@ export function deviceName(kind: DeviceKind | null, lang: BotLang): string {
     mac: "dev.mac",
     windows: "dev.windows",
     tv: "dev.tv",
+    router: "dev.router",
   };
   return tr(key[kind], lang);
 }
@@ -112,8 +131,8 @@ function termName(term: Term, lang: BotLang): string {
   return tr(term === 1 ? "term.1" : term === 6 ? "term.6" : "term.12", lang);
 }
 
-/** "3 devices · 6 months" / "Extra slot · 6 months". */
-export function productSummary(product: ProductKey, term: Term, lang: BotLang): string {
+/** "3 devices · 6 months" / "Extra slot · 6 months" / "Router · 6 months". */
+export function productSummary(product: ProductKey | "router", term: Term, lang: BotLang): string {
   if (product === "slot") return tr("sum.slot", lang, { term: termName(term, lang) });
   return tr("sum.plan", lang, { plan: planName(product, lang), term: termName(term, lang) });
 }
@@ -122,7 +141,7 @@ export function productCents(product: ProductKey, term: Term): number {
   return productPriceCents({ kind: product === "slot" ? "device" : product, term });
 }
 
-function perMonthCents(kind: PlanKind, term: Term): number {
+function perMonthCents(kind: DevicePlanKind, term: Term): number {
   return Math.round(PLAN_PRICES[kind][term].perMonth * 100);
 }
 
@@ -144,7 +163,8 @@ function withNotice(notice: string | undefined, body: string): string {
 // Parent: none. Six buttons at most.
 
 export function homeScreen(v: AccountView, lang: BotLang, now: number, notice?: string): Screen {
-  const used = v.devices.length;
+  const used = slotDevices(v).length;
+  const router = routerLine(v, lang);
   let status: string;
   let details: string | null = null;
   let hint: string | null = null;
@@ -156,13 +176,16 @@ export function homeScreen(v: AccountView, lang: BotLang, now: number, notice?: 
     status = tr("home.ended", lang, { date: fmtDate(v.lastExpiry, lang) });
     if (used > 0) details = tr("home.paused", lang, { used });
     hint = tr("home.hintEnded", lang);
+  } else if (router !== null) {
+    // Only a router plan: nothing is missing, so nothing is asked for.
+    status = router;
   } else {
     status = tr("home.none", lang);
     hint = tr("home.hintNone", lang);
   }
   const text = withNotice(
     notice,
-    lines(tr("home.head", lang), "", status, details, tr("home.balance", lang, { bal: fmtUsd(v.balanceCents) }), hint && "", hint),
+    lines(tr("home.head", lang), "", status, details, router !== status && router, tr("home.balance", lang, { bal: fmtUsd(v.balanceCents) }), hint && "", hint),
   );
   return {
     text,
@@ -180,14 +203,15 @@ export function homeScreen(v: AccountView, lang: BotLang, now: number, notice?: 
 
 export function connectScreen(v: AccountView, lang: BotLang): Screen {
   if (!isActive(v) || v.activeSlots === 0) return plansScreen(v, lang, "c");
-  const free = v.activeSlots - v.devices.length;
+  const used = slotDevices(v).length;
+  const free = v.activeSlots - used;
   if (free <= 0) {
     const slot = slotButton(v, lang, "c");
     return {
       text: lines(
         tr("connect.title", lang),
         "",
-        tr("connect.full", lang, { used: v.devices.length, slots: v.activeSlots, price: fmtUsdShort(SLOT_MONTH_CENTS) }),
+        tr("connect.full", lang, { used, slots: v.activeSlots, price: fmtUsdShort(SLOT_MONTH_CENTS) }),
       ),
       kb: [
         slot ? [slot] : [b(tr("btn.buy", lang), { a: "plans", from: "c" })],
@@ -208,13 +232,13 @@ export function connectScreen(v: AccountView, lang: BotLang): Screen {
  * harmless meanwhile (the creation finishes and draws the device anyway), and
  * a chat is never left on a frame without buttons if the request dies.
  */
-export function creatingScreen(device: DeviceKind, lang: BotLang): Screen {
+export function creatingScreen(device: AppDeviceKind, lang: BotLang): Screen {
   return { text: tr("connect.creating", lang, { dev: deviceName(device, lang) }), kb: [back(lang, { a: "devs" })] };
 }
 
 export type CreateFailure = "busy" | "unavailable";
 
-export function createFailedScreen(device: DeviceKind, reason: CreateFailure, lang: BotLang): Screen {
+export function createFailedScreen(device: AppDeviceKind, reason: CreateFailure, lang: BotLang): Screen {
   return {
     text: lines(
       tr("connect.failTitle", lang, { dev: deviceName(device, lang) }),
@@ -228,28 +252,42 @@ export function createFailedScreen(device: DeviceKind, reason: CreateFailure, la
 // ─── Devices ────────────────────────────────────────────────────────────────
 // Parent: home.
 
+/** Whether a plan for this kind of device runs at all. */
+function planRuns(v: AccountView, d: DeviceView): boolean {
+  return d.kind === "router" ? (v.routerUntil ?? 0) > 0 : isActive(v);
+}
+
 /** Paused for want of a slot, while a plan or slot still runs (not "the plan ended"). */
 function slotPaused(v: AccountView, d: DeviceView): boolean {
-  return isActive(v) && d.paused === true;
+  return planRuns(v, d) && d.paused === true;
+}
+
+/** The mark in the list: no free slot, or a router whose own plan has ended beside a running one. */
+function showsPaused(v: AccountView, d: DeviceView): boolean {
+  return slotPaused(v, d) || (d.kind === "router" && isActive(v) && !planRuns(v, d));
 }
 
 export function devicesScreen(v: AccountView, lang: BotLang, notice?: string): Screen {
-  const used = v.devices.length;
-  const pausedCount = v.devices.filter((d) => slotPaused(v, d)).length;
+  const ordinary = slotDevices(v);
+  const used = ordinary.length;
+  const pausedCount = ordinary.filter((d) => slotPaused(v, d)).length;
   const body =
-    used === 0
+    v.devices.length === 0
       ? lines(tr("devs.title", lang), "", tr("devs.empty", lang))
       : lines(
           tr("devs.title", lang),
           "",
           isActive(v)
             ? tr("devs.count", lang, { used, slots: v.activeSlots })
-            : tr("devs.paused", lang),
+            : used > 0 || routerLine(v, lang) === null
+              ? tr("devs.paused", lang)
+              : null,
+          routerLine(v, lang),
           ...(pausedCount > 0 ? [tr("devs.slotPaused", lang, { n: pausedCount })] : []),
           tr("devs.pick", lang),
         );
   const deviceButtons = v.devices.map((d) =>
-    b(`${slotPaused(v, d) ? "⏸" : d.kind ? DEVICE_ICON[d.kind] : "📱"} ${d.label}`, { a: "dev", uuid: d.uuid }),
+    b(`${showsPaused(v, d) ? "⏸" : d.kind ? DEVICE_ICON[d.kind] : "📱"} ${d.label}`, { a: "dev", uuid: d.uuid }),
   );
   const kb: Keyboard = [...pairs(deviceButtons)];
   // A plan that ended: renew it. Never had one: "Connect" leads to the plans.
@@ -270,20 +308,42 @@ export interface DeviceDetail extends DeviceView {
   subToken: string;
 }
 
-/** One device: its key, one-tap import, QR, instructions. Parent: devices. */
+/**
+ * One device: its key, one-tap import, QR, instructions. A router takes no
+ * link: its screen leads to the cabinet, where the sign-in code is.
+ * Parent: devices.
+ */
 export function deviceScreen(v: AccountView, d: DeviceDetail, lang: BotLang, notice?: string): Screen {
-  const tv = d.kind === "tv";
   const icon = d.kind ? DEVICE_ICON[d.kind] : "📱";
+  const router = d.kind === "router";
+  const runs = planRuns(v, d);
   const noSlot = slotPaused(v, d);
-  const status = !isActive(v)
-    ? [tr("dev.paused", lang)]
-    : noSlot
-      ? [tr("dev.slotPaused", lang), tr("dev.slotHow", lang)]
-      : [tr("dev.active", lang, { date: fmtDate(d.until && d.until > 0 ? d.until : v.activeUntil, lang) })];
+  const until = d.until && d.until > 0 ? d.until : router ? (v.routerUntil ?? 0) : v.activeUntil;
+  // A router's plan is chosen in the cabinet, so its screen names no button of the bot's own plans.
+  const status = router
+    ? [runs && !noSlot ? tr("dev.active", lang, { date: fmtDate(until, lang) }) : tr("dev.routerPaused", lang)]
+    : !runs
+      ? [tr("dev.paused", lang)]
+      : noSlot
+        ? [tr("dev.slotPaused", lang), tr("dev.slotHow", lang)]
+        : [tr("dev.active", lang, { date: fmtDate(until, lang) })];
+  const head = lines(tr("dev.title", lang, { icon, dev: d.label }), ...status, "");
+  const kb: Keyboard = [];
+  if (router) {
+    // Nothing here: the one button of a router is "Open Kovra", below.
+  } else if (!runs) kb.push([b(tr("btn.renew", lang), { a: "renew", from: "d" })]);
+  else if (noSlot) kb.push([slotButton(v, lang, "d") ?? b(tr("btn.buy", lang), { a: "plans", from: "d" })]);
+  const remove = b(tr("btn.remove", lang), { a: "del", uuid: d.uuid });
+
+  if (d.kind === "router") {
+    kb.push([{ text: tr("btn.open", lang), web_app: { url: miniAppPageUrl(lang) } }]);
+    kb.push([remove], back(lang, { a: "devs" }));
+    return { text: withNotice(notice, lines(head, tr("dev.stepsRouter", lang))), kb };
+  }
+
+  const tv = d.kind === "tv";
   const body = lines(
-    tr("dev.title", lang, { icon, dev: d.label }),
-    ...status,
-    "",
+    head,
     tr(tv ? "dev.stepsTv" : "dev.steps", lang),
     "",
     tr("dev.key", lang),
@@ -291,16 +351,13 @@ export function deviceScreen(v: AccountView, d: DeviceDetail, lang: BotLang, not
     tr("dev.private", lang),
   );
   const dl = happDownloads(d.kind);
-  const kb: Keyboard = [];
-  if (!isActive(v)) kb.push([b(tr("btn.renew", lang), { a: "renew", from: "d" })]);
-  else if (noSlot) kb.push([slotButton(v, lang, "d") ?? b(tr("btn.buy", lang), { a: "plans", from: "d" })]);
   if (!tv) kb.push([url(tr("btn.addHapp", lang), addToHappUrl(d.subToken, lang))]);
   if (dl.main) kb.push([url(tr("btn.getHapp", lang), dl.main), b(tr("btn.qr", lang), { a: "qr", uuid: d.uuid })]);
   else {
     kb.push([url("📥 Android TV", dl.androidTv ?? ""), url("📥 Apple TV", dl.appleTv ?? "")]);
     kb.push([b(tr("btn.qr", lang), { a: "qr", uuid: d.uuid })]);
   }
-  kb.push([url(tr("btn.guide", lang), setupGuideUrl(d.kind, lang)), b(tr("btn.remove", lang), { a: "del", uuid: d.uuid })]);
+  kb.push([url(tr("btn.guide", lang), setupGuideUrl(d.kind, lang)), remove]);
   kb.push(back(lang, { a: "devs" }));
   return { text: withNotice(notice, body), kb };
 }
@@ -342,7 +399,8 @@ export function walletScreen(v: AccountView, lang: BotLang): Screen {
     "",
     tr("bal.balance", lang, { bal: fmtUsd(v.balanceCents) }),
     planLine,
-    isActive(v) ? tr("bal.devices", lang, { used: v.devices.length, slots: v.activeSlots }) : null,
+    isActive(v) ? tr("bal.devices", lang, { used: slotDevices(v).length, slots: v.activeSlots }) : null,
+    routerLine(v, lang),
     "",
     tr("bal.note", lang),
   );
@@ -363,7 +421,7 @@ export function walletScreen(v: AccountView, lang: BotLang): Screen {
 
 /** The plan choice. Parent: home from "Connect" (c), Balance & plans (w), the devices (d). */
 export function plansScreen(v: AccountView, lang: BotLang, from: Origin): Screen {
-  const kinds: readonly PlanKind[] = ["plan1", "plan3"];
+  const kinds: readonly DevicePlanKind[] = ["plan1", "plan3"];
   const text = lines(
     tr("plans.title", lang),
     from === "c" ? tr("plans.leadConnect", lang) : null,
@@ -385,7 +443,7 @@ export function plansScreen(v: AccountView, lang: BotLang, from: Origin): Screen
 }
 
 /** Terms of one tier; a renewal while that tier runs. Parent: plans (or wallet for a renewal). */
-export function termsScreen(v: AccountView, kind: PlanKind, lang: BotLang, from: Origin): Screen {
+export function termsScreen(v: AccountView, kind: DevicePlanKind, lang: BotLang, from: Origin): Screen {
   const renewal = v.planKind === kind;
   const head = renewal
     ? lines(
@@ -461,7 +519,7 @@ export function orderScreen(
 
 /** After a successful payment. Parent: home. */
 export function paidScreen(v: AccountView, product: ProductKey, term: Term, lang: BotLang): Screen {
-  const free = isActive(v) ? v.activeSlots - v.devices.length : 0;
+  const free = isActive(v) ? v.activeSlots - slotDevices(v).length : 0;
   const text = lines(
     tr("paid.title", lang, { summary: productSummary(product, term, lang) }),
     isActive(v) ? tr("paid.until", lang, { date: fmtDate(v.activeUntil, lang) }) : null,
@@ -483,7 +541,7 @@ export function payProblemScreen(
   problem: PayProblem,
   lang: BotLang,
   retry: V2Action,
-  activePlan: PlanKind | null,
+  activePlan: DevicePlanKind | null,
 ): Screen {
   if (problem === "other_plan" && activePlan) {
     return {

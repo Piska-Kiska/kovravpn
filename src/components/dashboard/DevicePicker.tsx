@@ -1,28 +1,34 @@
 // src/components/dashboard/DevicePicker.tsx
-// "Which device are you setting up?" — five platform tiles. The visitor's own
+// "Which device are you setting up?" — five platform tiles, and a router where
+// it is offered (features.routerInstallUrl). The visitor's own
 // platform, the likeliest pick, comes first and carries a "This device" badge
 // in a third grid row that every tile reserves (an empty span stands in on the
-// others), so icons and names line up; the clicked tile shows a spinner while
-// the device is created.
+// others), so icons and names line up; the router's tile says "OpenWrt" there,
+// the one system it works on, or "Own plan" while no router plan has room for
+// it (the tile then leads to that plan). The clicked tile shows a spinner while the
+// device is created.
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { Button, Icon, cx } from "@/components/cabinet";
 import type { DashDict } from "@/lib/dash-i18n";
-import { DEVICE_DEFS, DEVICE_ORDER, detectPlatform, type DeviceId } from "@/lib/dashboard/devices";
+import { DEVICE_DEFS, detectPlatform, pickerOrder, type AppDeviceId, type DeviceId } from "@/lib/dashboard/devices";
+import { features } from "@/lib/features";
 
 export interface DevicePickerProps {
   t: DashDict;
   /** Device being created, or null. */
   pending: DeviceId | null;
+  /** A running router plan has room for a router. */
+  routerRoom: boolean;
   onPick(id: DeviceId): void;
   onCancel(): void;
 }
 
-export function DevicePicker({ t, pending, onPick, onCancel }: DevicePickerProps) {
-  const [platform] = useState<DeviceId | null>(() => (typeof navigator === "undefined" ? null : detectPlatform(navigator.userAgent)));
+export function DevicePicker({ t, pending, routerRoom, onPick, onCancel }: DevicePickerProps) {
+  const [platform] = useState<AppDeviceId | null>(() => (typeof navigator === "undefined" ? null : detectPlatform(navigator.userAgent)));
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const order: readonly DeviceId[] = platform ? [platform, ...DEVICE_ORDER.filter((d) => d !== platform)] : DEVICE_ORDER;
+  const order = pickerOrder(platform, features.routerInstallUrl !== null);
 
   // Opening the picker moves focus to its question.
   useEffect(() => {
@@ -35,7 +41,7 @@ export function DevicePicker({ t, pending, onPick, onCancel }: DevicePickerProps
       <h3 id="kc-picker-title" ref={titleRef} tabIndex={-1} className="kc-h3">
         {t.picker_title}
       </h3>
-      <div className="kc-picker-grid">
+      <div className={cx("kc-picker-grid", order.length === 6 && "kc-picker-grid--six")}>
         {order.map((id) => {
           const d = DEVICE_DEFS[id];
           const busy = pending === id;
@@ -50,7 +56,13 @@ export function DevicePicker({ t, pending, onPick, onCancel }: DevicePickerProps
             >
               {busy ? <span className="kc-spin kc-picker-spin" aria-hidden="true" /> : <Icon as={d.icon} size={24} />}
               <span>{t[d.nameKey]}</span>
-              {platform === id ? <span className="kc-badge kc-picker-badge">{t.this_device}</span> : <span aria-hidden="true" />}
+              {platform === id ? (
+                <span className="kc-badge kc-picker-badge">{t.this_device}</span>
+              ) : id === "router" ? (
+                <span className="kc-picker-note">{routerRoom ? "OpenWrt" : t.router_own_plan}</span>
+              ) : (
+                <span aria-hidden="true" />
+              )}
             </button>
           );
         })}

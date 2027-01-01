@@ -23,6 +23,7 @@ import {
 import { buildTopupOrderId } from "@/lib/bot-wallet";
 import { createPayment, type CasheraOrderRecord } from "@/lib/cashera";
 import { usdToRubMinor } from "@/lib/cashera-fx";
+import { PLAN_LABELS } from "@/lib/plan-prices";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://kovravpn.com";
 const BOT_USERNAME = process.env.TELEGRAM_BOT_USERNAME || "kovravpn_bot";
@@ -81,7 +82,7 @@ export async function createCardPayment(
     amountUsd = plan.price;
     kind = plan.kind;
     term = plan.term;
-    label = `${plan.kind === "plan3" ? "3 devices" : "1 device"} · ${plan.term} mo`;
+    label = `${PLAN_LABELS[plan.kind]} · ${plan.term} mo`;
   } else if (purchase.type === "device") {
     externalId = buildDeviceOrderId(userId);
     amountUsd = DEVICE_ADDON_PRICE;

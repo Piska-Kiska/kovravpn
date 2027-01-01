@@ -61,9 +61,11 @@ const en = {
   "dev.mac": "Mac",
   "dev.windows": "Windows",
   "dev.tv": "TV",
+  "dev.router": "Router",
   "dev.other": "Device",
   "plan.plan1": "1 device",
   "plan.plan3": "3 devices",
+  "plan.router": "Router",
   "term.1": "1 month",
   "term.6": "6 months",
   "term.12": "12 months",
@@ -74,6 +76,7 @@ const en = {
   "home.ended": "⏸ Plan ended on <b>{date}</b>",
   "home.none": "No active plan",
   "home.devices": "Devices: <b>{used}</b> of <b>{slots}</b>",
+  "home.router": "Router: active until <b>{date}</b>",
   "home.paused": "Devices: <b>{used}</b>, paused",
   "home.balance": "Balance: <b>{bal}</b>",
   "home.hintNone": "Choose a plan to connect your first device.",
@@ -115,10 +118,12 @@ const en = {
   "dev.title": "{icon} <b>{dev}</b>",
   "dev.active": "Active until <b>{date}</b>",
   "dev.paused": "⏸ Paused: no active plan",
+  "dev.routerPaused": "⏸ Paused: a router needs its own plan. Open Kovra to choose or renew it.",
   "dev.slotPaused": "⏸ Paused: no free slot",
   "dev.slotHow": "To turn it on, buy a plan or an extra slot, or remove another device.",
   "dev.steps": "1. Install Happ.\n2. Tap <b>Add to Happ</b>, or copy the link and paste it in the app.",
   "dev.stepsTv": "1. Install Happ on the TV.\n2. Add the link below as a subscription, or scan the QR code.",
+  "dev.stepsRouter": "The router signs in with a code. Open Kovra, find this device and tap <b>Get a code</b>, then enter it on the router's page.",
   "dev.key": "Subscription link (tap to copy):",
   "dev.private": "<i>One link per device. Keep it private.</i>",
   "qr.caption": "🔳 <b>{dev}</b>\nScan it with the app on the device you are setting up.",
@@ -233,10 +238,15 @@ const en = {
   "nt.balance": "Balance: <b>{bal}</b>",
   "nt.purchase": "✅ <b>Payment received</b> · {summary}",
   "nt.until": "Active until <b>{date}</b> · Devices: {slots}",
+  "nt.untilRouter": "Router active until <b>{date}</b>",
   "nt.ref": "🎁 <b>A friend paid for Kovra</b>\nYou got <b>+{days} days</b> for one device.",
   "nt.expiring": "⏳ <b>Your plan ends in about {hours} h</b>\nRenew to keep your devices connected.",
   "nt.expired":
     "⏸ <b>Your plan has ended</b>\nYour devices are paused. Renew and they come back on, nothing to set up again.",
+  "nt.expiringRouter":
+    "⏳ <b>Your router plan ends in about {hours} h</b>\nOpen Kovra and renew it to keep the router connected.",
+  "nt.expiredRouter":
+    "⏸ <b>Your router plan has ended</b>\nThe router is paused. Renew the plan in Kovra and it comes back on, nothing to set up again.",
 } as const;
 
 export type V2Key = keyof typeof en;
@@ -285,9 +295,11 @@ const ru: V2Dict = {
   "dev.mac": "Mac",
   "dev.windows": "Windows",
   "dev.tv": "ТВ",
+  "dev.router": "Роутер",
   "dev.other": "Устройство",
   "plan.plan1": "1 устройство",
   "plan.plan3": "3 устройства",
+  "plan.router": "Роутер",
   "term.1": "1 месяц",
   "term.6": "6 месяцев",
   "term.12": "12 месяцев",
@@ -297,6 +309,7 @@ const ru: V2Dict = {
   "home.ended": "⏸ Тариф закончился <b>{date}</b>",
   "home.none": "Тариф не подключён",
   "home.devices": "Устройства: <b>{used}</b> из <b>{slots}</b>",
+  "home.router": "Роутер: активен до <b>{date}</b>",
   "home.paused": "Устройства: <b>{used}</b>, на паузе",
   "home.balance": "Баланс: <b>{bal}</b>",
   "home.hintNone": "Выберите тариф, чтобы подключить первое устройство.",
@@ -336,10 +349,12 @@ const ru: V2Dict = {
   "dev.title": "{icon} <b>{dev}</b>",
   "dev.active": "Активно до <b>{date}</b>",
   "dev.paused": "⏸ На паузе: нет активного тарифа",
+  "dev.routerPaused": "⏸ На паузе: роутеру нужен свой тариф. Выбрать или продлить его можно в Kovra.",
   "dev.slotPaused": "⏸ На паузе: нет свободного слота",
   "dev.slotHow": "Чтобы включить, купите тариф или дополнительный слот либо удалите другое устройство.",
   "dev.steps": "1. Установите Happ.\n2. Нажмите <b>Добавить в Happ</b> или скопируйте ссылку и вставьте её в приложение.",
   "dev.stepsTv": "1. Установите Happ на телевизор.\n2. Добавьте ссылку ниже как подписку или отсканируйте QR-код.",
+  "dev.stepsRouter": "Роутер входит по коду. Откройте Kovra, найдите это устройство и нажмите <b>Получить код</b>, затем введите его на странице роутера.",
   "dev.key": "Ссылка подписки (нажмите, чтобы скопировать):",
   "dev.private": "<i>Одна ссылка на одно устройство. Никому её не передавайте.</i>",
   "qr.caption": "🔳 <b>{dev}</b>\nОтсканируйте приложением на устройстве, которое настраиваете.",
@@ -448,10 +463,15 @@ const ru: V2Dict = {
   "nt.balance": "Баланс: <b>{bal}</b>",
   "nt.purchase": "✅ <b>Оплата получена</b> · {summary}",
   "nt.until": "Активно до <b>{date}</b> · Устройства: {slots}",
+  "nt.untilRouter": "Роутер активен до <b>{date}</b>",
   "nt.ref": "🎁 <b>Друг оплатил Kovra</b>\nВы получили <b>+{days} дней</b> для одного устройства.",
   "nt.expiring": "⏳ <b>Тариф закончится примерно через {hours} ч</b>\nПродлите, чтобы устройства оставались на связи.",
   "nt.expired":
     "⏸ <b>Тариф закончился</b>\nУстройства на паузе. Продлите, и они снова заработают, настраивать заново не нужно.",
+  "nt.expiringRouter":
+    "⏳ <b>Тариф для роутера закончится примерно через {hours} ч</b>\nОткройте Kovra и продлите его, чтобы роутер оставался на связи.",
+  "nt.expiredRouter":
+    "⏸ <b>Тариф для роутера закончился</b>\nРоутер на паузе. Продлите тариф в Kovra, и он снова заработает, настраивать заново не нужно.",
 };
 
 const es: V2Dict = {
@@ -497,9 +517,11 @@ const es: V2Dict = {
   "dev.mac": "Mac",
   "dev.windows": "Windows",
   "dev.tv": "TV",
+  "dev.router": "Router",
   "dev.other": "Dispositivo",
   "plan.plan1": "1 dispositivo",
   "plan.plan3": "3 dispositivos",
+  "plan.router": "Router",
   "term.1": "1 mes",
   "term.6": "6 meses",
   "term.12": "12 meses",
@@ -509,6 +531,7 @@ const es: V2Dict = {
   "home.ended": "⏸ El plan terminó el <b>{date}</b>",
   "home.none": "Sin plan activo",
   "home.devices": "Dispositivos: <b>{used}</b> de <b>{slots}</b>",
+  "home.router": "Router: activo hasta el <b>{date}</b>",
   "home.paused": "Dispositivos: <b>{used}</b>, en pausa",
   "home.balance": "Saldo: <b>{bal}</b>",
   "home.hintNone": "Elige un plan para conectar tu primer dispositivo.",
@@ -548,10 +571,12 @@ const es: V2Dict = {
   "dev.title": "{icon} <b>{dev}</b>",
   "dev.active": "Activo hasta el <b>{date}</b>",
   "dev.paused": "⏸ En pausa: no hay plan activo",
+  "dev.routerPaused": "⏸ En pausa: el router necesita su propio plan. Abre Kovra para elegirlo o renovarlo.",
   "dev.slotPaused": "⏸ En pausa: no hay plaza libre",
   "dev.slotHow": "Para activarlo, compra un plan o una plaza extra, o elimina otro dispositivo.",
   "dev.steps": "1. Instala Happ.\n2. Toca <b>Añadir a Happ</b> o copia el enlace y pégalo en la app.",
   "dev.stepsTv": "1. Instala Happ en la TV.\n2. Añade el enlace de abajo como suscripción o escanea el código QR.",
+  "dev.stepsRouter": "El router inicia sesión con un código. Abre Kovra, busca este dispositivo y toca <b>Obtener un código</b>; después introdúcelo en la página del router.",
   "dev.key": "Enlace de suscripción (toca para copiar):",
   "dev.private": "<i>Un enlace por dispositivo. No lo compartas.</i>",
   "qr.caption": "🔳 <b>{dev}</b>\nEscanéalo con la app en el dispositivo que estás configurando.",
@@ -661,10 +686,15 @@ const es: V2Dict = {
   "nt.balance": "Saldo: <b>{bal}</b>",
   "nt.purchase": "✅ <b>Pago recibido</b> · {summary}",
   "nt.until": "Activo hasta el <b>{date}</b> · Dispositivos: {slots}",
+  "nt.untilRouter": "Router activo hasta el <b>{date}</b>",
   "nt.ref": "🎁 <b>Un amigo pagó Kovra</b>\nHas recibido <b>+{days} días</b> para un dispositivo.",
   "nt.expiring": "⏳ <b>Tu plan termina en unas {hours} h</b>\nRenueva para mantener tus dispositivos conectados.",
   "nt.expired":
     "⏸ <b>Tu plan ha terminado</b>\nTus dispositivos están en pausa. Renueva y volverán a funcionar, sin configurar nada de nuevo.",
+  "nt.expiringRouter":
+    "⏳ <b>El plan de tu router termina en unas {hours} h</b>\nAbre Kovra y renuévalo para mantener el router conectado.",
+  "nt.expiredRouter":
+    "⏸ <b>El plan de tu router ha terminado</b>\nEl router está en pausa. Renueva el plan en Kovra y volverá a funcionar, sin configurar nada de nuevo.",
 };
 
 const de: V2Dict = {
@@ -710,9 +740,11 @@ const de: V2Dict = {
   "dev.mac": "Mac",
   "dev.windows": "Windows",
   "dev.tv": "TV",
+  "dev.router": "Router",
   "dev.other": "Gerät",
   "plan.plan1": "1 Gerät",
   "plan.plan3": "3 Geräte",
+  "plan.router": "Router",
   "term.1": "1 Monat",
   "term.6": "6 Monate",
   "term.12": "12 Monate",
@@ -722,6 +754,7 @@ const de: V2Dict = {
   "home.ended": "⏸ Tarif endete am <b>{date}</b>",
   "home.none": "Kein aktiver Tarif",
   "home.devices": "Geräte: <b>{used}</b> von <b>{slots}</b>",
+  "home.router": "Router: aktiv bis <b>{date}</b>",
   "home.paused": "Geräte: <b>{used}</b>, pausiert",
   "home.balance": "Guthaben: <b>{bal}</b>",
   "home.hintNone": "Wähle einen Tarif, um dein erstes Gerät zu verbinden.",
@@ -761,10 +794,12 @@ const de: V2Dict = {
   "dev.title": "{icon} <b>{dev}</b>",
   "dev.active": "Aktiv bis <b>{date}</b>",
   "dev.paused": "⏸ Pausiert: kein aktiver Tarif",
+  "dev.routerPaused": "⏸ Pausiert: Ein Router braucht einen eigenen Tarif. Öffne Kovra, um ihn zu wählen oder zu verlängern.",
   "dev.slotPaused": "⏸ Pausiert: kein freier Platz",
   "dev.slotHow": "Zum Einschalten einen Tarif oder einen Extra-Platz kaufen oder ein anderes Gerät entfernen.",
   "dev.steps": "1. Installiere Happ.\n2. Tippe auf <b>Zu Happ hinzufügen</b> oder kopiere den Link und füge ihn in der App ein.",
   "dev.stepsTv": "1. Installiere Happ auf dem Fernseher.\n2. Füge den Link unten als Abo hinzu oder scanne den QR-Code.",
+  "dev.stepsRouter": "Der Router meldet sich mit einem Code an. Öffne Kovra, such dieses Gerät und tippe auf <b>Code holen</b>. Gib den Code dann auf der Seite des Routers ein.",
   "dev.key": "Abo-Link (zum Kopieren tippen):",
   "dev.private": "<i>Ein Link pro Gerät. Gib ihn nicht weiter.</i>",
   "qr.caption": "🔳 <b>{dev}</b>\nScanne ihn mit der App auf dem Gerät, das du einrichtest.",
@@ -876,10 +911,15 @@ const de: V2Dict = {
   "nt.balance": "Guthaben: <b>{bal}</b>",
   "nt.purchase": "✅ <b>Zahlung erhalten</b> · {summary}",
   "nt.until": "Aktiv bis <b>{date}</b> · Geräte: {slots}",
+  "nt.untilRouter": "Router aktiv bis <b>{date}</b>",
   "nt.ref": "🎁 <b>Ein Freund hat Kovra bezahlt</b>\nDu bekommst <b>+{days} Tage</b> für ein Gerät.",
   "nt.expiring": "⏳ <b>Dein Tarif endet in etwa {hours} Std.</b>\nVerlängere, damit deine Geräte verbunden bleiben.",
   "nt.expired":
     "⏸ <b>Dein Tarif ist abgelaufen</b>\nDeine Geräte sind pausiert. Verlängere, und sie laufen wieder, ohne neue Einrichtung.",
+  "nt.expiringRouter":
+    "⏳ <b>Dein Router-Tarif endet in etwa {hours} Std.</b>\nÖffne Kovra und verlängere ihn, damit der Router verbunden bleibt.",
+  "nt.expiredRouter":
+    "⏸ <b>Dein Router-Tarif ist abgelaufen</b>\nDer Router ist pausiert. Verlängere den Tarif in Kovra, und er läuft wieder, ohne neue Einrichtung.",
 };
 
 const fr: V2Dict = {
@@ -925,9 +965,11 @@ const fr: V2Dict = {
   "dev.mac": "Mac",
   "dev.windows": "Windows",
   "dev.tv": "TV",
+  "dev.router": "Routeur",
   "dev.other": "Appareil",
   "plan.plan1": "1 appareil",
   "plan.plan3": "3 appareils",
+  "plan.router": "Routeur",
   "term.1": "1 mois",
   "term.6": "6 mois",
   "term.12": "12 mois",
@@ -937,6 +979,7 @@ const fr: V2Dict = {
   "home.ended": "⏸ Forfait terminé le <b>{date}</b>",
   "home.none": "Aucun forfait actif",
   "home.devices": "Appareils : <b>{used}</b> sur <b>{slots}</b>",
+  "home.router": "Routeur : actif jusqu'au <b>{date}</b>",
   "home.paused": "Appareils : <b>{used}</b>, en pause",
   "home.balance": "Solde : <b>{bal}</b>",
   "home.hintNone": "Choisissez un forfait pour connecter votre premier appareil.",
@@ -976,10 +1019,12 @@ const fr: V2Dict = {
   "dev.title": "{icon} <b>{dev}</b>",
   "dev.active": "Actif jusqu'au <b>{date}</b>",
   "dev.paused": "⏸ En pause : aucun forfait actif",
+  "dev.routerPaused": "⏸ En pause : un routeur a besoin de son propre forfait. Ouvrez Kovra pour le choisir ou le renouveler.",
   "dev.slotPaused": "⏸ En pause : pas de place libre",
   "dev.slotHow": "Pour le réactiver, achetez un forfait ou une place en plus, ou supprimez un autre appareil.",
   "dev.steps": "1. Installez Happ.\n2. Touchez <b>Ajouter à Happ</b> ou copiez le lien et collez-le dans l'app.",
   "dev.stepsTv": "1. Installez Happ sur la TV.\n2. Ajoutez le lien ci-dessous comme abonnement ou scannez le code QR.",
+  "dev.stepsRouter": "Le routeur se connecte avec un code. Ouvrez Kovra, trouvez cet appareil et touchez <b>Obtenir un code</b>, puis saisissez-le sur la page du routeur.",
   "dev.key": "Lien d'abonnement (touchez pour copier) :",
   "dev.private": "<i>Un lien par appareil. Gardez-le pour vous.</i>",
   "qr.caption": "🔳 <b>{dev}</b>\nScannez-le avec l'app sur l'appareil que vous configurez.",
@@ -1090,11 +1135,16 @@ const fr: V2Dict = {
   "nt.balance": "Solde : <b>{bal}</b>",
   "nt.purchase": "✅ <b>Paiement reçu</b> · {summary}",
   "nt.until": "Actif jusqu'au <b>{date}</b> · Appareils : {slots}",
+  "nt.untilRouter": "Routeur actif jusqu'au <b>{date}</b>",
   "nt.ref": "🎁 <b>Un ami a payé Kovra</b>\nVous recevez <b>+{days} jours</b> pour un appareil.",
   "nt.expiring":
     "⏳ <b>Votre forfait se termine dans environ {hours} h</b>\nRenouvelez pour garder vos appareils connectés.",
   "nt.expired":
     "⏸ <b>Votre forfait est terminé</b>\nVos appareils sont en pause. Renouvelez et ils repartiront, sans rien reconfigurer.",
+  "nt.expiringRouter":
+    "⏳ <b>Le forfait de votre routeur se termine dans environ {hours} h</b>\nOuvrez Kovra et renouvelez-le pour garder le routeur connecté.",
+  "nt.expiredRouter":
+    "⏸ <b>Le forfait de votre routeur est terminé</b>\nLe routeur est en pause. Renouvelez le forfait dans Kovra et il repartira, sans rien reconfigurer.",
 };
 
 /** Every language's dictionary; exported for the completeness test and the screen harness. */

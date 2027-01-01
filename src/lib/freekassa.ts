@@ -1,8 +1,9 @@
 // src/lib/freekassa.ts
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { redis } from '@/lib/redis';
+import { resolveOfferedPlan } from '@/lib/plan-offer';
 import {
-  buildPlanOrderId, buildDeviceOrderId, resolvePlan,
+  buildPlanOrderId, buildDeviceOrderId,
   DEVICE_ADDON_PRICE, type PlanKind, type Term,
 } from '@/lib/subscriptions';
 
@@ -102,7 +103,7 @@ async function start(p: {
 export async function createPlanPayment(opts: {
   userId: string; kind: PlanKind; term: Term; email?: string; clientIp?: string;
 }): Promise<{ location: string; orderId: number; paymentId: string; amountUsd: string }> {
-  const plan = resolvePlan(opts.kind, opts.term);
+  const plan = resolveOfferedPlan(opts.kind, opts.term);
   if (!plan) throw new Error(`FK: bad plan ${opts.kind}/${opts.term}`);
   return start({
     userId: opts.userId,

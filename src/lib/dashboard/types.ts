@@ -18,16 +18,27 @@ export interface Profile {
   /** End of the slot the device holds (ms); 0 unless active. */
   accessUntil?: number;
 }
-export interface SubItem { id: string; kind: "plan1" | "plan3" | "device" | "referral"; slots: number; createdAt: number; expiresAt: number; }
+export interface SubItem { id: string; kind: "plan1" | "plan3" | "router" | "device" | "referral"; slots: number; createdAt: number; expiresAt: number; }
 export interface PlanPrice { term: number; total: number; perMonth: number; refMonthly: number; }
 export interface Pricing {
   plan1: Record<string, PlanPrice>;
   plan3: Record<string, PlanPrice>;
+  /** The router plan; absent while it is not on sale. */
+  router?: Record<string, PlanPrice>;
   plan1Slots: number; plan3Slots: number;
   deviceAddonPrice: number; deviceAddonDays: number;
   /** Настроена ли линия lava.top. Пусто у старого ответа — считаем «нет». */
   lavaEnabled?: boolean;
 }
+/** The router plan's slots and dates: apart from the ordinary ones. */
+export interface RouterAccess {
+  slots: number;
+  hasActive: boolean;
+  maxExpiry: number;
+  nextExpiry: number;
+  daysRemaining: number;
+}
+/** The slots and dates at the top level are the ordinary devices' ones. */
 export interface AccountData {
   plan: string;
   activeSlots: number;
@@ -37,9 +48,13 @@ export interface AccountData {
   daysRemaining: number;
   devices: number;
   subs: SubItem[];
+  /** Absent in an older answer: no router plan. */
+  router?: RouterAccess;
   features?: { happEncrypted?: boolean };
 }
 export interface ReferralData { code: string; link: string; botLink: string; total: number; rewarded: number; pending: number; }
 
-export type PlanKind = "plan1" | "plan3";
+/** Plans for phones, computers and TVs. */
+export type DevicePlanKind = "plan1" | "plan3";
+export type PlanKind = DevicePlanKind | "router";
 export type Term = 1 | 6 | 12;

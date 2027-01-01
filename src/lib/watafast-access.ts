@@ -31,6 +31,8 @@ export type LinkAccess =
   | { readonly kind: "not_found" }
   /** Bound to another device: 403. */
   | { readonly kind: "second_device" }
+  /** Our router package on the link of an ordinary device: 403. */
+  | { readonly kind: "router_slot" }
   /** The link is real and its account may not connect now: a signed "not active". */
   | { readonly kind: "closed"; readonly refusal: Extract<StubKind, "no-plan" | "paused"> }
   /** The account may connect, as this device. */
@@ -50,6 +52,8 @@ export function linkAccessOf(access: SubAccess): LinkAccess {
       return { kind: "not_found" };
     case "second-device":
       return { kind: "second_device" };
+    case "router-slot":
+      return { kind: "router_slot" };
     case "no-plan":
     case "paused":
       return { kind: "closed", refusal: access.kind };

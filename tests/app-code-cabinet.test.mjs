@@ -84,7 +84,7 @@ describe("the card and the dialog", () => {
     const card = read("components/dashboard/DeviceCard.tsx");
     const items = card.slice(card.indexOf("const items: MenuItem[] = ["), card.indexOf("];", card.indexOf("const items: MenuItem[] = [")));
     const first = items.split("\n").find((line) => line.includes('id: "'));
-    assert.match(first, /id: "app-code".*label: t\.app_code\b.*onSelect: onRequestAppCode/);
+    assert.match(first, /id: "app-code".*label: isRouter \? t\.router_get_code : t\.app_code,.*onSelect: onRequestAppCode/);
     assert.doesNotMatch(first, /\.\.\.\(/, "not behind a condition");
   });
 

@@ -137,6 +137,18 @@ describe("the legacy bot's buttons", () => {
     assert.ok(!buttons.some((b) => b.url === INCY_LINKS.apple), JSON.stringify(buttons));
   });
 
+  test("a router's screen has no link and no app: the code is in the account on the site", async () => {
+    mem.store.set(
+      `profiles:tg_${USER}`,
+      JSON.stringify([{ uuid: UUID, clientEmail: "vpn_x", vlessUrl: "vless://x", createdAt: 1, deviceType: "router", subToken: SUB_TOKEN }]),
+    );
+    const buttons = await press(`link_${UUID}`);
+    assert.deepEqual(buttons.filter((b) => b.url).map((b) => new URL(b.url).pathname), ["/dashboard"]);
+    const text = tgCalls.filter((c) => c.method === "editMessageText").at(-1).body.text;
+    assert.ok(text.includes(t("link.router", "en")), text);
+    assert.ok(!text.includes(SUB_TOKEN) && !text.includes("vless://"), text);
+  });
+
   for (const [deviceType, app, url] of [
     ["iphone", "INCY", () => INCY_LINKS.apple],
     ["mac", "INCY", () => INCY_LINKS.apple],

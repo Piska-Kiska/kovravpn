@@ -29,10 +29,10 @@ import {
   applyPlanPurchase,
   applyDeviceAddon,
   applyReferralReward,
-  summarize,
   getSubscriptions,
 } from "@/lib/subscriptions";
 import { syncAllExpiry } from "@/lib/balance";
+import { orderSummary, purchaseReceipt } from "@/lib/purchase-receipt";
 import { markTopup, resolveUserId } from "@/lib/accounts";
 import { grantReferralReward } from "@/lib/referrals";
 import { ipnAmountsLine, paidDeviation, verifyIpnSignature, type IpnPayload } from "@/lib/nowpayments";
@@ -242,7 +242,6 @@ export async function POST(req: NextRequest) {
     // 200: NOWPayments считал доставку удачной и повторов не слал, а занятый
     // на 90 дней ключ дедупа отсекал даже ручную переотправку. Деньги взяты,
     // подписки нет, тревоги нет — и повторить нечем.
-    let summaryLine = "";
     try {
       if (parsed.type === "plan") {
         const plan = resolvePlan(parsed.kind, parsed.term);
@@ -250,11 +249,8 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ ok: true, ignored: "bad plan in order_id" });
         }
         await applyPlanPurchase(userId, plan);
-        const label = parsed.kind === "plan3" ? "3 devices" : "1 device";
-        summaryLine = `${label} · ${parsed.term} mo`;
       } else {
         await applyDeviceAddon(userId);
-        summaryLine = "+1 device · 30 days";
       }
     } catch (err) {
       console.error("[crypto-webhook] grant failed, requesting retry:", err);
@@ -282,19 +278,19 @@ export async function POST(req: NextRequest) {
     }
 
     const subs = await getSubscriptions(userId);
-    const s = summarize(subs);
+    const receipt = purchaseReceipt(parsed, subs);
 
     // Notify buyer.
     const lines = [
       `✅ <b>Payment received</b>`,
       ``,
-      `🎟 ${summaryLine}`,
-      `📱 Active devices: <b>${s.activeSlots}</b>`,
+      `🎟 ${orderSummary(parsed)}`,
+      receipt.slotsLine,
     ];
-    if (s.maxExpiry > 0) lines.push(`📅 Active until: <b>${fmtDate(s.maxExpiry)}</b>`);
+    if (receipt.untilMs > 0) lines.push(`📅 Active until: <b>${fmtDate(receipt.untilMs)}</b>`);
     await notifyUser(
       userId,
-      { kind: "purchase", product: noticeProductOf(parsed), activeSlots: s.activeSlots, untilMs: s.maxExpiry },
+      { kind: "purchase", product: noticeProductOf(parsed), activeSlots: receipt.slots, untilMs: receipt.untilMs },
       lines.join("\n"),
     );
 

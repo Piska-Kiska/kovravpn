@@ -1,7 +1,7 @@
 // src/app/api/subscribe/route.ts
 //
 // Create a crypto invoice (USD) for a PLAN purchase.
-// Body: { kind: "plan1" | "plan3", term: 1 | 6 | 12, returnTo?: "miniapp" }
+// Body: { kind: "plan1" | "plan3" | "router", term: 1 | 6 | 12, returnTo?: "miniapp" }
 // Returns: { paymentUrl, invoiceId }
 //
 // On payment, NOWPayments fires the IPN to /api/payment/crypto-webhook,
@@ -10,7 +10,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionFromRequest } from "@/lib/session";
 import { getAccount } from "@/lib/accounts";
-import { resolvePlan, buildPlanOrderId } from "@/lib/subscriptions";
+import { resolveOfferedPlan } from "@/lib/plan-offer";
+import { PLAN_LABELS } from "@/lib/plan-prices";
+import { buildPlanOrderId } from "@/lib/subscriptions";
 import { createInvoice } from "@/lib/nowpayments";
 import { redis } from "@/lib/redis";
 import { checkRateLimit } from "@/lib/ratelimit";
@@ -39,7 +41,7 @@ export async function POST(req: NextRequest) {
       term?: number;
       returnTo?: unknown;
     };
-    const plan = resolvePlan(String(body.kind), Number(body.term));
+    const plan = resolveOfferedPlan(String(body.kind), Number(body.term));
     if (!plan) {
       return NextResponse.json({ error: "Invalid plan or term" }, { status: 400 });
     }
@@ -50,8 +52,7 @@ export async function POST(req: NextRequest) {
     }
 
     const orderId = buildPlanOrderId(userId, plan.kind, plan.term);
-    const label =
-      plan.kind === "plan3" ? "3 devices" : "1 device";
+    const label = PLAN_LABELS[plan.kind];
     const back = paymentReturnFor(body);
     const invoice = await createInvoice({
       orderId,

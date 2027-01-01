@@ -31,13 +31,13 @@ import { getBalanceCents } from "../bot-wallet";
 import { getReferralStats, getReferrer, recordReferral, resolveReferralCode } from "../referrals";
 import { redeemPromoToWallet } from "../promo";
 import { acquireLock, rateLimit } from "../ratelimit";
-import { deviceAccess, type DeviceAccess } from "../device-capacity";
+import { deviceAccess, poolOfSub, type DeviceAccess } from "../device-capacity";
 import {
   REFERRAL_REWARD_DAYS,
   activePlanKindOf,
   getSubscriptions,
   summarize,
-  type PlanKind,
+  type DevicePlanKind,
   type Subscription,
 } from "../subscriptions";
 import { purchaseFromWallet } from "../wallet-purchase";
@@ -56,7 +56,7 @@ import { checkPaymentEmail, maskEmail } from "../payment-email";
 import { defaultPaymentEmail } from "../payment-email-store";
 import { deleteOwnProfile } from "../profile-delete";
 import { generateQR } from "../qr";
-import { DEVICE_KINDS, parseCallback, type DeviceKind, type V2Action } from "./callbacks";
+import { DEVICE_KINDS, parseCallback, type AppDeviceKind, type DeviceKind, type V2Action } from "./callbacks";
 import { fmtUsd, tr } from "./i18n";
 import { SITE_ORIGIN, referralLink } from "./links";
 import { clearPendingOrder, readPendingOrder, savePendingOrder } from "./pending-order";
@@ -69,6 +69,7 @@ import {
   deviceName,
   deviceScreen,
   devicesScreen,
+  slotDevices,
   errorScreen,
   helpScreen,
   homeScreen,
@@ -124,7 +125,7 @@ export interface BotV2Deps {
   api: TelegramApi;
   now(): number;
   /** Create a profile for the device (the site's /api/vpn/create). */
-  createDevice(userId: string, device: DeviceKind): Promise<CreateDeviceResult>;
+  createDevice(userId: string, device: AppDeviceKind): Promise<CreateDeviceResult>;
   qrPng(text: string): Promise<Uint8Array>;
   nonce(): string;
 }
@@ -134,7 +135,7 @@ function internalSiteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_ORIGIN || "https://www.kovravpn.com").replace(/\/$/, "");
 }
 
-async function createDeviceViaApi(userId: string, device: DeviceKind): Promise<CreateDeviceResult> {
+async function createDeviceViaApi(userId: string, device: AppDeviceKind): Promise<CreateDeviceResult> {
   // No fallback to the bot token (KS-7): lib/auth.ts accepts INTERNAL_API_KEY only.
   const key = process.env.INTERNAL_API_KEY || "";
   try {
@@ -209,7 +210,7 @@ async function openSession(chatId: number, deps: BotV2Deps): Promise<Session> {
 
 function deviceKindOf(p: VpnProfile): DeviceKind | null {
   const t = (p.deviceType ?? "").replace(/_ru$/, "");
-  return (DEVICE_KINDS as readonly string[]).includes(t) ? (t as DeviceKind) : null;
+  return t === "router" || (DEVICE_KINDS as readonly string[]).includes(t) ? (t as DeviceKind) : null;
 }
 
 /**
@@ -252,7 +253,7 @@ export function accountView(
   const planUntil = planKind
     ? subs.filter((x) => x.kind === planKind && x.expiresAt > now).reduce((m, x) => Math.max(m, x.expiresAt), 0)
     : 0;
-  const lastExpiry = subs.reduce((m, x) => Math.max(m, x.expiresAt), 0);
+  const lastExpiry = subs.filter((x) => poolOfSub(x.kind) === "device").reduce((m, x) => Math.max(m, x.expiresAt), 0);
   const lastPlan = subs
     .filter((x) => x.kind === "plan1" || x.kind === "plan3")
     .sort((a, b) => b.expiresAt - a.expiresAt)[0];
@@ -260,10 +261,11 @@ export function accountView(
     balanceCents,
     activeSlots: s.activeSlots,
     activeUntil: s.maxExpiry,
+    routerUntil: s.router.maxExpiry,
     lastExpiry,
     planKind,
     planUntil,
-    lastPlanKind: lastPlan ? (lastPlan.kind as PlanKind) : null,
+    lastPlanKind: lastPlan ? (lastPlan.kind as DevicePlanKind) : null,
     devices: deviceViews(profiles, lang, deviceAccess(profiles, subs, now)),
   };
 }
@@ -589,11 +591,11 @@ async function showDevice(s: Session, msgId: number, uuid: string, notice?: stri
   return showEdit(s, msgId, deviceScreen(view, detail, s.lang, notice));
 }
 
-async function createDevice(s: Session, msgId: number, device: DeviceKind, answer: Answer): Promise<void> {
+async function createDevice(s: Session, msgId: number, device: AppDeviceKind, answer: Answer): Promise<void> {
   await ensureAccount(s.userId);
   await settlePendingReferral(s.chatId, s.userId);
   const before = await loadView(s);
-  if (before.view.activeUntil === 0 || before.view.devices.length >= before.view.activeSlots) {
+  if (before.view.activeUntil === 0 || slotDevices(before.view).length >= before.view.activeSlots) {
     await answer();
     return showEdit(s, msgId, connectScreen(before.view, s.lang));
   }
@@ -653,6 +655,8 @@ async function sendQr(s: Session, uuid: string, answer: Answer): Promise<void> {
   const { view, profiles } = await loadView(s);
   const detail = await deviceDetail(s, profiles, view, uuid);
   if (!detail) return answer(tr("devs.notFound", s.lang).replace(/<[^>]+>/g, ""));
+  // Its screen has no QR button: a router takes a code, not the link.
+  if (detail.kind === "router") return answer();
   const rl = await rateLimit(`botqr:${s.chatId}`, QR_PER_MINUTE, 60);
   if (!rl.ok) return answer(tr("toast.qrSent", s.lang));
   await answer();

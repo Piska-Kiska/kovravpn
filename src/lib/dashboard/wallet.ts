@@ -13,7 +13,7 @@
 // a second charge. It is dropped on success, and when the server says the id
 // belongs to another product.
 
-import type { PlanKind, Term } from "./types";
+import type { DevicePlanKind, PlanKind, Term } from "./types";
 
 export type WalletProductKind = PlanKind | "device";
 
@@ -96,7 +96,7 @@ export type PurchaseOutcome =
   /** Another purchase of this person is running (busy / in_progress): try again shortly, same id. */
   | { kind: "busy" }
   /** A different plan is running; only that one can be renewed. */
-  | { kind: "other_plan"; activePlan: PlanKind | null }
+  | { kind: "other_plan"; activePlan: DevicePlanKind | null }
   /** An extra slot without a running plan: a plan comes first. */
   | { kind: "no_plan" }
   /** The grant failed and the money went back to the balance. */

@@ -15,14 +15,20 @@
 
 import { BOT_LANGS, type BotLang } from "../bot-i18n";
 import { lavaMethod, type LavaMethodId } from "../lava-methods";
-import type { PlanKind, Term } from "../subscriptions";
+import type { DevicePlanKind, Term } from "../subscriptions";
 import type { TopupMethod } from "../wallet-topup";
 
-export type DeviceKind = "android" | "iphone" | "mac" | "windows" | "tv";
-export const DEVICE_KINDS: readonly DeviceKind[] = ["android", "iphone", "mac", "windows", "tv"];
+/** Devices the bot sets up: each imports the link into an app. */
+export type AppDeviceKind = "android" | "iphone" | "mac" | "windows" | "tv";
+/** Every device the bot shows. A router is set up in the cabinet: it signs in with a code. */
+export type DeviceKind = AppDeviceKind | "router";
+export const DEVICE_KINDS: readonly AppDeviceKind[] = ["android", "iphone", "mac", "windows", "tv"];
 
-/** What an order buys: a plan tier or one extra device slot. */
-export type ProductKey = PlanKind | "slot";
+/**
+ * What an order buys: a plan tier or one extra device slot. The router plan is
+ * sold in the cabinet, where the router is set up, not in the bot.
+ */
+export type ProductKey = DevicePlanKind | "slot";
 const PRODUCT_KEYS: readonly ProductKey[] = ["plan1", "plan3", "slot"];
 
 /**
@@ -40,7 +46,7 @@ const TOPUP_METHODS: readonly TopupMethod[] = ["card", "cryptobot", "crypto", "l
 export type V2Action =
   | { a: "home" }
   | { a: "connect" }
-  | { a: "new"; device: DeviceKind }
+  | { a: "new"; device: AppDeviceKind }
   | { a: "devs" }
   | { a: "dev"; uuid: string }
   | { a: "qr"; uuid: string }
@@ -49,7 +55,7 @@ export type V2Action =
   | { a: "delok"; uuid: string }
   | { a: "wallet" }
   | { a: "plans"; from: Origin }
-  | { a: "terms"; kind: PlanKind; from: Origin }
+  | { a: "terms"; kind: DevicePlanKind; from: Origin }
   | { a: "slot"; from: Origin }
   | { a: "order"; product: ProductKey; term: Term; from: Origin }
   | { a: "pay"; product: ProductKey; term: Term; nonce: string; from: Origin }
@@ -78,13 +84,13 @@ const NONCE_RE = /^[A-Za-z0-9_-]{6,16}$/;
 const MIN_CENTS = 100;
 const MAX_CENTS = 100_000;
 
-function isDevice(v: string | undefined): v is DeviceKind {
+function isDevice(v: string | undefined): v is AppDeviceKind {
   return v !== undefined && (DEVICE_KINDS as readonly string[]).includes(v);
 }
 function isProduct(v: string | undefined): v is ProductKey {
   return v !== undefined && (PRODUCT_KEYS as readonly string[]).includes(v);
 }
-function isPlanKind(v: string | undefined): v is PlanKind {
+function isPlanKind(v: string | undefined): v is DevicePlanKind {
   return v === "plan1" || v === "plan3";
 }
 function isMethod(v: string | undefined): v is TopupMethod {

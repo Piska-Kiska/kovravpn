@@ -10,6 +10,8 @@
 import { redis } from "./redis";
 import { lavaTakesAmount, type LavaCurrency } from "./lava-methods";
 import { chargeIn } from "./lava-price";
+import { resolveOfferedPlan } from "./plan-offer";
+import { PLAN_LABELS } from "./plan-prices";
 import {
   DEVICE_ADDON_DAYS,
   DEVICE_ADDON_PRICE,
@@ -51,12 +53,12 @@ export function resolvePurchase(
       days: DEVICE_ADDON_DAYS,
     };
   }
-  const plan = resolvePlan(String(body.kind), Number(body.term));
+  const plan = resolveOfferedPlan(String(body.kind), Number(body.term));
   if (plan === null) return null;
   return {
     orderId: buildPlanOrderId(userId, plan.kind, plan.term),
     priceUsd: plan.price,
-    label: `${plan.kind === "plan3" ? "3 devices" : "1 device"} · ${plan.term} mo`,
+    label: `${PLAN_LABELS[plan.kind]} · ${plan.term} mo`,
     slots: plan.slots,
     days: plan.days,
   };

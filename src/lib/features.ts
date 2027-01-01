@@ -5,7 +5,26 @@
 // IMPORTANT: when adding new flags, prefix with NEXT_PUBLIC_ for client-side access.
 // Without this prefix, process.env.X is undefined in the browser bundle.
 
+/** `raw` as an https address without credentials, or null for anything else (an empty or mistyped variable). */
+export function httpsUrlOrNull(raw: string | undefined): string | null {
+  const value = (raw ?? "").trim();
+  if (value === "") return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.username === "" && url.password === "" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export const features = {
   /** Enot.io crypto invoices (BTC/ETH/USDT/LTC/TRX). Hidden in beta. */
   enotCryptoEnabled: process.env.NEXT_PUBLIC_ENOT_CRYPTO_ENABLED === "true",
+  /**
+   * The page people install Kovra on an OpenWrt router from. It is also the
+   * switch of the "Router" choice in the cabinet: null (the variable is unset
+   * or not an https address) means the choice is not offered, so it can never
+   * be on with nowhere to get the package.
+   */
+  routerInstallUrl: httpsUrlOrNull(process.env.NEXT_PUBLIC_ROUTER_INSTALL_URL),
 } as const;

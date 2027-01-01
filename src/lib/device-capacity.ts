@@ -22,11 +22,30 @@
 //   • with no running slot at all every device is EXPIRED, as before (the
 //     plan ended; the screens already say so).
 //
+// Two pools, never mixed. A router carries a whole home, so it has a plan of
+// its own (subscription kind "router"), and everything above happens inside
+// each pool: a router takes only a router slot, and a router slot serves only
+// a router. A router with no router plan running is EXPIRED while the phones
+// of the same account work on theirs, and the other way round.
+//
 // Pure: no I/O, only structural types, so it runs under plain Node type
 // stripping (tests/device-capacity.test.mjs, lib/node-uuids-body.ts).
 
 /** Hard ceiling on slots one user can hold (as MAX_SLOTS in subscriptions.ts). */
 export const CAPACITY_MAX_SLOTS = 100;
+
+/** Whose slots: ordinary devices, or routers. */
+export type SlotPool = "device" | "router";
+
+/** The pool a device takes its slot from, by its stored device type. */
+export function poolOfDevice(deviceType: unknown): SlotPool {
+  return deviceType === "router" ? "router" : "device";
+}
+
+/** The pool a subscription gives its slots to, by its kind. */
+export function poolOfSub(kind: unknown): SlotPool {
+  return kind === "router" ? "router" : "device";
+}
 
 export type DeviceAccessState = "active" | "paused" | "expired";
 
@@ -41,19 +60,22 @@ export interface DeviceAccess {
 export interface CapacityProfile {
   readonly uuid: string;
   readonly createdAt?: number;
+  readonly deviceType?: string;
 }
 
 /** The parts of a subscription this reads (Subscription satisfies it). */
 export interface CapacitySub {
   readonly slots: number;
   readonly expiresAt: number;
+  /** Absent reads as an ordinary plan. */
+  readonly kind?: string;
 }
 
-/** One end date per running slot, furthest first, at most CAPACITY_MAX_SLOTS. O(s log s). */
-export function slotEnds(subs: readonly CapacitySub[], now: number): number[] {
+/** One end date per running slot of a pool, furthest first, at most CAPACITY_MAX_SLOTS. O(s log s). */
+export function slotEnds(subs: readonly CapacitySub[], now: number, pool: SlotPool = "device"): number[] {
   const ends: number[] = [];
   for (const s of subs) {
-    if (!s || typeof s !== "object") continue;
+    if (!s || typeof s !== "object" || poolOfSub(s.kind) !== pool) continue;
     const { slots, expiresAt } = s;
     if (typeof expiresAt !== "number" || !Number.isFinite(expiresAt) || expiresAt <= now) continue;
     if (!Number.isSafeInteger(slots) || slots <= 0) continue;
@@ -75,19 +97,29 @@ export function deviceAccess(
   subs: readonly CapacitySub[],
   now: number,
 ): DeviceAccess[] {
-  const ends = slotEnds(subs, now);
-  if (ends.length === 0) return profiles.map((p) => ({ uuid: p.uuid, state: "expired", until: 0 }));
-
+  const ends: Record<SlotPool, number[]> = {
+    device: slotEnds(subs, now, "device"),
+    router: slotEnds(subs, now, "router"),
+  };
+  const taken: Record<SlotPool, number> = { device: 0, router: 0 };
   const newestFirst = profiles
     .map((p, index) => ({ p, index }))
     .sort((a, b) => createdAtOf(b.p) - createdAtOf(a.p) || (a.p.uuid < b.p.uuid ? -1 : a.p.uuid > b.p.uuid ? 1 : 0));
   const out: DeviceAccess[] = new Array(profiles.length);
-  newestFirst.forEach(({ p, index }, rank) => {
+  for (const { p, index } of newestFirst) {
+    const pool = poolOfDevice(p.deviceType);
+    const slots = ends[pool];
+    if (slots.length === 0) {
+      out[index] = { uuid: p.uuid, state: "expired", until: 0 };
+      continue;
+    }
+    const rank = taken[pool];
+    taken[pool] += 1;
     out[index] =
-      rank < ends.length
-        ? { uuid: p.uuid, state: "active", until: ends[rank] }
+      rank < slots.length
+        ? { uuid: p.uuid, state: "active", until: slots[rank] }
         : { uuid: p.uuid, state: "paused", until: 0 };
-  });
+  }
   return out;
 }
 

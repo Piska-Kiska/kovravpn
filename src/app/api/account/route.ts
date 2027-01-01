@@ -21,7 +21,8 @@ import { isHappEncryptedEnabled } from "@/lib/feature-flags";
 import { authenticateRequest } from "@/lib/auth";
 import { getBalanceCents } from "@/lib/bot-wallet";
 import { walletTopupConfig } from "@/lib/wallet-topup";
-import { deviceAccess } from "@/lib/device-capacity";
+import { deviceAccess, poolOfDevice } from "@/lib/device-capacity";
+import { routerPlansOffered } from "@/lib/plan-offer";
 import { withoutPanelSubId } from "@/lib/panel-sub-id";
 
 export async function POST(req: NextRequest) {
@@ -79,13 +80,21 @@ export async function POST(req: NextRequest) {
         plan: account.plan,
         paidUntil: account.paidUntil,
         createdAt: account.createdAt,
-        // subscription summary
+        // subscription summary: the ordinary devices' slots and dates; a
+        // router's own are in `router` (lib/device-capacity.ts)
         activeSlots: s.activeSlots,
         hasActive: s.hasActive,
         maxExpiry: s.maxExpiry,
         nextExpiry: s.nextExpiry,
         daysRemaining: s.daysRemaining,
-        devices: profiles.length,
+        devices: profiles.filter((p) => poolOfDevice(p.deviceType) === "device").length,
+        router: {
+          slots: s.router.activeSlots,
+          hasActive: s.router.hasActive,
+          maxExpiry: s.router.maxExpiry,
+          nextExpiry: s.router.nextExpiry,
+          daysRemaining: s.router.daysRemaining,
+        },
         // active subscription breakdown (for "what's active" list)
         subs: s.subs.map((x) => ({
           id: x.id,
@@ -101,6 +110,8 @@ export async function POST(req: NextRequest) {
       pricing: {
         plan1: PLAN_PRICES.plan1,
         plan3: PLAN_PRICES.plan3,
+        // Only while it is on sale: the cabinet offers what the prices name.
+        ...(routerPlansOffered() ? { router: PLAN_PRICES.router } : {}),
         plan1Slots: PLAN_SLOTS.plan1,
         plan3Slots: PLAN_SLOTS.plan3,
         deviceAddonPrice: DEVICE_ADDON_PRICE,

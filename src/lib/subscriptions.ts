@@ -9,14 +9,17 @@
 // • Each subscription grants `slots` device-slots for a fixed window
 //   [createdAt, expiresAt]. Subscriptions are INDEPENDENT — a device add-on
 //   keeps running its own 30 days even if the main plan already expired.
-// • Active device capacity = Σ slots of all subscriptions where expiresAt>now.
-// • Profiles (VpnProfile) are unchanged. A profile is "served" as long as
-//   total active capacity covers its index; 3X-UI expiry for every profile
-//   is set to the furthest active expiry (max), or now (disable) if none.
+// • Slots come in two pools that never mix (device-capacity.ts): ordinary
+//   devices and routers. Capacity of a pool = Σ slots of its subscriptions
+//   where expiresAt>now.
+// • Profiles (VpnProfile) are unchanged. Which of them are served, and until
+//   when, is decided per pool in device-capacity.ts.
 //
 // Kinds
 //   plan1     — main plan, 1 slot,  term 1/6/12 months
 //   plan3     — main plan, 3 slots, term 1/6/12 months
+//   router    — router plan, 1 router, term 1/6/12 months, sold beside any
+//               other plan; its slot serves a router and nothing else
 //   device    — add-on,    1 slot,  fixed 30 days
 //   referral  — reward,    1 slot,  fixed 14 days (granted free by webhook)
 //
@@ -33,17 +36,19 @@ import {
   DEVICE_ADDON_PRICE,
   DEVICE_ADDON_DAYS,
   MAX_SLOTS,
+  type DevicePlanKind,
   type PlanKind,
   type PlanPrice,
   type Term,
 } from "./plan-prices";
+import { poolOfSub, type SlotPool } from "./device-capacity";
 
 // Prices live in plan-prices.ts (no I/O) so the landing pages render the
 // numbers the server charges; they are re-exported here for the callers.
 export { PLAN_PRICES, PLAN_SLOTS, DEVICE_ADDON_PRICE, DEVICE_ADDON_DAYS, MAX_SLOTS };
-export type { PlanKind, PlanPrice, Term };
+export type { DevicePlanKind, PlanKind, PlanPrice, SlotPool, Term };
 
-export type SubKind = "plan1" | "plan3" | "device" | "referral";
+export type SubKind = PlanKind | "device" | "referral";
 
 export interface Subscription {
   id: string;
@@ -66,9 +71,18 @@ export interface PlanResolved {
   days: number;      // term * 30
 }
 
-/** Validate + resolve a plan purchase request. Returns null if invalid. */
+/** Whether `kind` names a plan sold by the term. */
+export function isPlanKind(kind: unknown): kind is PlanKind {
+  return kind === "plan1" || kind === "plan3" || kind === "router";
+}
+
+/**
+ * Validate + resolve a plan. Returns null if invalid. What a paid order is
+ * granted by, so it knows every plan; whether a plan may be BOUGHT now is
+ * plan-offer.ts.
+ */
 export function resolvePlan(kind: string, term: number): PlanResolved | null {
-  if (kind !== "plan1" && kind !== "plan3") return null;
+  if (!isPlanKind(kind)) return null;
   if (term !== 1 && term !== 6 && term !== 12) return null;
   const p = PLAN_PRICES[kind][term as Term];
   return {
@@ -105,11 +119,17 @@ function newId(): string {
 
 // ─── Active capacity / expiry ─────────────────────────
 
-export function activeSlots(subs: Subscription[], at: number = Date.now()): number {
-  return subs.reduce((sum, s) => (s.expiresAt > at ? sum + s.slots : sum), 0);
+/** The subscriptions whose slots belong to `pool`. */
+function ofPool(subs: readonly Subscription[], pool: SlotPool): Subscription[] {
+  return subs.filter((s) => poolOfSub(s.kind) === pool);
 }
 
-/** Furthest active expiry, or 0 if nothing active. */
+/** Running slots of one pool: ordinary devices unless `pool` says routers. */
+export function activeSlots(subs: Subscription[], at: number = Date.now(), pool: SlotPool = "device"): number {
+  return ofPool(subs, pool).reduce((sum, s) => (s.expiresAt > at ? sum + s.slots : sum), 0);
+}
+
+/** Furthest active expiry of any subscription, of either pool, or 0 if nothing active. */
 export function maxActiveExpiry(subs: Subscription[], at: number = Date.now()): number {
   let max = 0;
   for (const s of subs) {
@@ -131,40 +151,51 @@ export function nextActiveExpiry(subs: Subscription[], at: number = Date.now()):
 
 /**
  * The main plan tier currently running, or null. plan3 wins when both run.
+ * A router plan is not a tier: it runs beside any of them and is not reported.
  * Re-buying the same tier extends it (addSubscription stacks the expiry), so
  * while a plan runs, purchases are renewals of THAT tier; extra devices come
  * from the device add-on.
  */
-export function activePlanKindOf(subs: Subscription[], at: number = Date.now()): PlanKind | null {
+export function activePlanKindOf(subs: Subscription[], at: number = Date.now()): DevicePlanKind | null {
   if (subs.some((s) => s.kind === "plan3" && s.expiresAt > at)) return "plan3";
   if (subs.some((s) => s.kind === "plan1" && s.expiresAt > at)) return "plan1";
   return null;
 }
 
-export interface SubscriptionSummary {
+/** What runs in one pool of slots. */
+export interface PoolSummary {
   activeSlots: number;
   hasActive: boolean;
-  maxExpiry: number;   // furthest active expiry (drives 3X-UI expiry)
-  nextExpiry: number;  // soonest active expiry (drives reminders)
+  maxExpiry: number;   // furthest active expiry
+  nextExpiry: number;  // soonest active expiry
   daysRemaining: number; // based on maxExpiry
-  subs: Subscription[];  // active only, sorted by expiry asc
+}
+
+/** The account's ordinary devices, its routers beside them, and the running list. */
+export interface SubscriptionSummary extends PoolSummary {
+  /** The router plan. Kept apart: a router's end date says nothing about the phones. */
+  router: PoolSummary;
+  subs: Subscription[];  // active only, both pools, sorted by expiry asc
+}
+
+/** What runs in `pool`. O(subs). */
+export function summarizePool(subs: Subscription[], pool: SlotPool, at: number = Date.now()): PoolSummary {
+  const own = ofPool(subs, pool);
+  const maxExpiry = maxActiveExpiry(own, at);
+  return {
+    activeSlots: activeSlots(own, at, pool),
+    hasActive: maxExpiry > at,
+    maxExpiry,
+    nextExpiry: nextActiveExpiry(own, at),
+    daysRemaining: maxExpiry > at ? Math.floor((maxExpiry - at) / DAY_MS) : 0,
+  };
 }
 
 export function summarize(subs: Subscription[], at: number = Date.now()): SubscriptionSummary {
-  const active = subs
-    .filter((s) => s.expiresAt > at)
-    .sort((a, b) => a.expiresAt - b.expiresAt);
-  const maxExpiry = maxActiveExpiry(subs, at);
-  const nextExpiry = nextActiveExpiry(subs, at);
-  const daysRemaining =
-    maxExpiry > at ? Math.floor((maxExpiry - at) / DAY_MS) : 0;
   return {
-    activeSlots: activeSlots(subs, at),
-    hasActive: maxExpiry > at,
-    maxExpiry,
-    nextExpiry,
-    daysRemaining,
-    subs: active,
+    ...summarizePool(subs, "device", at),
+    router: summarizePool(subs, "router", at),
+    subs: subs.filter((s) => s.expiresAt > at).sort((a, b) => a.expiresAt - b.expiresAt),
   };
 }
 
@@ -256,7 +287,7 @@ export async function mutateSubscriptions(
 
 /**
  * Add a subscription. Two stacking strategies:
- *   • "plan" kinds (plan1/plan3): EXTEND if an active plan of the SAME kind
+ *   • plans (plan1/plan3/router): EXTEND if an active plan of the SAME kind
  *     exists — renewal stacks on the existing window (expiry += days), so a
  *     user who renews early doesn't lose remaining time. Otherwise create new
  *     starting now.
@@ -271,7 +302,7 @@ export async function addSubscription(
   slots: number,
 ): Promise<Subscription[]> {
   return mutateSubscriptions(userId, (subs, now) => {
-    if (kind === "plan1" || kind === "plan3") {
+    if (isPlanKind(kind)) {
       const existing = subs.find((s) => s.kind === kind && s.expiresAt > now);
       if (existing) {
         existing.expiresAt += days * DAY_MS;
@@ -359,11 +390,11 @@ export function parseSubOrderId(orderId: string): ParsedOrder | null {
   // plan: sub_<kind>_<term>_<userId>_<ts>
   if (orderId.startsWith("sub_")) {
     const rest = orderId.slice(4); // "<kind>_<term>_<userId>_<ts>"
-    // kind is plan1 or plan3
+    // kind is plan1, plan3 or router: none of them has an underscore
     const usIdx = rest.indexOf("_");
     if (usIdx <= 0) return null;
     const kind = rest.slice(0, usIdx);
-    if (kind !== "plan1" && kind !== "plan3") return null;
+    if (!isPlanKind(kind)) return null;
     const afterKind = rest.slice(usIdx + 1); // "<term>_<userId>_<ts>"
     const termIdx = afterKind.indexOf("_");
     if (termIdx <= 0) return null;

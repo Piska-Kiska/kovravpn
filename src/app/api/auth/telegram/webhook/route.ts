@@ -46,7 +46,7 @@ import {
   type TopupMethod,
 } from "@/lib/wallet-topup";
 import { getBalanceUsd } from "@/lib/bot-wallet";
-import { PLAN_PRICES, activePlanKindOf, DEVICE_ADDON_PRICE, summarize, getSubscriptions, type PlanKind, type Term } from "@/lib/subscriptions";
+import { PLAN_PRICES, activePlanKindOf, DEVICE_ADDON_PRICE, summarize, getSubscriptions, type DevicePlanKind, type Term } from "@/lib/subscriptions";
 import { purchaseFromWallet, type WalletProduct } from "@/lib/wallet-purchase";
 import { createEnotInvoice, type EnotKind } from "@/lib/enot";
 import { checkRateLimit } from "@/lib/ratelimit";
@@ -267,6 +267,9 @@ async function screenAccount(chatId: number, msgId: number) {
   if (sum.maxExpiry > 0) {
     lines.push(t("acc.until", lang, { date: new Date(sum.maxExpiry).toISOString().slice(0, 10) }));
   }
+  if (sum.router.maxExpiry > 0) {
+    lines.push(t("acc.router", lang, { date: new Date(sum.router.maxExpiry).toISOString().slice(0, 10) }));
+  }
   if (user?.email) lines.push(t("acc.email", lang, { email: user.email }));
   if (user?.telegramId) lines.push(t("acc.tg", lang, { id: String(user.telegramId) }));
 
@@ -482,9 +485,17 @@ async function handleLink(chatId: number, msgId: number, uuid: string) {
   const idx = profiles.findIndex((x) => x.uuid === uuid);
   if (idx === -1) return edit(chatId, msgId, t("link.notfound", lang), [backBtn("profiles", lang)]);
 
+  const label = getDeviceLabel(profiles, idx);
+  if (profiles[idx].deviceType === "router") {
+    // A router signs in with a code from the cabinet: no link, no app to download.
+    return edit(chatId, msgId, [t("link.ready", lang, { dev: label }), ``, t("link.router", lang)].join("\n"), [
+      [{ text: t("link.account", lang), url: `${SITE_URL}/dashboard` }],
+      backBtn("profiles", lang),
+    ]);
+  }
+
   const token = await ensureProfileSubToken(userId, uuid);
   const subUrl = getSubUrl(token, userId);
-  const label = getDeviceLabel(profiles, idx);
 
   const devInfo = DEVICE_LINKS[profiles[idx].deviceType || ""] || DEVICE_LINKS.android;
 
@@ -644,7 +655,7 @@ async function screenPricing(chatId: number, msgId: number) {
 // extends time (applyPlanPurchase stacks expiry), so when a plan is active we
 // switch the buy flow into renewal mode and lock it to that tier; extra device
 // capacity comes from the Add-device add-on, not from re-buying the plan.
-async function activePlanKind(userId: string): Promise<PlanKind | null> {
+async function activePlanKind(userId: string): Promise<DevicePlanKind | null> {
   return activePlanKindOf(await getSubscriptions(userId));
 }
 
@@ -671,7 +682,7 @@ function buyNonce(): string {
 }
 const BUY_NONCE_RE = /^[0-9a-f]{10}$/;
 
-async function screenBuyTerm(chatId: number, msgId: number, kind: PlanKind) {
+async function screenBuyTerm(chatId: number, msgId: number, kind: DevicePlanKind) {
   const userId = await getUserId(chatId);
   const lang = await resolveLang(userId);
   const now = Date.now();
@@ -698,7 +709,7 @@ async function screenBuyTerm(chatId: number, msgId: number, kind: PlanKind) {
   }
 }
 
-async function handleBuyPlan(chatId: number, msgId: number, kind: PlanKind, term: Term, requestId: string) {
+async function handleBuyPlan(chatId: number, msgId: number, kind: DevicePlanKind, term: Term, requestId: string) {
   const userId = await getUserId(chatId);
   const lang = await resolveLang(userId);
   await buyFromWallet(chatId, msgId, lang, userId, { kind, term }, requestId,
@@ -1201,8 +1212,8 @@ export async function POST(req: NextRequest) {
         const [, k, tm, nonce] = data.split("_");
         if ((k === "plan1" || k === "plan3") && (tm === "1" || tm === "6" || tm === "12")) {
           if (nonce !== undefined && BUY_NONCE_RE.test(nonce))
-            await handleBuyPlan(chatId, msgId, k as PlanKind, Number(tm) as Term, `tgb-${chatId}-${nonce}`);
-          else await screenBuyTerm(chatId, msgId, k as PlanKind);
+            await handleBuyPlan(chatId, msgId, k as DevicePlanKind, Number(tm) as Term, `tgb-${chatId}-${nonce}`);
+          else await screenBuyTerm(chatId, msgId, k as DevicePlanKind);
         }
       }
       else if (data === "buyplan") await screenBuyPlan(chatId, msgId);
@@ -1266,7 +1277,7 @@ export async function POST(req: NextRequest) {
       }
       else if (data.startsWith("buyplan_")) {
         const k = data.slice("buyplan_".length);
-        if (k === "plan1" || k === "plan3") await screenBuyTerm(chatId, msgId, k as PlanKind);
+        if (k === "plan1" || k === "plan3") await screenBuyTerm(chatId, msgId, k as DevicePlanKind);
       }
       else if (data.startsWith("copy_ref_")) await handleCopyRef(chatId, cb.id, data.slice(9));
       else if (data.startsWith("link_")) await handleLink(chatId, msgId, data.slice(5));

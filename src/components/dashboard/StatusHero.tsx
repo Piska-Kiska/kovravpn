@@ -23,6 +23,8 @@ export interface StatusHeroProps {
   date: string;
   used: number;
   total: number;
+  /** A second line under the date: the router plan beside an ordinary one. */
+  note: string | null;
   onNavigate(target: NavTarget): void;
 }
 
@@ -52,7 +54,7 @@ function SlotMeter({ t, used, total }: { t: DashDict; used: number; total: numbe
   );
 }
 
-export function StatusHero({ t, lang, state, planLabel, days, date, used, total, onNavigate }: StatusHeroProps) {
+export function StatusHero({ t, lang, state, planLabel, days, date, used, total, note, onNavigate }: StatusHeroProps) {
   const wide = useMediaQuery("(min-width: 768px)");
   const rise = useRise();
   const r = rise(0);
@@ -99,6 +101,8 @@ export function StatusHero({ t, lang, state, planLabel, days, date, used, total,
             <span>{fmt(state === "expired" ? t.expired_on : t.active_until_date, { date })}</span>
           </p>
         )}
+
+        {note ? <p className="kc-hero-status kc-hero-note">{note}</p> : null}
 
         {live && total > 0 ? <SlotMeter t={t} used={used} total={total} /> : null}
 

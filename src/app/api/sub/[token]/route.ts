@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { resolveSubAccess, isSubGrant } from "@/lib/sub-access";
 import { isStoreClient, storeLangOf, type StoreLang } from "@/lib/client-dist";
 import { isOwnAppUa } from "@/lib/own-app";
+import { needsRouterSlot } from "@/lib/plan-offer";
 import { balanceInfoHeaders, feedUi, subRefusalResponse } from "@/lib/sub-notices";
 import { buildVlessForClient } from "@/lib/xpanel";
 import { buildVlessForInbound } from "@/lib/xpanel-multi";
@@ -147,7 +148,8 @@ export async function GET(
     const { token } = await params;
     // Deleted link, HWID binding, plan and slot: lib/sub-access.ts, shared
     // with /api/sub/<token>/vless so both feeds give the same answer.
-    const access = await resolveSubAccess(token, req.headers.get("x-hwid"), Date.now(), isOwnAppUa(req.headers.get("user-agent")));
+    const ua = req.headers.get("user-agent");
+    const access = await resolveSubAccess(token, req.headers.get("x-hwid"), Date.now(), isOwnAppUa(ua), needsRouterSlot(ua));
     // A store build of our app gets every text in its neutral form (lib/client-dist.ts).
     const store = isStoreClient(req.headers) ? storeLangOf(new URL(req.url).searchParams.get("lang")) : null;
     if (!isSubGrant(access)) return subRefusalResponse(access, store);
