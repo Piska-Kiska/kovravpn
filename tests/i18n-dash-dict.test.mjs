@@ -96,7 +96,7 @@ test("dash-i18n: plural keys have the forms their language needs", () => {
 
 test("dash-i18n: parameterized strings keep their placeholders in every language", () => {
   const re = (key) => new RegExp(`\\n {2}${key}: "((?:[^"\\\\]|\\\\.)*)"`);
-  const TOKENS = { buy_device: ["{price}"], add_device_note: ["{days}"], ref_note: ["{days}"], ref_body: ["{days}"], pay_cta: ["{amount}"], renew_cta: ["{amount}"], delete_title: ["{name}"], setup_title: ["{device}"], slot_price: ["{price}", "{days}"], more_ways: ["{n}"] };
+  const TOKENS = { buy_device: ["{price}"], add_device_note: ["{days}"], ref_note: ["{days}"], ref_body: ["{days}"], pay_cta: ["{amount}"], renew_cta: ["{amount}"], delete_title: ["{name}"], setup_title: ["{device}"], slot_price: ["{price}", "{days}"], more_ways: ["{n}"], router_step2_b: ["{menu}", "{cmd}"], router_code_body: ["{menu}", "{cmd}"] };
   for (const lang of LANGS) {
     for (const [key, toks] of Object.entries(TOKENS)) {
       const m = re(key).exec("\n" + blocks[lang]);

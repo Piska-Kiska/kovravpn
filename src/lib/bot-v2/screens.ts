@@ -14,7 +14,7 @@ import { PLAN_PRICES, DEVICE_ADDON_PRICE, REFERRAL_REWARD_DAYS, type PlanKind, t
 import { productPriceCents } from "../wallet-purchase";
 import type { TopupMethod } from "../wallet-topup";
 import type { LavaMethodId } from "../lava-methods";
-import { cb, DEVICE_KINDS, type DeviceKind, type Origin, type ProductKey, type V2Action, type LavaCurrencyChoice } from "./callbacks";
+import { cb, DEVICE_KINDS, type AppDeviceKind, type DeviceKind, type Origin, type ProductKey, type V2Action, type LavaCurrencyChoice } from "./callbacks";
 import { escapeHtml, fmtDate, fmtUsd, fmtUsdShort, tr, type V2Key } from "./i18n";
 import {
   HELP_LINKS,
@@ -68,6 +68,7 @@ export const DEVICE_ICON: Readonly<Record<DeviceKind, string>> = {
   mac: "💻",
   windows: "🪟",
   tv: "📺",
+  router: "📡",
 };
 
 const b = (text: string, action: V2Action): InlineButton => ({ text, callback_data: cb(action) });
@@ -104,6 +105,7 @@ export function deviceName(kind: DeviceKind | null, lang: BotLang): string {
     mac: "dev.mac",
     windows: "dev.windows",
     tv: "dev.tv",
+    router: "dev.router",
   };
   return tr(key[kind], lang);
 }
@@ -208,13 +210,13 @@ export function connectScreen(v: AccountView, lang: BotLang): Screen {
  * harmless meanwhile (the creation finishes and draws the device anyway), and
  * a chat is never left on a frame without buttons if the request dies.
  */
-export function creatingScreen(device: DeviceKind, lang: BotLang): Screen {
+export function creatingScreen(device: AppDeviceKind, lang: BotLang): Screen {
   return { text: tr("connect.creating", lang, { dev: deviceName(device, lang) }), kb: [back(lang, { a: "devs" })] };
 }
 
 export type CreateFailure = "busy" | "unavailable";
 
-export function createFailedScreen(device: DeviceKind, reason: CreateFailure, lang: BotLang): Screen {
+export function createFailedScreen(device: AppDeviceKind, reason: CreateFailure, lang: BotLang): Screen {
   return {
     text: lines(
       tr("connect.failTitle", lang, { dev: deviceName(device, lang) }),
@@ -270,9 +272,12 @@ export interface DeviceDetail extends DeviceView {
   subToken: string;
 }
 
-/** One device: its key, one-tap import, QR, instructions. Parent: devices. */
+/**
+ * One device: its key, one-tap import, QR, instructions. A router takes no
+ * link: its screen leads to the cabinet, where the sign-in code is.
+ * Parent: devices.
+ */
 export function deviceScreen(v: AccountView, d: DeviceDetail, lang: BotLang, notice?: string): Screen {
-  const tv = d.kind === "tv";
   const icon = d.kind ? DEVICE_ICON[d.kind] : "📱";
   const noSlot = slotPaused(v, d);
   const status = !isActive(v)
@@ -280,10 +285,21 @@ export function deviceScreen(v: AccountView, d: DeviceDetail, lang: BotLang, not
     : noSlot
       ? [tr("dev.slotPaused", lang), tr("dev.slotHow", lang)]
       : [tr("dev.active", lang, { date: fmtDate(d.until && d.until > 0 ? d.until : v.activeUntil, lang) })];
+  const head = lines(tr("dev.title", lang, { icon, dev: d.label }), ...status, "");
+  const kb: Keyboard = [];
+  if (!isActive(v)) kb.push([b(tr("btn.renew", lang), { a: "renew", from: "d" })]);
+  else if (noSlot) kb.push([slotButton(v, lang, "d") ?? b(tr("btn.buy", lang), { a: "plans", from: "d" })]);
+  const remove = b(tr("btn.remove", lang), { a: "del", uuid: d.uuid });
+
+  if (d.kind === "router") {
+    kb.push([{ text: tr("btn.open", lang), web_app: { url: miniAppPageUrl(lang) } }]);
+    kb.push([remove], back(lang, { a: "devs" }));
+    return { text: withNotice(notice, lines(head, tr("dev.stepsRouter", lang))), kb };
+  }
+
+  const tv = d.kind === "tv";
   const body = lines(
-    tr("dev.title", lang, { icon, dev: d.label }),
-    ...status,
-    "",
+    head,
     tr(tv ? "dev.stepsTv" : "dev.steps", lang),
     "",
     tr("dev.key", lang),
@@ -291,16 +307,13 @@ export function deviceScreen(v: AccountView, d: DeviceDetail, lang: BotLang, not
     tr("dev.private", lang),
   );
   const dl = happDownloads(d.kind);
-  const kb: Keyboard = [];
-  if (!isActive(v)) kb.push([b(tr("btn.renew", lang), { a: "renew", from: "d" })]);
-  else if (noSlot) kb.push([slotButton(v, lang, "d") ?? b(tr("btn.buy", lang), { a: "plans", from: "d" })]);
   if (!tv) kb.push([url(tr("btn.addHapp", lang), addToHappUrl(d.subToken, lang))]);
   if (dl.main) kb.push([url(tr("btn.getHapp", lang), dl.main), b(tr("btn.qr", lang), { a: "qr", uuid: d.uuid })]);
   else {
     kb.push([url("📥 Android TV", dl.androidTv ?? ""), url("📥 Apple TV", dl.appleTv ?? "")]);
     kb.push([b(tr("btn.qr", lang), { a: "qr", uuid: d.uuid })]);
   }
-  kb.push([url(tr("btn.guide", lang), setupGuideUrl(d.kind, lang)), b(tr("btn.remove", lang), { a: "del", uuid: d.uuid })]);
+  kb.push([url(tr("btn.guide", lang), setupGuideUrl(d.kind, lang)), remove]);
   kb.push(back(lang, { a: "devs" }));
   return { text: withNotice(notice, body), kb };
 }

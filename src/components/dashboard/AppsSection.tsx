@@ -9,7 +9,7 @@ import { ArrowUpRight, Download } from "lucide-react";
 import { ButtonLink, Icon, cx } from "@/components/cabinet";
 import type { DashDict } from "@/lib/dash-i18n";
 import { HAPP_LINKS, HAPP_ROWS, INCY_LINKS, INCY_ROWS, KOVRA_ROWS, kovraFirst, rowsFor, type AppRow } from "@/lib/dashboard/apps";
-import { detectPlatform, type DeviceId } from "@/lib/dashboard/devices";
+import { detectPlatform, type AppDeviceId } from "@/lib/dashboard/devices";
 import { useRise } from "./shared";
 
 interface AppCardProps {
@@ -51,7 +51,7 @@ function AppCard({ t, name, badge, gold, desc, rows, all, allLabel, wide = false
 }
 
 export function AppsSection({ t, index }: { t: DashDict; index: number }) {
-  const [platform] = useState<DeviceId | null>(() => (typeof navigator === "undefined" ? null : detectPlatform(navigator.userAgent)));
+  const [platform] = useState<AppDeviceId | null>(() => (typeof navigator === "undefined" ? null : detectPlatform(navigator.userAgent)));
   const rise = useRise();
   const r = rise(index);
   const ours = kovraFirst(platform);

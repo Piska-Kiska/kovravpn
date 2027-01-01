@@ -4,7 +4,7 @@
 // V2RayTun is no longer offered anywhere in the cabinet.
 import type { DashDict } from "@/lib/dash-i18n";
 import { APP_BUILDS, type AppBuildId, type AppSystem } from "../kovra-app";
-import type { DeviceId } from "./devices";
+import type { AppDeviceId } from "./devices";
 
 /** Happ: the client for the systems our own app is not out on (adds the /p/ link in one tap). */
 export const HAPP_LINKS = {
@@ -55,7 +55,7 @@ export interface AppRow {
   >;
   href: string;
   /** Platforms this row serves; the user's platform row is listed first. */
-  platforms: readonly DeviceId[];
+  platforms: readonly AppDeviceId[];
   /** Direct installer download rather than a store page. */
   download?: boolean;
 }
@@ -71,7 +71,7 @@ const KOVRA_LABELS: Readonly<Record<AppBuildId, AppRow["labelKey"]>> = {
 };
 
 /** The device type a build is for; the cabinet has no Linux device of its own. */
-const KOVRA_DEVICES: Readonly<Record<AppSystem, readonly DeviceId[]>> = {
+const KOVRA_DEVICES: Readonly<Record<AppSystem, readonly AppDeviceId[]>> = {
   iphone: ["iphone"],
   mac: ["mac"],
   windows: ["windows"],
@@ -89,7 +89,7 @@ export const KOVRA_ROWS: readonly AppRow[] = APP_BUILDS.map((b) => ({
 }));
 
 /** Our app is out for this device type, or the type is not known. O(n). */
-export function kovraFirst(platform: DeviceId | null): boolean {
+export function kovraFirst(platform: AppDeviceId | null): boolean {
   return platform === null || KOVRA_ROWS.some((r) => r.platforms.includes(platform));
 }
 
@@ -105,13 +105,27 @@ export const INCY_ROWS: readonly AppRow[] = [
 ];
 
 /** Rows with the one serving `platform` moved to the front (stable otherwise). */
-export function rowsFor(rows: readonly AppRow[], platform: DeviceId | null): AppRow[] {
+export function rowsFor(rows: readonly AppRow[], platform: AppDeviceId | null): AppRow[] {
   if (!platform) return [...rows];
   const first = rows.filter((r) => r.platforms.includes(platform));
   return [...first, ...rows.filter((r) => !r.platforms.includes(platform))];
 }
 
+/** Happ link for a device type (setup step 1). */
+export function happLinkFor(device: AppDeviceId): string {
+  switch (device) {
+    case "iphone":
+    case "mac":
+      return HAPP_LINKS.apple;
+    case "windows":
+      return HAPP_LINKS.windows;
+    case "android":
+    case "tv":
+      return HAPP_LINKS.android;
+  }
+}
+
 /** INCY link for a device type (setup step 1). */
-export function incyLinkFor(device: DeviceId): string {
+export function incyLinkFor(device: AppDeviceId): string {
   return device === "iphone" || device === "mac" ? INCY_LINKS.apple : INCY_LINKS.other;
 }

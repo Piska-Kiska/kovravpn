@@ -197,6 +197,7 @@ export interface DashDict {
   dev_mac: Str;
   dev_windows: Str;
   dev_tv: Str;
+  dev_router: Str;
   dev_fallback: Str;
   // ── QR and TV scanner ──
   show_qr: Str;
@@ -220,6 +221,22 @@ export interface DashDict {
   step3_t: Str;
   step3_b: Str;
   done: Str;
+  // ── a router: it signs in with a code, no app and no link (RouterSteps, DeviceCard, AppCodeDialog) ──
+  router_note: Str;
+  router_get_code: Str;
+  router_step1_t: Str;
+  router_step1_b: Str;
+  router_install: Str;
+  router_step2_t: Str;
+  router_step2_b: Str;
+  router_step3_t: Str;
+  router_step3_b: Str;
+  router_code_title: Str;
+  router_code_body: Str;
+  router_code_moves: Str;
+  router_reset_note: Str;
+  router_reset_done: Str;
+  router_delete_body: Str;
   // ── apps ──
   apps_title: Str;
   apps_recommended: Str;
@@ -552,6 +569,7 @@ const en: DashDict = {
   dev_mac: "Mac",
   dev_windows: "Windows",
   dev_tv: "TV",
+  dev_router: "Router",
   dev_fallback: "Device",
 
   show_qr: "QR code",
@@ -575,6 +593,21 @@ const en: DashDict = {
   step3_t: "Connect",
   step3_b: "Tap the connect button in Happ. That’s it.",
   done: "Done",
+  router_note: "A router connects with a code: get it here and enter it on the router’s page.",
+  router_get_code: "Get a code",
+  router_step1_t: "Install Kovra on the router",
+  router_step1_b: "You need OpenWrt 24.10 or newer and a 64-bit processor (ARM64 or x86-64).",
+  router_install: "How to install",
+  router_step2_t: "Sign in with a code",
+  router_step2_b: "On the router’s page open {menu} and enter the code. Or run {cmd} on the router.",
+  router_step3_t: "Choose a country",
+  router_step3_b: "Pick one on the same page and press “Turn on”.",
+  router_code_title: "Code for the router",
+  router_code_body: "On the router’s page open {menu}, enter this code and press “Sign in”. Or run {cmd} on the router.",
+  router_code_moves: "One code signs in one router. If this device is already in use on another router, reset the binding first.",
+  router_reset_note: "One device works on one router. Reset the binding if you changed the router, then sign in on the new one with a new code.",
+  router_reset_done: "Binding reset. Get a new code and sign in on the router you want to use.",
+  router_delete_body: "The router stops connecting through Kovra. This can’t be undone.",
 
   apps_title: "Get the app",
   apps_recommended: "Recommended",
@@ -904,6 +937,7 @@ const ru: DashDict = {
   dev_mac: "Mac",
   dev_windows: "Windows",
   dev_tv: "ТВ",
+  dev_router: "Роутер",
   dev_fallback: "Устройство",
 
   show_qr: "QR-код",
@@ -927,6 +961,21 @@ const ru: DashDict = {
   step3_t: "Подключитесь",
   step3_b: "Нажмите кнопку подключения в Happ. Готово.",
   done: "Готово",
+  router_note: "Роутер подключается по коду: возьмите его здесь и введите на странице роутера.",
+  router_get_code: "Получить код",
+  router_step1_t: "Установите Kovra на роутер",
+  router_step1_b: "Нужны OpenWrt 24.10 или новее и 64-битный процессор (ARM64 или x86-64).",
+  router_install: "Как установить",
+  router_step2_t: "Войдите по коду",
+  router_step2_b: "На странице роутера откройте {menu} и введите код. Или выполните на роутере {cmd}.",
+  router_step3_t: "Выберите страну",
+  router_step3_b: "Выберите её на той же странице и нажмите «Включить».",
+  router_code_title: "Код для роутера",
+  router_code_body: "На странице роутера откройте {menu}, введите этот код и нажмите «Войти». Или выполните на роутере {cmd}.",
+  router_code_moves: "По одному коду входит один роутер. Если это устройство уже работает на другом роутере, сначала сбросьте привязку.",
+  router_reset_note: "Одно устройство работает на одном роутере. Сбросьте привязку, если сменили роутер, и войдите на новом по новому коду.",
+  router_reset_done: "Привязка сброшена. Возьмите новый код и войдите на нужном роутере.",
+  router_delete_body: "Роутер перестанет подключаться через Kovra. Отменить это нельзя.",
 
   apps_title: "Приложения",
   apps_recommended: "Рекомендуем",
@@ -1251,6 +1300,7 @@ const es: DashDict = {
   dev_mac: "Mac",
   dev_windows: "Windows",
   dev_tv: "TV",
+  dev_router: "Router",
   dev_fallback: "Dispositivo",
 
   show_qr: "Código QR",
@@ -1274,6 +1324,21 @@ const es: DashDict = {
   step3_t: "Conéctate",
   step3_b: "Toca el botón de conexión en Happ. Listo.",
   done: "Listo",
+  router_note: "El router se conecta con un código: consíguelo aquí e introdúcelo en la página del router.",
+  router_get_code: "Obtener un código",
+  router_step1_t: "Instala Kovra en el router",
+  router_step1_b: "Necesitas OpenWrt 24.10 o posterior y un procesador de 64 bits (ARM64 o x86-64).",
+  router_install: "Cómo instalarlo",
+  router_step2_t: "Inicia sesión con un código",
+  router_step2_b: "En la página del router abre {menu} e introduce el código. O ejecuta {cmd} en el router.",
+  router_step3_t: "Elige un país",
+  router_step3_b: "Elígelo en la misma página y pulsa «Turn on».",
+  router_code_title: "Código para el router",
+  router_code_body: "En la página del router abre {menu}, introduce este código y pulsa «Sign in». O ejecuta {cmd} en el router.",
+  router_code_moves: "Un código sirve para un solo router. Si este dispositivo ya se usa en otro router, restablece primero el vínculo.",
+  router_reset_note: "Un dispositivo funciona en un solo router. Restablece el vínculo si cambiaste de router e inicia sesión en el nuevo con un código nuevo.",
+  router_reset_done: "Vínculo restablecido. Obtén un código nuevo e inicia sesión en el router que quieras usar.",
+  router_delete_body: "El router dejará de conectarse a través de Kovra. No se puede deshacer.",
 
   apps_title: "Descarga la app",
   apps_recommended: "Recomendada",
@@ -1598,6 +1663,7 @@ const de: DashDict = {
   dev_mac: "Mac",
   dev_windows: "Windows",
   dev_tv: "TV",
+  dev_router: "Router",
   dev_fallback: "Gerät",
 
   show_qr: "QR-Code",
@@ -1621,6 +1687,21 @@ const de: DashDict = {
   step3_t: "Verbinden",
   step3_b: "Tippe in Happ auf die Verbinden-Taste. Fertig.",
   done: "Fertig",
+  router_note: "Ein Router verbindet sich mit einem Code: Hol ihn dir hier und gib ihn auf der Seite des Routers ein.",
+  router_get_code: "Code holen",
+  router_step1_t: "Kovra auf dem Router installieren",
+  router_step1_b: "Du brauchst OpenWrt 24.10 oder neuer und einen 64-Bit-Prozessor (ARM64 oder x86-64).",
+  router_install: "Installationsanleitung",
+  router_step2_t: "Mit einem Code anmelden",
+  router_step2_b: "Öffne auf der Seite des Routers {menu} und gib den Code ein. Oder führe auf dem Router {cmd} aus.",
+  router_step3_t: "Land wählen",
+  router_step3_b: "Wähle es auf derselben Seite und klicke auf „Turn on“.",
+  router_code_title: "Code für den Router",
+  router_code_body: "Öffne auf der Seite des Routers {menu}, gib diesen Code ein und klicke auf „Sign in“. Oder führe auf dem Router {cmd} aus.",
+  router_code_moves: "Ein Code meldet einen Router an. Läuft dieses Gerät schon auf einem anderen Router, setze zuerst die Bindung zurück.",
+  router_reset_note: "Ein Gerät funktioniert auf einem Router. Setze die Bindung zurück, wenn du den Router gewechselt hast, und melde dich auf dem neuen mit einem neuen Code an.",
+  router_reset_done: "Bindung zurückgesetzt. Hol dir einen neuen Code und melde dich auf dem gewünschten Router an.",
+  router_delete_body: "Der Router verbindet sich nicht mehr über Kovra. Das lässt sich nicht rückgängig machen.",
 
   apps_title: "App herunterladen",
   apps_recommended: "Empfohlen",
@@ -1945,6 +2026,7 @@ const fr: DashDict = {
   dev_mac: "Mac",
   dev_windows: "Windows",
   dev_tv: "TV",
+  dev_router: "Routeur",
   dev_fallback: "Appareil",
 
   show_qr: "Code QR",
@@ -1968,6 +2050,21 @@ const fr: DashDict = {
   step3_t: "Connectez-vous",
   step3_b: "Touchez le bouton de connexion dans Happ. C’est tout.",
   done: "Terminé",
+  router_note: "Un routeur se connecte avec un code : obtenez-le ici et saisissez-le sur la page du routeur.",
+  router_get_code: "Obtenir un code",
+  router_step1_t: "Installez Kovra sur le routeur",
+  router_step1_b: "Il faut OpenWrt 24.10 ou plus récent et un processeur 64 bits (ARM64 ou x86-64).",
+  router_install: "Guide d’installation",
+  router_step2_t: "Connectez-vous avec un code",
+  router_step2_b: "Sur la page du routeur, ouvrez {menu} et saisissez le code. Ou exécutez {cmd} sur le routeur.",
+  router_step3_t: "Choisissez un pays",
+  router_step3_b: "Choisissez-le sur la même page et cliquez sur « Turn on ».",
+  router_code_title: "Code pour le routeur",
+  router_code_body: "Sur la page du routeur, ouvrez {menu}, saisissez ce code et cliquez sur « Sign in ». Ou exécutez {cmd} sur le routeur.",
+  router_code_moves: "Un code connecte un seul routeur. Si cet appareil est déjà utilisé sur un autre routeur, réinitialisez d’abord la liaison.",
+  router_reset_note: "Un appareil fonctionne sur un seul routeur. Réinitialisez la liaison si vous avez changé de routeur, puis connectez-vous sur le nouveau avec un nouveau code.",
+  router_reset_done: "Liaison réinitialisée. Obtenez un nouveau code et connectez-vous sur le routeur souhaité.",
+  router_delete_body: "Le routeur ne se connectera plus via Kovra. Cette action est irréversible.",
 
   apps_title: "Télécharger l’app",
   apps_recommended: "Recommandée",

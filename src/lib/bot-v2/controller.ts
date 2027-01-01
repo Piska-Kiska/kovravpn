@@ -56,7 +56,7 @@ import { checkPaymentEmail, maskEmail } from "../payment-email";
 import { defaultPaymentEmail } from "../payment-email-store";
 import { deleteOwnProfile } from "../profile-delete";
 import { generateQR } from "../qr";
-import { DEVICE_KINDS, parseCallback, type DeviceKind, type V2Action } from "./callbacks";
+import { DEVICE_KINDS, parseCallback, type AppDeviceKind, type DeviceKind, type V2Action } from "./callbacks";
 import { fmtUsd, tr } from "./i18n";
 import { SITE_ORIGIN, referralLink } from "./links";
 import { clearPendingOrder, readPendingOrder, savePendingOrder } from "./pending-order";
@@ -124,7 +124,7 @@ export interface BotV2Deps {
   api: TelegramApi;
   now(): number;
   /** Create a profile for the device (the site's /api/vpn/create). */
-  createDevice(userId: string, device: DeviceKind): Promise<CreateDeviceResult>;
+  createDevice(userId: string, device: AppDeviceKind): Promise<CreateDeviceResult>;
   qrPng(text: string): Promise<Uint8Array>;
   nonce(): string;
 }
@@ -134,7 +134,7 @@ function internalSiteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_ORIGIN || "https://www.kovravpn.com").replace(/\/$/, "");
 }
 
-async function createDeviceViaApi(userId: string, device: DeviceKind): Promise<CreateDeviceResult> {
+async function createDeviceViaApi(userId: string, device: AppDeviceKind): Promise<CreateDeviceResult> {
   // No fallback to the bot token (KS-7): lib/auth.ts accepts INTERNAL_API_KEY only.
   const key = process.env.INTERNAL_API_KEY || "";
   try {
@@ -209,7 +209,7 @@ async function openSession(chatId: number, deps: BotV2Deps): Promise<Session> {
 
 function deviceKindOf(p: VpnProfile): DeviceKind | null {
   const t = (p.deviceType ?? "").replace(/_ru$/, "");
-  return (DEVICE_KINDS as readonly string[]).includes(t) ? (t as DeviceKind) : null;
+  return t === "router" || (DEVICE_KINDS as readonly string[]).includes(t) ? (t as DeviceKind) : null;
 }
 
 /**
@@ -589,7 +589,7 @@ async function showDevice(s: Session, msgId: number, uuid: string, notice?: stri
   return showEdit(s, msgId, deviceScreen(view, detail, s.lang, notice));
 }
 
-async function createDevice(s: Session, msgId: number, device: DeviceKind, answer: Answer): Promise<void> {
+async function createDevice(s: Session, msgId: number, device: AppDeviceKind, answer: Answer): Promise<void> {
   await ensureAccount(s.userId);
   await settlePendingReferral(s.chatId, s.userId);
   const before = await loadView(s);
@@ -653,6 +653,8 @@ async function sendQr(s: Session, uuid: string, answer: Answer): Promise<void> {
   const { view, profiles } = await loadView(s);
   const detail = await deviceDetail(s, profiles, view, uuid);
   if (!detail) return answer(tr("devs.notFound", s.lang).replace(/<[^>]+>/g, ""));
+  // Its screen has no QR button: a router takes a code, not the link.
+  if (detail.kind === "router") return answer();
   const rl = await rateLimit(`botqr:${s.chatId}`, QR_PER_MINUTE, 60);
   if (!rl.ok) return answer(tr("toast.qrSent", s.lang));
   await answer();

@@ -18,8 +18,11 @@ import { lavaMethod, type LavaMethodId } from "../lava-methods";
 import type { PlanKind, Term } from "../subscriptions";
 import type { TopupMethod } from "../wallet-topup";
 
-export type DeviceKind = "android" | "iphone" | "mac" | "windows" | "tv";
-export const DEVICE_KINDS: readonly DeviceKind[] = ["android", "iphone", "mac", "windows", "tv"];
+/** Devices the bot sets up: each imports the link into an app. */
+export type AppDeviceKind = "android" | "iphone" | "mac" | "windows" | "tv";
+/** Every device the bot shows. A router is set up in the cabinet: it signs in with a code. */
+export type DeviceKind = AppDeviceKind | "router";
+export const DEVICE_KINDS: readonly AppDeviceKind[] = ["android", "iphone", "mac", "windows", "tv"];
 
 /** What an order buys: a plan tier or one extra device slot. */
 export type ProductKey = PlanKind | "slot";
@@ -40,7 +43,7 @@ const TOPUP_METHODS: readonly TopupMethod[] = ["card", "cryptobot", "crypto", "l
 export type V2Action =
   | { a: "home" }
   | { a: "connect" }
-  | { a: "new"; device: DeviceKind }
+  | { a: "new"; device: AppDeviceKind }
   | { a: "devs" }
   | { a: "dev"; uuid: string }
   | { a: "qr"; uuid: string }
@@ -78,7 +81,7 @@ const NONCE_RE = /^[A-Za-z0-9_-]{6,16}$/;
 const MIN_CENTS = 100;
 const MAX_CENTS = 100_000;
 
-function isDevice(v: string | undefined): v is DeviceKind {
+function isDevice(v: string | undefined): v is AppDeviceKind {
   return v !== undefined && (DEVICE_KINDS as readonly string[]).includes(v);
 }
 function isProduct(v: string | undefined): v is ProductKey {

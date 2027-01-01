@@ -192,6 +192,46 @@ describe("devices belong to their owner", () => {
   });
 });
 
+describe("a router", () => {
+  const WHO = `tg_${USER}`;
+  beforeEach(() => {
+    activePlan(WHO);
+    mem.store.set(`profiles:${WHO}`, JSON.stringify([profile(U_UUID, "router")]));
+  });
+
+  test("its screen leads to the cabinet for the code: no link, no app, no QR, no guide", async () => {
+    await tap(USER, `k:dev:${U_UUID}`);
+    const screen = last("editMessageText");
+    assert.ok(screen.text.includes(DE["dev.router"]), screen.text);
+    assert.ok(screen.text.includes(DE["dev.stepsRouter"]), screen.text);
+    assert.doesNotMatch(JSON.stringify(screen), /api\/sub|\/add\/|tok0a1b2c3d|Happ|guides/);
+    const kb = buttons(screen);
+    assert.ok(kb.some((b) => b.web_app?.url?.includes("/tg")), JSON.stringify(kb));
+    assert.ok(kb.some((b) => b.callback_data === `k:del:${U_UUID}`));
+    assert.ok(!kb.some((b) => b.callback_data === `k:qr:${U_UUID}`));
+  });
+
+  test("a QR code asked for anyway sends nothing", async () => {
+    await tap(USER, `k:qr:${U_UUID}`);
+    assert.equal(calls("sendPhoto").length, 0);
+    assert.equal(calls("answerCallbackQuery").length, 1);
+  });
+
+  test("after the plan has ended the screen still offers the renewal", async () => {
+    mem.store.delete(`subs:${WHO}`);
+    await tap(USER, `k:dev:${U_UUID}`);
+    assert.ok(buttons(last("editMessageText")).some((b) => b.text === DE["btn.renew"]));
+  });
+
+  test("the picker does not offer it, and a forged choice creates nothing", async () => {
+    mem.store.delete(`profiles:${WHO}`);
+    await tap(USER, "k:connect");
+    assert.ok(!JSON.stringify(last("editMessageText") ?? {}).includes("k:new:router"));
+    await tap(USER, "k:new:router");
+    assert.equal(createCalls, 0);
+  });
+});
+
 describe("connecting a device", () => {
   test("without a plan: the plan choice, and nothing is created", async () => {
     await tap(USER, "k:connect");

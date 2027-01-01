@@ -128,6 +128,7 @@ html:has(.kc-dash) {
 .kc-dev-meta, .kc-addtile-meta { font: 500 12px/1.4 var(--k-mono); letter-spacing: .02em; color: var(--kc-text-2); text-wrap: balance; }
 .kc-dev-more { margin: -6px -10px -6px 0; }
 .kc-dev-link > .kc-label { font-size: 13px; font-weight: 500; color: var(--kc-text-2); }
+.kc-dev-note { max-width: 52ch; }
 .kc-dev-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 /* One action row; the TV scanner lives in the card's "more" menu.
    A narrow card (the two-column grid from 1024px): "Open in Happ" and
@@ -205,6 +206,9 @@ html:has(.kc-dash) {
   .kc-picker-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
   .kc-picker-grid > :last-child:nth-child(odd) { grid-column: auto; }
 }
+/* six tiles (with the router): two rows of three, one row when they fit */
+@media (min-width: 768px) { .kc-picker-grid--six { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .kc-picker-grid--six { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 /* icon / name / badge rows: every tile reserves the badge row, so icons and
    names line up across a row; the badge stays in the flow and wraps rather
    than truncating ("Это устройство", "Este dispositivo" at 768px) */
@@ -220,6 +224,7 @@ html:has(.kc-dash) {
   position: static; transform: none; display: block; max-width: 100%;
   padding: 1px 6px; letter-spacing: 0; white-space: normal; text-align: center; overflow-wrap: normal;
 }
+.kc-picker-note { font: 500 12px/20px var(--k-mono); letter-spacing: .02em; color: var(--kc-text-2); }
 .kc-picker-foot { display: flex; align-items: center; gap: 16px; min-height: 44px; }
 
 .kc-setup { display: flex; flex-direction: column; gap: 20px; }

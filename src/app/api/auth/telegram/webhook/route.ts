@@ -482,9 +482,17 @@ async function handleLink(chatId: number, msgId: number, uuid: string) {
   const idx = profiles.findIndex((x) => x.uuid === uuid);
   if (idx === -1) return edit(chatId, msgId, t("link.notfound", lang), [backBtn("profiles", lang)]);
 
+  const label = getDeviceLabel(profiles, idx);
+  if (profiles[idx].deviceType === "router") {
+    // A router signs in with a code from the cabinet: no link, no app to download.
+    return edit(chatId, msgId, [t("link.ready", lang, { dev: label }), ``, t("link.router", lang)].join("\n"), [
+      [{ text: t("link.account", lang), url: `${SITE_URL}/dashboard` }],
+      backBtn("profiles", lang),
+    ]);
+  }
+
   const token = await ensureProfileSubToken(userId, uuid);
   const subUrl = getSubUrl(token, userId);
-  const label = getDeviceLabel(profiles, idx);
 
   const devInfo = DEVICE_LINKS[profiles[idx].deviceType || ""] || DEVICE_LINKS.android;
 

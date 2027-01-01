@@ -15,7 +15,7 @@ import {
   addProfile,
   createProfileSubToken,
   getSubUrl,
-  DEVICE_NAMES,
+  newDeviceType,
 } from "@/lib/accounts";
 import { buildVlessUrl } from "@/lib/xpanel";
 import { getEnabledInbounds } from "@/lib/inbounds";
@@ -28,6 +28,7 @@ import { redis } from "@/lib/redis";
 import { newPanelSubId } from "@/lib/panel-sub-id";
 import { releaseTakenMark, takeDeviceUuid } from "@/lib/uuid-pool";
 import { safeErrorText } from "@/lib/safe-error-text";
+import { features } from "@/lib/features";
 
 /** VLESS url из первой резолвящейся записи реестра (DE priority 0). */
 async function buildPrimaryVlessUrl(uuid: string): Promise<string> {
@@ -59,12 +60,9 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json().catch(() => ({}))) as {
       userId?: string;
-      deviceType?: string;
+      deviceType?: unknown;
     };
-    const rawDeviceType =
-      typeof body.deviceType === "string" ? body.deviceType.trim() : "";
-    const deviceType =
-      rawDeviceType && DEVICE_NAMES[rawDeviceType] ? rawDeviceType : "";
+    const deviceType = newDeviceType(body.deviceType, features.routerInstallUrl !== null);
 
     const auth = await authenticateRequest(req, body);
     if (!auth.userId) {

@@ -134,6 +134,7 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
                   happUrl={p.happUrlOf(setupProfile)}
                   copied={p.copiedId === setupProfile.uuid}
                   onCopy={() => setupUrl && p.onCopyLink(setupUrl, setupProfile.uuid)}
+                  onGetCode={() => p.onRequestAppCode(setupProfile.uuid)}
                   onDone={p.onSetupDone}
                 />
               </div>
