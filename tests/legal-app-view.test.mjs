@@ -153,8 +153,8 @@ describe("the support texts", () => {
     for (const lang of LANGS) {
       const signIn = textOf(SUPPORT[lang].faq[0].a[0]);
       assert.ok(signIn.includes(DASH_DICT[lang].app_code), `${lang}: the cabinet's button`);
-      const appButton = lang === "ru" ? "Войти по коду из аккаунта" : "Sign in with a code from your account";
-      assert.ok(signIn.includes(appButton), `${lang}: the app's button`);
+      const field = { en: "Code for the app", ru: "Код для приложения", es: "Código para la app", de: "Code für die App", fr: "Code pour l’application" }[lang];
+      assert.ok(signIn.lastIndexOf(field) > signIn.indexOf(DASH_DICT[lang].app_code), `${lang}: then the app's field`);
     }
   });
 

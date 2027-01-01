@@ -125,7 +125,7 @@ test("the first screen carries the hook, and the retired hook is gone from every
   assert.match(en.hero_sub, /VLESS \+ REALITY/);
   assert.match(en.hero_sub, /Telegram/);
   assert.match(en.hero_sub, /USDT/);
-  assert.match(en.hero_sub, /Happ or INCY/);
+  assert.match(en.hero_sub, /our own app/);
   const retired = /Privacy\.? ?Perfected|Приватность\. И точка|Privacidad\. Perfecta|Privatsphäre\. Perfektioniert|Confidentialité\. Perfectionnée/i;
   for (const lang of LANGS) {
     const { hero_t1, hero_t2, badge } = copy.HOME_COPY[lang];

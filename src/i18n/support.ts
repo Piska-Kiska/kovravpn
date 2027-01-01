@@ -65,7 +65,7 @@ export const SUPPORT: Readonly<Record<Lang, SupportDoc>> = {
         q: "How do I sign in to the Kovra app?",
         a: [
           para(
-            "Open your Kovra account on the website, open the menu of the device you want to use and tap “Code for the app”. In the app, tap “Sign in with a code from your account” and type the code. It works once and for ten minutes.",
+            "Open your Kovra account on the website, open the menu of the device you want to use and tap “Code for the app”. In the app, type the code in the field “Code for the app”. It works once and for ten minutes.",
           ),
           webOnly("Other apps that import a subscription link use the device’s link from the same menu."),
         ],
@@ -122,7 +122,7 @@ export const SUPPORT: Readonly<Record<Lang, SupportDoc>> = {
         q: "Как войти в приложение Kovra?",
         a: [
           para(
-            "Откройте свой аккаунт Kovra на сайте, откройте меню нужного устройства и нажмите «Код для приложения». В приложении нажмите «Войти по коду из аккаунта» и введите код. Он действует один раз и десять минут.",
+            "Откройте свой аккаунт Kovra на сайте, откройте меню нужного устройства и нажмите «Код для приложения». В приложении введите код в поле «Код для приложения». Он действует один раз и десять минут.",
           ),
           webOnly("Другие приложения, которые принимают ссылку подписки, берут ссылку устройства из того же меню."),
         ],
@@ -179,7 +179,7 @@ export const SUPPORT: Readonly<Record<Lang, SupportDoc>> = {
         q: "¿Cómo inicio sesión en la app Kovra?",
         a: [
           para(
-            "Abre tu cuenta de Kovra en el sitio web, abre el menú del dispositivo que quieres usar y toca «Código para la app». En la app, toca «Sign in with a code from your account» e introduce el código. Sirve una vez y durante diez minutos.",
+            "Abre tu cuenta de Kovra en el sitio web, abre el menú del dispositivo que quieres usar y toca «Código para la app». En la app, introduce el código en el campo «Código para la app». Sirve una vez y durante diez minutos.",
           ),
           webOnly("Otras apps que importan un enlace de suscripción usan el enlace del dispositivo del mismo menú."),
         ],
@@ -236,7 +236,7 @@ export const SUPPORT: Readonly<Record<Lang, SupportDoc>> = {
         q: "Wie melde ich mich in der Kovra-App an?",
         a: [
           para(
-            "Öffne dein Kovra-Konto auf der Website, öffne das Menü des Geräts, das du nutzen willst, und tippe auf „Code für die App“. Tippe in der App auf „Sign in with a code from your account“ und gib den Code ein. Er gilt einmal und zehn Minuten lang.",
+            "Öffne dein Kovra-Konto auf der Website, öffne das Menü des Geräts, das du nutzen willst, und tippe auf „Code für die App“. Gib den Code in der App in das Feld „Code für die App“ ein. Er gilt einmal und zehn Minuten lang.",
           ),
           webOnly("Andere Apps, die einen Abo-Link importieren, nutzen den Link des Geräts aus demselben Menü."),
         ],
@@ -293,7 +293,7 @@ export const SUPPORT: Readonly<Record<Lang, SupportDoc>> = {
         q: "Comment me connecter à l’app Kovra ?",
         a: [
           para(
-            "Ouvrez votre compte Kovra sur le site, ouvrez le menu de l’appareil à utiliser et touchez « Code pour l’app ». Dans l’app, touchez « Sign in with a code from your account » et saisissez le code. Il sert une fois et pendant dix minutes.",
+            "Ouvrez votre compte Kovra sur le site, ouvrez le menu de l’appareil à utiliser et touchez « Code pour l’app ». Dans l’app, saisissez le code dans le champ « Code pour l’application ». Il sert une fois et pendant dix minutes.",
           ),
           webOnly("Les autres apps qui importent un lien d’abonnement utilisent le lien de l’appareil du même menu."),
         ],

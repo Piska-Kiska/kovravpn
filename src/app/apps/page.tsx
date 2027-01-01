@@ -9,12 +9,13 @@ import { BackGlyph } from "@/components/chrome/glyphs";
 import { SiteHeader } from "@/components/chrome/SiteHeader";
 import NavToggles from "@/components/NavToggles";
 import { landingMetadata, APPS_META } from "@/lib/site-meta";
+import "./apps.css";
 
 export const metadata = landingMetadata(APPS_META, "/apps", "The Kovra app");
 
 export default function AppsPage() {
   return (
-    <div className="min-h-screen">
+    <div className="ka">
       <SiteHeader home>
         <NavToggles />
         <Link href="/" className="kh-link">
@@ -23,7 +24,7 @@ export default function AppsPage() {
         </Link>
       </SiteHeader>
 
-      <main className="container mx-auto px-4 md:px-6 max-w-3xl pt-12 pb-20">
+      <main>
         <AppsView />
       </main>
     </div>

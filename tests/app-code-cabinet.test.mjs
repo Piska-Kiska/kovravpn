@@ -103,11 +103,11 @@ describe("the card and the dialog", () => {
     assert.match(dialog, /t\.app_code_moves/, "the link's move is said where the code is shown");
   });
 
-  test("the dialog names the app's own button: Russian in ru, the English one elsewhere", () => {
-    // The app speaks Russian and English (its src/i18n.ts, pair.appstore.code.open).
-    assert.match(DASH_DICT.ru.app_code_body, /«Войти по коду из аккаунта»/);
-    for (const lang of ["en", "es", "de", "fr"]) {
-      assert.ok(DASH_DICT[lang].app_code_body.includes("Sign in with a code from your account"), lang);
+  test("the dialog names the app's own field, and no button the app does not have", () => {
+    // The field is open from the start (the app's src/components/PairScreen.tsx);
+    // its caption in each language is checked in kovra-app.test.mjs.
+    for (const lang of ["en", "ru", "es", "de", "fr"]) {
+      assert.doesNotMatch(DASH_DICT[lang].app_code_body, /Sign in with a code from your account|Войти по коду из аккаунта/, lang);
     }
     for (const lang of ["en", "ru", "es", "de", "fr"]) {
       assert.ok(DASH_DICT[lang].app_code_left.includes("{time}"), lang);
