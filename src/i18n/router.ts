@@ -88,7 +88,7 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
     copyFailed: "Could not copy. Select the text by hand.",
     knowH: "Good to know",
     know: [
-      { t: "Where we tried it", b: "On OpenWrt 24.10.8 and 25.12.7 in virtual machines, not on a physical router yet. The speed depends on the router's processor. If something goes wrong on your model, write to us." },
+      { t: "Where we tried it", b: "On OpenWrt 24.10.8 and 25.12.7 for ARM64 in virtual machines, not on a physical router yet. On x86-64 we only checked that the programs start. The speed depends on the router's processor. If something goes wrong on your model, write to us." },
       { t: "What goes through Kovra", b: "Every device of the home network, by cable and by Wi-Fi. A guest network keeps going out directly." },
       { t: "If Kovra cannot connect", b: "After 45 seconds the home goes back to the ordinary internet. It also does for a few seconds while the router starts. With “Strict mode” on there is no internet without Kovra." },
       { t: "Ping", b: "While Kovra is on, ping from home devices to the internet gets no answer. Ordinary connections, TCP and UDP, go through." },
@@ -137,7 +137,7 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
     copyFailed: "Не удалось скопировать. Выделите текст вручную.",
     knowH: "Полезно знать",
     know: [
-      { t: "Где мы проверяли", b: "На OpenWrt 24.10.8 и 25.12.7 в виртуальных машинах, на настоящем роутере пока нет. Скорость зависит от процессора роутера. Если на вашей модели что-то пойдёт не так, напишите нам." },
+      { t: "Где мы проверяли", b: "На OpenWrt 24.10.8 и 25.12.7 для ARM64 в виртуальных машинах, на настоящем роутере пока нет. На x86-64 проверили только запуск программ. Скорость зависит от процессора роутера. Если на вашей модели что-то пойдёт не так, напишите нам." },
       { t: "Что идёт через Kovra", b: "Все устройства домашней сети, по кабелю и по Wi-Fi. Гостевая сеть выходит в интернет напрямую." },
       { t: "Если Kovra не может подключиться", b: "Через 45 секунд дом возвращается к обычному интернету. Так же бывает несколько секунд при запуске роутера. Со «Строгим режимом» интернета без Kovra не будет." },
       { t: "Ping", b: "Пока Kovra включена, ping с домашних устройств в интернет остаётся без ответа. Обычные соединения, TCP и UDP, проходят." },
@@ -186,7 +186,7 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
     copyFailed: "No se pudo copiar. Selecciona el texto a mano.",
     knowH: "Conviene saber",
     know: [
-      { t: "Dónde la probamos", b: "En OpenWrt 24.10.8 y 25.12.7 en máquinas virtuales, todavía no en un router físico. La velocidad depende del procesador del router. Si algo falla en tu modelo, escríbenos." },
+      { t: "Dónde la probamos", b: "En OpenWrt 24.10.8 y 25.12.7 para ARM64 en máquinas virtuales, todavía no en un router físico. En x86-64 solo comprobamos que los programas arrancan. La velocidad depende del procesador del router. Si algo falla en tu modelo, escríbenos." },
       { t: "Qué pasa por Kovra", b: "Todos los dispositivos de la red de casa, por cable y por Wi-Fi. La red de invitados sigue saliendo directamente." },
       { t: "Si Kovra no puede conectarse", b: "A los 45 segundos la casa vuelve al internet normal. También ocurre unos segundos mientras arranca el router. Con «Strict mode» no hay internet sin Kovra." },
       { t: "Ping", b: "Con Kovra activada, el ping desde los dispositivos de casa a internet no recibe respuesta. Las conexiones normales, TCP y UDP, pasan." },
@@ -235,7 +235,7 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
     copyFailed: "Kopieren nicht möglich. Markiere den Text von Hand.",
     knowH: "Gut zu wissen",
     know: [
-      { t: "Wo wir es getestet haben", b: "Auf OpenWrt 24.10.8 und 25.12.7 in virtuellen Maschinen, noch nicht auf einem echten Router. Das Tempo hängt vom Prozessor des Routers ab. Wenn bei deinem Modell etwas nicht klappt, schreib uns." },
+      { t: "Wo wir es getestet haben", b: "Auf OpenWrt 24.10.8 und 25.12.7 für ARM64 in virtuellen Maschinen, noch nicht auf einem echten Router. Auf x86-64 haben wir nur geprüft, dass die Programme starten. Das Tempo hängt vom Prozessor des Routers ab. Wenn bei deinem Modell etwas nicht klappt, schreib uns." },
       { t: "Was über Kovra läuft", b: "Alle Geräte im Heimnetz, per Kabel und per WLAN. Ein Gastnetz geht weiter direkt ins Internet." },
       { t: "Wenn Kovra keine Verbindung bekommt", b: "Nach 45 Sekunden geht das Heimnetz wieder normal ins Internet. Das passiert auch für ein paar Sekunden, während der Router startet. Mit „Strict mode“ gibt es ohne Kovra kein Internet." },
       { t: "Ping", b: "Solange Kovra an ist, bekommt ein Ping von Geräten zu Hause ins Internet keine Antwort. Normale Verbindungen über TCP und UDP laufen." },
@@ -284,7 +284,7 @@ export const ROUTER: Readonly<Record<Lang, RouterDoc>> = {
     copyFailed: "Copie impossible. Sélectionnez le texte à la main.",
     knowH: "Bon à savoir",
     know: [
-      { t: "Où nous l’avons essayée", b: "Sur OpenWrt 24.10.8 et 25.12.7 dans des machines virtuelles, pas encore sur un routeur physique. La vitesse dépend du processeur du routeur. Si quelque chose ne va pas sur votre modèle, écrivez-nous." },
+      { t: "Où nous l’avons essayée", b: "Sur OpenWrt 24.10.8 et 25.12.7 pour ARM64 dans des machines virtuelles, pas encore sur un routeur physique. Sur x86-64, nous avons seulement vérifié que les programmes démarrent. La vitesse dépend du processeur du routeur. Si quelque chose ne va pas sur votre modèle, écrivez-nous." },
       { t: "Ce qui passe par Kovra", b: "Tous les appareils du réseau de la maison, par câble et en Wi-Fi. Un réseau invité continue de sortir directement." },
       { t: "Si Kovra ne peut pas se connecter", b: "Au bout de 45 secondes, la maison revient à l’internet ordinaire. C’est aussi le cas quelques secondes pendant le démarrage du routeur. Avec « Strict mode », pas d’internet sans Kovra." },
       { t: "Ping", b: "Quand Kovra est activée, un ping des appareils de la maison vers internet reste sans réponse. Les connexions ordinaires, TCP et UDP, passent." },

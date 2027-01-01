@@ -109,3 +109,7 @@ test("the router's requirement in the price list leads to the page that explains
   const source = readFileSync(new URL("../src/app/HomeView.tsx", import.meta.url), "utf8");
   assert.match(source, /p === t\.plan4_router_need \? <a className="kv-feat-link" href="\/router">\{p\}<\/a> : p/);
 });
+
+test("the page says what was tried on x86-64 and what was not", () => {
+  for (const lang of LANGS) assert.match(ROUTER[lang].know[0].b, /ARM64[\s\S]+x86-64/, lang);
+});
