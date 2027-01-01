@@ -210,3 +210,72 @@ describe("the card of a router", () => {
     assert.match(card, /isRouter \? t\.router_reset_done : t\.reset_hwid_done/);
   });
 });
+
+const plans = await import("../src/lib/dashboard/plans.ts");
+const homeCopy = await import("../src/lib/home-copy.ts");
+const landingCopy = await import("../src/lib/landing-copy.ts");
+
+const NOW = Date.now();
+const LATER = NOW + 30 * 864e5;
+const sub = (kind) => ({ id: kind, kind, slots: 1, createdAt: NOW, expiresAt: LATER });
+const device = (deviceType) => ({ uuid: deviceType, clientEmail: "x", vlessUrl: "", createdAt: NOW, deviceType });
+const accountOf = (subs, routerExpiry = LATER) => ({
+  plan: "free", activeSlots: 0, hasActive: false, maxExpiry: 0, nextExpiry: 0, daysRemaining: 0, devices: 0, subs,
+  router: { ...plans.NO_ROUTER_ACCESS, maxExpiry: routerExpiry },
+});
+
+describe("the plan the chooser opens on", () => {
+  test("the router's when it is the only plan, running or left as a router card", () => {
+    assert.equal(plans.startsOnRouter(accountOf([sub("router")]), [], true), true);
+    assert.equal(plans.startsOnRouter(accountOf([sub("router"), sub("referral")]), [device("router")], true), true);
+    assert.equal(plans.startsOnRouter(accountOf([], 0), [device("router")], true), true);
+  });
+
+  test("the ordinary one once there is any sign of an ordinary plan, or nothing at all", () => {
+    assert.equal(plans.startsOnRouter(accountOf([sub("router"), sub("plan1")]), [], true), false);
+    assert.equal(plans.startsOnRouter(accountOf([sub("router")]), [device("iphone")], true), false);
+    assert.equal(plans.startsOnRouter(accountOf([], 0), [], true), false);
+    assert.equal(plans.startsOnRouter(accountOf([sub("router")]), [], false), false);
+    assert.equal(plans.startsOnRouter(null, [], true), false);
+  });
+
+  test("a picked plan is not replaced by the default", () => {
+    assert.match(read("components/dashboard/DashboardView.tsx"), /!kindPicked && startsOnRouter\(/);
+  });
+});
+
+describe("the add tile and the router slot", () => {
+  const room = (used, slots) => ({ used, slots, free: Math.max(0, slots - used) });
+
+  test("a free router slot alone is named as a router's", () => {
+    assert.deepEqual(plans.addRoom(room(3, 3), room(0, 1), true), { free: 1, routerOnly: true });
+    assert.deepEqual(plans.addRoom(room(1, 3), room(0, 1), true), { free: 3, routerOnly: false });
+    assert.deepEqual(plans.addRoom(room(3, 3), room(1, 1), true), { free: 0, routerOnly: false });
+  });
+
+  test("the no-slot panel takes a cell only beside an odd one", () => {
+    assert.equal(plans.noSlotFillsCell(3, false, false), true);
+    assert.equal(plans.noSlotFillsCell(2, true, false), true);
+    assert.equal(plans.noSlotFillsCell(3, true, false), false);
+    assert.equal(plans.noSlotFillsCell(3, true, true), true);
+  });
+
+  test("a taken router slot disables the tile, and the note is in every language", () => {
+    assert.match(read("components/dashboard/DevicePicker.tsx"), /disabled=\{pending !== null \|\| taken\}/);
+    for (const lang of LANGS) {
+      for (const key of ["router_taken", "router_add", "router_slot_free"]) assert.ok(DASH_DICT[lang][key].length > 0, `${lang}.${key}`);
+    }
+  });
+});
+
+describe("the public answer about devices", () => {
+  test("names the router plan in every language and on /vless", () => {
+    for (const lang of LANGS) {
+      const copy = homeCopy.homeCopyFor(lang);
+      const answers = homeCopy.homeFaq(lang).map((f) => f.a);
+      assert.ok(answers.includes(`${copy.faq_devices_a} ${copy.faq_devices_router}`), lang);
+    }
+    const two = landingCopy.VLESS_FAQ.find((f) => /two devices/.test(f.q));
+    assert.ok(two.a.endsWith(homeCopy.homeCopyFor("en").faq_devices_router), two.a);
+  });
+});

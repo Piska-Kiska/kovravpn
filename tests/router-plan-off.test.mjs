@@ -117,3 +117,24 @@ describe("before the release", () => {
     }
   });
 });
+
+describe("the cabinet and the public answers, switched off", () => {
+  test("a router slot nobody can use is not offered, and the chooser keeps its default", async () => {
+    const plans = await import("../src/lib/dashboard/plans.ts");
+    const full = { used: 3, slots: 3, free: 0 };
+    assert.deepEqual(plans.addRoom(full, { used: 0, slots: 1, free: 1 }, false), { free: 0, routerOnly: false });
+    assert.equal(plans.noSlotFillsCell(3, false, true), true);
+    assert.equal(plans.noSlotFillsCell(2, false, false), false);
+    assert.equal(plans.startsOnRouter({ subs: [], router: { maxExpiry: Date.now() + 1000 } }, [], false), false);
+  });
+
+  test("the answers about devices are as they were", async () => {
+    const homeCopy = await import("../src/lib/home-copy.ts");
+    const { VLESS_FAQ } = await import("../src/lib/landing-copy.ts");
+    for (const lang of ["en", "ru", "es", "de", "fr"]) {
+      const answers = homeCopy.homeFaq(lang).map((f) => f.a);
+      assert.ok(answers.includes(homeCopy.homeCopyFor(lang).faq_devices_a), lang);
+    }
+    assert.match(VLESS_FAQ.find((f) => /two devices/.test(f.q)).a, /per 30 days\.$/);
+  });
+});

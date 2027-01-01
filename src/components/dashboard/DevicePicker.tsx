@@ -5,7 +5,8 @@
 // in a third grid row that every tile reserves (an empty span stands in on the
 // others), so icons and names line up; the router's tile says "OpenWrt" there,
 // the one system it works on, or "Own plan" while no router plan has room for
-// it (the tile then leads to that plan). The clicked tile shows a spinner while the
+// it (the tile then leads to that plan), and is disabled with a note once the
+// running plan's router is set up. The clicked tile shows a spinner while the
 // device is created.
 "use client";
 
@@ -21,11 +22,13 @@ export interface DevicePickerProps {
   pending: DeviceId | null;
   /** A running router plan has room for a router. */
   routerRoom: boolean;
+  /** A router plan runs and its router is set up: buying again adds no router. */
+  routerTaken: boolean;
   onPick(id: DeviceId): void;
   onCancel(): void;
 }
 
-export function DevicePicker({ t, pending, routerRoom, onPick, onCancel }: DevicePickerProps) {
+export function DevicePicker({ t, pending, routerRoom, routerTaken, onPick, onCancel }: DevicePickerProps) {
   const [platform] = useState<AppDeviceId | null>(() => (typeof navigator === "undefined" ? null : detectPlatform(navigator.userAgent)));
   const titleRef = useRef<HTMLHeadingElement>(null);
   const order = pickerOrder(platform, features.routerInstallUrl !== null);
@@ -45,18 +48,21 @@ export function DevicePicker({ t, pending, routerRoom, onPick, onCancel }: Devic
         {order.map((id) => {
           const d = DEVICE_DEFS[id];
           const busy = pending === id;
+          const taken = id === "router" && routerTaken;
           return (
             <button
               key={id}
               type="button"
               className={cx("kc-tile", "kc-picker-tile", busy && "is-selected")}
-              disabled={pending !== null}
+              disabled={pending !== null || taken}
               aria-busy={busy || undefined}
               onClick={() => onPick(id)}
             >
               {busy ? <span className="kc-spin kc-picker-spin" aria-hidden="true" /> : <Icon as={d.icon} size={24} />}
               <span>{t[d.nameKey]}</span>
-              {platform === id ? (
+              {taken ? (
+                <span className="kc-picker-note">{t.router_taken}</span>
+              ) : platform === id ? (
                 <span className="kc-badge kc-picker-badge">{t.this_device}</span>
               ) : id === "router" ? (
                 <span className="kc-picker-note">{routerRoom ? "OpenWrt" : t.router_own_plan}</span>

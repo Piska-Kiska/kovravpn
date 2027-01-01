@@ -11,7 +11,8 @@ import { fmt, plural, type Lang } from "@/lib/cabinet-lang";
 import type { DashDict } from "@/lib/dash-i18n";
 import { useShellT } from "@/lib/i18n-shell";
 import { isDeviceId, type DeviceId } from "@/lib/dashboard/devices";
-import { isRouterProfile, type SlotRoom } from "@/lib/dashboard/plans";
+import { addRoom, isRouterProfile, noSlotFillsCell, type SlotRoom } from "@/lib/dashboard/plans";
+import { features } from "@/lib/features";
 import type { Profile } from "@/lib/dashboard/types";
 import { DeviceCard } from "./DeviceCard";
 import { DevicePicker } from "./DevicePicker";
@@ -92,9 +93,12 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
 
   const pickerOpen = p.showPicker || p.creating;
   const underCap = profiles.length < 100;
-  const free = p.room.free + p.routerRoom.free;
+  const { free, routerOnly } = addRoom(p.room, p.routerRoom, features.routerInstallUrl !== null);
   const canCreate = underCap && free > 0;
   const noSlot = underCap && p.room.free === 0;
+  const addTile = canCreate && !pickerOpen;
+  const freeText = routerOnly ? t.router_slot_free : plural(lang, free, t.slots_free);
+  const noSlotInCell = noSlotFillsCell(profiles.length, addTile, setupDevice !== null && setupAfter === profiles.length - 1);
 
   return (
     <section className={cx("kc-section", r.className)} style={r.style} aria-labelledby="kc-devices-title">
@@ -153,7 +157,7 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
           ];
         })}
 
-        {canCreate && !pickerOpen ? (
+        {addTile ? (
           profiles.length === 0 && p.goldSetup ? (
             <div className="kc-dev-full kc-panel kc-firstdev">
               <span className="kc-firstdev-text">
@@ -161,10 +165,10 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
                   <Icon as={MonitorSmartphone} size={20} />
                 </span>
                 {/* the CTA carries the action wording; the title says what is available */}
-                <span className="kc-h3 kc-firstdev-title">{plural(lang, free, t.slots_free)}</span>
+                <span className="kc-h3 kc-firstdev-title">{freeText}</span>
               </span>
               <Button variant="cta" icon={Plus} onClick={p.onStartSetup}>
-                {t.setup_first}
+                {routerOnly ? t.router_add : t.setup_first}
               </Button>
             </div>
           ) : (
@@ -173,8 +177,8 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
                 <Icon as={Plus} size={20} />
               </span>
               <span className="kc-addtile-text">
-                <span className="kc-h3">{profiles.length === 0 ? t.setup_first : t.setup_device}</span>
-                <span className="kc-addtile-meta">{plural(lang, free, t.slots_free)}</span>
+                <span className="kc-h3">{routerOnly ? t.router_add : profiles.length === 0 ? t.setup_first : t.setup_device}</span>
+                <span className="kc-addtile-meta">{freeText}</span>
               </span>
             </button>
           )
@@ -182,7 +186,7 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
 
         {pickerOpen ? (
           <div className="kc-dev-full">
-            <DevicePicker t={t} pending={p.creating ? p.pendingDevice : null} routerRoom={p.routerRoom.free > 0} onPick={p.onPick} onCancel={p.onCancelPick} />
+            <DevicePicker t={t} pending={p.creating ? p.pendingDevice : null} routerRoom={p.routerRoom.free > 0} routerTaken={p.routerRoom.slots > 0 && p.routerRoom.free === 0} onPick={p.onPick} onCancel={p.onCancelPick} />
           </div>
         ) : null}
 
@@ -199,8 +203,8 @@ export function DevicesSection({ headingRef, ...p }: DevicesSectionProps) {
               </div>
             ) : null
           ) : (
-            // With an odd number of cards the panel fills the free grid cell.
-            <div className={cx("kc-panel kc-noslot", profiles.length % 2 === 0 ? "kc-dev-full" : "kc-noslot--cell")}>
+            // With an odd number of cards and tiles the panel fills the free grid cell.
+            <div className={cx("kc-panel kc-noslot", noSlotInCell ? "kc-noslot--cell" : "kc-dev-full")}>
               <div className="kc-noslot-text">
                 <h3 className="kc-h3">{t.no_slot_title}</h3>
                 <p className="kc-small">{t.no_slot_body}</p>

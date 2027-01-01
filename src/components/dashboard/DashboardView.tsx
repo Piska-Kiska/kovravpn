@@ -42,7 +42,7 @@ import { DEVICE_DEFS, isDeviceId, type DeviceId } from "@/lib/dashboard/devices"
 import { dashError } from "@/lib/dashboard/errors";
 import { daysLeft, fmtDate, fmtMoney, heroState } from "@/lib/dashboard/format";
 import type { PayRoute, TopupMethodInfo, TopupRoute } from "@/lib/dashboard/pay-methods";
-import { NO_ROUTER_ACCESS, activeDevicePlan, effectiveKind as effectivePlanKind, isRouterProfile, pricesOf, slotRooms } from "@/lib/dashboard/plans";
+import { NO_ROUTER_ACCESS, activeDevicePlan, effectiveKind as effectivePlanKind, isRouterProfile, pricesOf, slotRooms, startsOnRouter } from "@/lib/dashboard/plans";
 import type { AccountData, PlanKind, Pricing, Profile, ReferralData, RouterAccess, SubItem, Term } from "@/lib/dashboard/types";
 import {
   clearRequestId,
@@ -317,6 +317,8 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
 
   // purchase UI
   const [planKind, setPlanKind] = useState<PlanKind>("plan3");
+  /** The person (or an action of theirs) chose the plan: no default applies. */
+  const [kindPicked, setKindPicked] = useState(false);
   /** The term the person picked; null: the default (see `term` below). */
   const [pickedTerm, setPickedTerm] = useState<Term | null>(null);
   const [buying, setBuying] = useState(false);
@@ -960,7 +962,8 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
   const nowTs = Date.now();
   const activePlanKind = activeDevicePlan(account?.subs || [], nowTs);
   const routerOffered = pricing?.router !== undefined;
-  const effectiveKind: PlanKind = effectivePlanKind(planKind, activePlanKind, routerOffered);
+  const wantedKind: PlanKind = !kindPicked && startsOnRouter(account, profiles, routerOffered) ? "router" : planKind;
+  const effectiveKind: PlanKind = effectivePlanKind(wantedKind, activePlanKind, routerOffered);
 
   // The term: the one picked, else the longest the balance covers (so the
   // unified balance pays in one tap), else 12 months.
@@ -1102,7 +1105,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
       }
     : null;
 
-  const choosePlan = (k: PlanKind) => { setPlanKind(k); setPlanPaid(null); setPlanError(null); setShortCents(null); setOpenedPayment(null); };
+  const choosePlan = (k: PlanKind) => { setPlanKind(k); setKindPicked(true); setPlanPaid(null); setPlanError(null); setShortCents(null); setOpenedPayment(null); };
   const toRouterPlan = () => { choosePlan("router"); navigate("plan"); };
   /** A device picked in the setup: created, or led to the plan it lacks a slot of. */
   const pickDevice = (id: DeviceId) => {
