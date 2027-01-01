@@ -119,6 +119,7 @@ const en = {
   "dev.active": "Active until <b>{date}</b>",
   "dev.paused": "⏸ Paused: no active plan",
   "dev.routerPaused": "⏸ Paused: a router needs its own plan. Open Kovra to choose or renew it.",
+  "dev.routerPausedOff": "⏸ Paused: a router needs its own plan, and that plan is not on sale right now.",
   "dev.slotPaused": "⏸ Paused: no free slot",
   "dev.slotHow": "To turn it on, buy a plan or an extra slot, or remove another device.",
   "dev.steps": "1. Install Happ.\n2. Tap <b>Add to Happ</b>, or copy the link and paste it in the app.",
@@ -247,6 +248,10 @@ const en = {
     "⏳ <b>Your router plan ends in about {hours} h</b>\nOpen Kovra and renew it to keep the router connected.",
   "nt.expiredRouter":
     "⏸ <b>Your router plan has ended</b>\nThe router is paused. Renew the plan in Kovra and it comes back on, nothing to set up again.",
+  "nt.expiringRouterOff":
+    "⏳ <b>Your router plan ends in about {hours} h</b>\nThis plan is not on sale right now, so it cannot be renewed. Plans for phones and computers do not cover a router.",
+  "nt.expiredRouterOff":
+    "⏸ <b>Your router plan has ended</b>\nThe router is paused. This plan is not on sale right now, so it cannot be renewed. Plans for phones and computers do not cover a router.",
 } as const;
 
 export type V2Key = keyof typeof en;
@@ -350,6 +355,7 @@ const ru: V2Dict = {
   "dev.active": "Активно до <b>{date}</b>",
   "dev.paused": "⏸ На паузе: нет активного тарифа",
   "dev.routerPaused": "⏸ На паузе: роутеру нужен свой тариф. Выбрать или продлить его можно в Kovra.",
+  "dev.routerPausedOff": "⏸ На паузе: роутеру нужен свой тариф, а он сейчас не продаётся.",
   "dev.slotPaused": "⏸ На паузе: нет свободного слота",
   "dev.slotHow": "Чтобы включить, купите тариф или дополнительный слот либо удалите другое устройство.",
   "dev.steps": "1. Установите Happ.\n2. Нажмите <b>Добавить в Happ</b> или скопируйте ссылку и вставьте её в приложение.",
@@ -472,6 +478,10 @@ const ru: V2Dict = {
     "⏳ <b>Тариф для роутера закончится примерно через {hours} ч</b>\nОткройте Kovra и продлите его, чтобы роутер оставался на связи.",
   "nt.expiredRouter":
     "⏸ <b>Тариф для роутера закончился</b>\nРоутер на паузе. Продлите тариф в Kovra, и он снова заработает, настраивать заново не нужно.",
+  "nt.expiringRouterOff":
+    "⏳ <b>Тариф для роутера закончится примерно через {hours} ч</b>\nСейчас этот тариф не продаётся, продлить его нельзя. Тарифы для телефонов и компьютеров роутеру не подходят.",
+  "nt.expiredRouterOff":
+    "⏸ <b>Тариф для роутера закончился</b>\nРоутер на паузе. Сейчас этот тариф не продаётся, продлить его нельзя. Тарифы для телефонов и компьютеров роутеру не подходят.",
 };
 
 const es: V2Dict = {
@@ -572,6 +582,7 @@ const es: V2Dict = {
   "dev.active": "Activo hasta el <b>{date}</b>",
   "dev.paused": "⏸ En pausa: no hay plan activo",
   "dev.routerPaused": "⏸ En pausa: el router necesita su propio plan. Abre Kovra para elegirlo o renovarlo.",
+  "dev.routerPausedOff": "⏸ En pausa: el router necesita su propio plan, que no está a la venta en este momento.",
   "dev.slotPaused": "⏸ En pausa: no hay plaza libre",
   "dev.slotHow": "Para activarlo, compra un plan o una plaza extra, o elimina otro dispositivo.",
   "dev.steps": "1. Instala Happ.\n2. Toca <b>Añadir a Happ</b> o copia el enlace y pégalo en la app.",
@@ -695,6 +706,10 @@ const es: V2Dict = {
     "⏳ <b>El plan de tu router termina en unas {hours} h</b>\nAbre Kovra y renuévalo para mantener el router conectado.",
   "nt.expiredRouter":
     "⏸ <b>El plan de tu router ha terminado</b>\nEl router está en pausa. Renueva el plan en Kovra y volverá a funcionar, sin configurar nada de nuevo.",
+  "nt.expiringRouterOff":
+    "⏳ <b>El plan de tu router termina en unas {hours} h</b>\nEste plan no está a la venta en este momento y no se puede renovar. Los planes para teléfonos y ordenadores no sirven para un router.",
+  "nt.expiredRouterOff":
+    "⏸ <b>El plan de tu router ha terminado</b>\nEl router está en pausa. Este plan no está a la venta en este momento y no se puede renovar. Los planes para teléfonos y ordenadores no sirven para un router.",
 };
 
 const de: V2Dict = {
@@ -795,6 +810,7 @@ const de: V2Dict = {
   "dev.active": "Aktiv bis <b>{date}</b>",
   "dev.paused": "⏸ Pausiert: kein aktiver Tarif",
   "dev.routerPaused": "⏸ Pausiert: Ein Router braucht einen eigenen Tarif. Öffne Kovra, um ihn zu wählen oder zu verlängern.",
+  "dev.routerPausedOff": "⏸ Pausiert: Ein Router braucht einen eigenen Tarif, und der wird gerade nicht verkauft.",
   "dev.slotPaused": "⏸ Pausiert: kein freier Platz",
   "dev.slotHow": "Zum Einschalten einen Tarif oder einen Extra-Platz kaufen oder ein anderes Gerät entfernen.",
   "dev.steps": "1. Installiere Happ.\n2. Tippe auf <b>Zu Happ hinzufügen</b> oder kopiere den Link und füge ihn in der App ein.",
@@ -920,6 +936,10 @@ const de: V2Dict = {
     "⏳ <b>Dein Router-Tarif endet in etwa {hours} Std.</b>\nÖffne Kovra und verlängere ihn, damit der Router verbunden bleibt.",
   "nt.expiredRouter":
     "⏸ <b>Dein Router-Tarif ist abgelaufen</b>\nDer Router ist pausiert. Verlängere den Tarif in Kovra, und er läuft wieder, ohne neue Einrichtung.",
+  "nt.expiringRouterOff":
+    "⏳ <b>Dein Router-Tarif endet in etwa {hours} Std.</b>\nDieser Tarif wird gerade nicht verkauft und lässt sich nicht verlängern. Tarife für Handys und Computer gelten nicht für einen Router.",
+  "nt.expiredRouterOff":
+    "⏸ <b>Dein Router-Tarif ist abgelaufen</b>\nDer Router ist pausiert. Dieser Tarif wird gerade nicht verkauft und lässt sich nicht verlängern. Tarife für Handys und Computer gelten nicht für einen Router.",
 };
 
 const fr: V2Dict = {
@@ -1020,6 +1040,7 @@ const fr: V2Dict = {
   "dev.active": "Actif jusqu'au <b>{date}</b>",
   "dev.paused": "⏸ En pause : aucun forfait actif",
   "dev.routerPaused": "⏸ En pause : un routeur a besoin de son propre forfait. Ouvrez Kovra pour le choisir ou le renouveler.",
+  "dev.routerPausedOff": "⏸ En pause : un routeur a besoin de son propre forfait, qui n'est pas en vente en ce moment.",
   "dev.slotPaused": "⏸ En pause : pas de place libre",
   "dev.slotHow": "Pour le réactiver, achetez un forfait ou une place en plus, ou supprimez un autre appareil.",
   "dev.steps": "1. Installez Happ.\n2. Touchez <b>Ajouter à Happ</b> ou copiez le lien et collez-le dans l'app.",
@@ -1145,6 +1166,10 @@ const fr: V2Dict = {
     "⏳ <b>Le forfait de votre routeur se termine dans environ {hours} h</b>\nOuvrez Kovra et renouvelez-le pour garder le routeur connecté.",
   "nt.expiredRouter":
     "⏸ <b>Le forfait de votre routeur est terminé</b>\nLe routeur est en pause. Renouvelez le forfait dans Kovra et il repartira, sans rien reconfigurer.",
+  "nt.expiringRouterOff":
+    "⏳ <b>Le forfait de votre routeur se termine dans environ {hours} h</b>\nCe forfait n'est pas en vente en ce moment et ne peut pas être renouvelé. Les forfaits pour téléphones et ordinateurs ne couvrent pas un routeur.",
+  "nt.expiredRouterOff":
+    "⏸ <b>Le forfait de votre routeur est terminé</b>\nLe routeur est en pause. Ce forfait n'est pas en vente en ce moment et ne peut pas être renouvelé. Les forfaits pour téléphones et ordinateurs ne couvrent pas un routeur.",
 };
 
 /** Every language's dictionary; exported for the completeness test and the screen harness. */

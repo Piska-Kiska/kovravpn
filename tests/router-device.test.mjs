@@ -57,7 +57,8 @@ describe("the switch", () => {
   });
 
   test("the picker and the create route ask the same switch", () => {
-    assert.match(read("components/dashboard/DevicePicker.tsx"), /pickerOrder\(platform, features\.routerInstallUrl !== null\)/);
+    assert.match(read("components/dashboard/DevicePicker.tsx"), /pickerOrder\(platform, withRouter\)/);
+    assert.match(read("components/dashboard/DevicesSection.tsx"), /routerPickable\(features\.routerInstallUrl !== null, p\.onRouterPlan !== null, p\.routerRoom\)/);
     assert.match(read("app/api/vpn/create/route.ts"), /newDeviceType\(body\.deviceType, features\.routerInstallUrl !== null\)/);
   });
 });

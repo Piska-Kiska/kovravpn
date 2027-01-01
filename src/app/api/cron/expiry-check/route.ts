@@ -19,6 +19,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { redis } from "@/lib/redis";
 import { poolOfSub, type SlotPool } from "@/lib/device-capacity";
+import { features } from "@/lib/features";
 import type { Subscription } from "@/lib/subscriptions";
 import { notifyChat } from "@/lib/bot-v2/notify";
 import { safeEqual } from "@/lib/safe-compare";
@@ -174,13 +175,16 @@ async function resolveChatId(userId: string): Promise<number | null> {
   return isNaN(id) || id <= 0 ? null : id;
 }
 
+/** In place of "renew it" while the sale of the router plan is stopped. */
+const ROUTER_NOT_ON_SALE = "This plan is not on sale right now, so it cannot be renewed. Plans for phones and computers do not cover a router.";
+
 function build1dMessage(hoursLeft: number, router: boolean): string {
   if (router) {
     return [
       `⚠️ <b>Your router plan is ending soon</b>`,
       ``,
       `In ~${hoursLeft}h your router will be disconnected.`,
-      `Renew the router plan to keep it running.`,
+      features.routerOnSale ? `Renew the router plan to keep it running.` : ROUTER_NOT_ON_SALE,
     ].join("\n");
   }
   return [
@@ -197,7 +201,7 @@ function buildExpiredMessage(router: boolean): string {
       `🔴 <b>Router plan expired</b>`,
       ``,
       `Your router is now disconnected.`,
-      `Renew the router plan to turn it back on automatically.`,
+      features.routerOnSale ? `Renew the router plan to turn it back on automatically.` : ROUTER_NOT_ON_SALE,
     ].join("\n");
   }
   return [

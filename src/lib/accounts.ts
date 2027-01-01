@@ -260,8 +260,8 @@ export const DEVICE_NAMES: Record<string, string> = {
 
 /**
  * The type a new device is recorded with: `raw` when it is one we know, else
- * "" (the lists then say "Device"). A router only while it is offered
- * (features.routerInstallUrl); one created earlier keeps its type.
+ * "" (the lists then say "Device"). A router only while routers are switched on
+ * (features.routerInstallUrl), on sale or not; one created earlier keeps its type.
  */
 export function newDeviceType(raw: unknown, routerOffered: boolean): string {
   const type = typeof raw === "string" ? raw.trim() : "";

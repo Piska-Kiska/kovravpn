@@ -1,7 +1,8 @@
 // tests/router-plan-off.test.mjs — run: npm test
 //
-// The router plan off sale: NEXT_PUBLIC_ROUTER_INSTALL_URL gives no address, as
-// "off" in Vercel does (next.config.ts). Nothing may be sold that cannot be installed,
+// Routers switched off altogether: NEXT_PUBLIC_ROUTER_INSTALL_URL gives no address,
+// as "off" in Vercel does (next.config.ts). Only the sale stopped is
+// router-sale-off.test.mjs. Nothing may be sold that cannot be installed,
 // nothing on the public pages or in the cabinet may mention it, and nobody
 // who uses Kovra today may notice. An order that was paid is granted all the
 // same: taking a plan off sale must never cost a person their payment.
@@ -91,7 +92,7 @@ describe("before the release", () => {
   });
 
   test("the home page shows its prices by the same switch", () => {
-    assert.match(read("app/HomeView.tsx"), /features\.routerInstallUrl !== null\s*\? \[\{ kind: "router"/);
+    assert.match(read("app/HomeView.tsx"), /features\.routerOnSale\s*\? \[\{ kind: "router"/);
   });
 
   test("our router package is asked for nothing new", () => {

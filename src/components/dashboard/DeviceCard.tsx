@@ -101,7 +101,9 @@ export function DeviceCard({ t, lang, profile, name, subUrl, happUrl, paused, sl
                 {t.router_plan_cta}
               </Button>
             </div>
-          ) : null
+          ) : (
+            <p className="kc-small kc-dev-note">{t.router_no_renew}</p>
+          )
         ) : slotPaused ? null : (
           <>
             <p className="kc-small kc-dev-note">{t.router_note}</p>

@@ -407,5 +407,5 @@ export function homeFaq(lang: Lang): FaqItem[] {
 
 /** An answer about device plans: the router's own plan is named only while it is on sale. */
 export function withRouterNote(answer: string, note: string): string {
-  return features.routerInstallUrl === null ? answer : `${answer} ${note}`;
+  return features.routerOnSale ? `${answer} ${note}` : answer;
 }

@@ -22,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${base}/apps`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
     // The router page is listed while the router plan is on sale.
-    ...(features.routerInstallUrl !== null
+    ...(features.routerOnSale
       ? [{ url: `${base}/router`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 }]
       : []),
     { url: `${base}/guide`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },

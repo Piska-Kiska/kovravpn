@@ -183,7 +183,7 @@ const MOCK_PRICING: Pricing = {
   plan1: { "1": { term: 1, total: 5, perMonth: 5, refMonthly: 5 }, "6": { term: 6, total: 22.5, perMonth: 3.75, refMonthly: 5 }, "12": { term: 12, total: 33, perMonth: 2.75, refMonthly: 5 } },
   plan3: { "1": { term: 1, total: 11.99, perMonth: 11.99, refMonthly: 11.99 }, "6": { term: 6, total: 53.94, perMonth: 8.99, refMonthly: 11.99 }, "12": { term: 12, total: 79.08, perMonth: 6.59, refMonthly: 11.99 } },
   // as in production: only while the router plan is on sale
-  ...(features.routerInstallUrl ? { router: { "1": { term: 1, total: 15, perMonth: 15, refMonthly: 15 }, "6": { term: 6, total: 67.5, perMonth: 11.25, refMonthly: 15 }, "12": { term: 12, total: 99, perMonth: 8.25, refMonthly: 15 } } } : {}),
+  ...(features.routerOnSale ? { router: { "1": { term: 1, total: 15, perMonth: 15, refMonthly: 15 }, "6": { term: 6, total: 67.5, perMonth: 11.25, refMonthly: 15 }, "12": { term: 12, total: 99, perMonth: 8.25, refMonthly: 15 } } } : {}),
   plan1Slots: 1, plan3Slots: 3, deviceAddonPrice: 5, deviceAddonDays: 30,
   // show the full method catalog in the preview (lava.top configured)
   lavaEnabled: true,
@@ -988,8 +988,11 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
   const routerAccess = account?.router ?? NO_ROUTER_ACCESS;
   const heroRouter = account !== null && !account.hasActive && routerAccess.hasActive;
   const heroClock = heroRouter ? routerAccess : account;
-  const heroNote =
-    heroRouter || routerAccess.maxExpiry === 0
+  // Only a router plan runs and it is not sold: "Renew" would lead to plans for phones.
+  const heroNoRenew = heroRouter && !routerOffered;
+  const heroNote = heroNoRenew
+    ? t.router_no_renew
+    : heroRouter || routerAccess.maxExpiry === 0
       ? null
       : fmt(routerAccess.hasActive ? t.router_until : t.router_ended, { date: fmtDate(routerAccess.maxExpiry, lang) });
   const hState = heroState(heroClock, nowTs);
@@ -1162,6 +1165,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
           used={heroRouter ? routerRoom.used : deviceRoom.used}
           total={heroRouter ? routerRoom.slots : deviceRoom.slots}
           note={heroNote}
+          withAction={!heroNoRenew}
           onNavigate={(target) => (heroRouter && routerOffered && target === "plan" ? toRouterPlan() : navigate(target))}
         />
         <DevicesSection
@@ -1211,6 +1215,7 @@ export function DashboardView({ host = WEB_HOST }: DashboardViewProps) {
         lang={lang}
         pricing={pricing}
         account={account}
+        profiles={profiles}
         activeKind={activePlanKind}
         effectiveKind={effectiveKind}
         term={term}

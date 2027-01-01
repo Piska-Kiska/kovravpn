@@ -44,7 +44,7 @@ export interface AppsDoc {
   readonly iphone: string;
   readonly updatesH: string;
   readonly updates: string;
-  /** Kovra on a router: shown only while its plan is on sale (features.routerInstallUrl). */
+  /** Kovra on a router: shown only while its plan is on sale (features.routerOnSale). */
   readonly routerH: string;
   readonly router: string;
   readonly routerLink: string;

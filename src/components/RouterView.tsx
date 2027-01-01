@@ -67,7 +67,7 @@ function WithMenu({ text }: { text: string }) {
 export default function RouterView() {
   const lang = useLang();
   const d = ROUTER[lang];
-  const onSale = features.routerInstallUrl !== null;
+  const onSale = features.routerOnSale;
   const price = d.price
     .replace("{m1}", usd(PLAN_PRICES.router[1].total))
     .replace("{m6}", usd(PLAN_PRICES.router[6].total))
@@ -89,7 +89,7 @@ export default function RouterView() {
             </a>
             {onSale ? <Link className="k-btn k-btn-ghost" href="/#pricing">{d.toPlan}</Link> : null}
           </div>
-          {onSale ? <p className="ka-file">{price}</p> : null}
+          <p className="ka-file">{onSale ? price : d.saleOff}</p>
         </div>
         {/* Kovra's page on the router: Russian or English, always dark */}
         <div className="kr-shot">
@@ -107,7 +107,7 @@ export default function RouterView() {
             </div>
           ))}
           <div>
-            <dt>{d.checkT}</dt>
+            <dt>{onSale ? d.checkT : d.checkOffT}</dt>
             <dd>
               {d.checkB}
               <Command d={d} value={CHECK_COMMAND} />
@@ -123,7 +123,7 @@ export default function RouterView() {
             <li>
               <div>
                 <h3>{d.addT}</h3>
-                <p>{d.addB}</p>
+                <p>{onSale ? d.addB : d.addOffB}</p>
                 <p><Link href="/dashboard" className="ka-link">{d.cabinet}</Link></p>
               </div>
             </li>
@@ -195,7 +195,7 @@ export default function RouterView() {
         <h2 className="ka-h2">{d.noAccount}</h2>
         <div className="ka-cta">
           <Link className="k-btn k-btn-gold" href="/register">{d.register}</Link>
-          <Link className="k-btn k-btn-ghost" href="/#pricing">{d.pricing}</Link>
+          {onSale ? <Link className="k-btn k-btn-ghost" href="/#pricing">{d.pricing}</Link> : null}
         </div>
       </section>
     </article>
