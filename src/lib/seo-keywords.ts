@@ -103,6 +103,9 @@ export const KEYWORD_LINKS: readonly KeywordLink[] = [
   { term: "paid in crypto but not activated", slug: "crypto-payment-not-credited" },
   { term: "vpn in turkey", slug: "vpn-in-turkey" },
   { term: "is a vpn legal in turkey", slug: "vpn-in-turkey" },
+  { term: "vpn on openwrt router", slug: "vpn-on-openwrt-router" },
+  { term: "vless on openwrt", slug: "vpn-on-openwrt-router" },
+  { term: "vpn for the whole home", slug: "vpn-on-openwrt-router" },
   { term: "vpn not working on hotel wifi", slug: "vpn-not-working-on-hotel-wifi" },
   { term: "vpn and captive portals", slug: "vpn-not-working-on-hotel-wifi" },
 ] as const;

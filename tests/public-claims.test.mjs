@@ -55,6 +55,7 @@ const PUBLIC_FILES = [
   "src/i18n/dict.ts",
   "src/lib/i18n-auth.ts",
   "public/llms.txt",
+  "README.md",
   ...pagesUnder("src/app/guides"),
 ];
 
@@ -72,6 +73,7 @@ const KOVRA_OWN = [
   "src/i18n/legal.ts",
   "src/i18n/dict.ts",
   "public/llms.txt",
+  "README.md",
 ];
 // i18n-auth.ts is left out of KOVRA_OWN on purpose: its error strings say
 // "try again in a minute", which is advice, not a timing claim.

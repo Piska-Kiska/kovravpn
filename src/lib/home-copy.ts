@@ -83,7 +83,7 @@ const en = {
   faq_torrents_q: "Can I use torrents?",
   faq_torrents_a: "No. BitTorrent is blocked on all Kovra servers.",
   band_h2: "Take back your privacy.", band_p: "Up to 3 devices for {p3_12} a year, paid once. Nothing renews automatically.", band_btn: "Get Kovra",
-  foot_terms: "Terms", foot_privacy: "Privacy", foot_vless: "VLESS subscription", foot_crypto: "Pay with crypto", copyright: "© 2026 Kovra",
+  foot_router: "Kovra for routers", foot_terms: "Terms", foot_privacy: "Privacy", foot_vless: "VLESS subscription", foot_crypto: "Pay with crypto", copyright: "© 2026-2027 Kovra",
 };
 
 export type HomeDict = typeof en;
@@ -151,7 +151,7 @@ const ru: HomeDict = {
   faq_torrents_q: "Можно ли качать торренты?",
   faq_torrents_a: "Нет. BitTorrent отключён на всех серверах Kovra.",
   band_h2: "Верни себе приватность.", band_p: "До 3 устройств за {p3_12} в год, разовой оплатой. Автопродления нет.", band_btn: "Подключить",
-  foot_terms: "Условия", foot_privacy: "Конфиденциальность", foot_vless: "VLESS-подписка", foot_crypto: "Оплата криптой", copyright: "© 2026 Kovra",
+  foot_router: "Kovra для роутеров", foot_terms: "Условия", foot_privacy: "Конфиденциальность", foot_vless: "VLESS-подписка", foot_crypto: "Оплата криптой", copyright: "© 2026-2027 Kovra",
 };
 
 const es: HomeDict = {
@@ -216,7 +216,7 @@ const es: HomeDict = {
   faq_torrents_q: "¿Puedo usar torrents?",
   faq_torrents_a: "No. BitTorrent está bloqueado en todos los servidores de Kovra.",
   band_h2: "Recupera tu privacidad.", band_p: "Hasta 3 dispositivos por {p3_12} al año, en un solo pago. Nada se renueva automáticamente.", band_btn: "Obtén Kovra",
-  foot_terms: "Términos", foot_privacy: "Privacidad", foot_vless: "Suscripción VLESS", foot_crypto: "Pagar con cripto", copyright: "© 2026 Kovra",
+  foot_router: "Kovra para routers", foot_terms: "Términos", foot_privacy: "Privacidad", foot_vless: "Suscripción VLESS", foot_crypto: "Pagar con cripto", copyright: "© 2026-2027 Kovra",
 };
 
 const de: HomeDict = {
@@ -281,7 +281,7 @@ const de: HomeDict = {
   faq_torrents_q: "Kann ich Torrents nutzen?",
   faq_torrents_a: "Nein. BitTorrent ist auf allen Kovra-Servern gesperrt.",
   band_h2: "Hol dir deine Privatsphäre zurück.", band_p: "Bis zu 3 Geräte für {p3_12} im Jahr, einmalig bezahlt. Nichts verlängert sich automatisch.", band_btn: "Kovra holen",
-  foot_terms: "AGB", foot_privacy: "Datenschutz", foot_vless: "VLESS-Abo", foot_crypto: "Mit Krypto zahlen", copyright: "© 2026 Kovra",
+  foot_router: "Kovra für Router", foot_terms: "AGB", foot_privacy: "Datenschutz", foot_vless: "VLESS-Abo", foot_crypto: "Mit Krypto zahlen", copyright: "© 2026-2027 Kovra",
 };
 
 const fr: HomeDict = {
@@ -346,7 +346,7 @@ const fr: HomeDict = {
   faq_torrents_q: "Puis-je utiliser des torrents ?",
   faq_torrents_a: "Non. BitTorrent est bloqué sur tous les serveurs de Kovra.",
   band_h2: "Reprenez votre confidentialité.", band_p: "Jusqu'à 3 appareils pour {p3_12} par an, payés en une fois. Rien ne se renouvelle automatiquement.", band_btn: "Obtenir Kovra",
-  foot_terms: "Conditions", foot_privacy: "Confidentialité", foot_vless: "Abonnement VLESS", foot_crypto: "Payer en crypto", copyright: "© 2026 Kovra",
+  foot_router: "Kovra pour routeurs", foot_terms: "Conditions", foot_privacy: "Confidentialité", foot_vless: "Abonnement VLESS", foot_crypto: "Payer en crypto", copyright: "© 2026-2027 Kovra",
 };
 
 export const HOME_COPY: Record<Lang, HomeDict> = { en, ru, es, de, fr };

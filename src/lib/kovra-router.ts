@@ -63,6 +63,9 @@ export function routerFileHref(file: string): string {
 
 export const ROUTER_SUMS_HREF = routerFileHref(SUMS);
 
+/** What a person runs on the router before paying: its system, processor and free space. */
+export const ROUTER_CHECK_COMMAND = "grep RELEASE /etc/openwrt_release; uname -m; df -h /";
+
 /** What a person runs on the router, to install Kovra and to update it. */
 export const ROUTER_INSTALL_COMMAND = "wget -O /tmp/kovra.sh https://kovravpn.com/router/install.sh && sh /tmp/kovra.sh";
 

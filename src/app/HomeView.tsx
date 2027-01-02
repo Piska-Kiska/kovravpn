@@ -450,6 +450,7 @@ export default function HomeView({ countries }: HomeViewProps) {
             <a href="#pricing">{t.nav_pricing}</a>
             <a href="#faq">{t.nav_faq}</a>
             <a href="/apps">{t.nav_apps}</a>
+            {features.routerOnSale ? <a href="/router">{t.foot_router}</a> : null}
             <a href="/guides">{t.nav_guides}</a>
             <a href="/vless">{t.foot_vless}</a>
             <a href="/crypto">{t.foot_crypto}</a>

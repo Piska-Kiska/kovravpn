@@ -19,6 +19,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { pingIndexNow } from "@/lib/indexnow";
 import { GUIDES, SITE_URL } from "@/lib/guides";
 import { LANDING_PAGES } from "@/lib/site-meta";
+import { features } from "@/lib/features";
 
 const CRON_SECRET = process.env.CRON_SECRET || "";
 
@@ -34,6 +35,9 @@ const CRON_SECRET = process.env.CRON_SECRET || "";
 const URLS = [
   `${SITE_URL}/`,
   ...LANDING_PAGES.map((page) => `${SITE_URL}${page.path}`),
+  `${SITE_URL}/apps`,
+  // As in the sitemap: announced while the router plan is on sale.
+  ...(features.routerOnSale ? [`${SITE_URL}/router`] : []),
   `${SITE_URL}/guide`,
   `${SITE_URL}/guides`,
   ...GUIDES.map((g) => `${SITE_URL}/guides/${g.slug}`),
