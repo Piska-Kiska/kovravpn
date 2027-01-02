@@ -413,7 +413,7 @@ export const GUIDES: readonly GuideMeta[] = [
       "Four thousand lines versus half a million, and the one metric comparison tables always skip: does it connect at all on a filtered network.",
     tag: "Protocols",
     published: "2026-07-27",
-    updated: "2026-10-02",
+    updated: "2027-01-02",
     minutes: 10,
     tldr:
       "WireGuard is the fastest and easiest to audit but trivially fingerprinted by DPI. OpenVPN is the most compatible and the slowest, with an obfuscation story bolted on. VLESS with Reality is the only one of the three designed to be indistinguishable from ordinary HTTPS. Choose on whether your network filters VPNs, not on benchmark charts.",
@@ -771,6 +771,30 @@ export const GUIDES: readonly GuideMeta[] = [
       "vpn on airplane wifi",
       "hotel wifi vpn",
       "wifi login page not appearing",
+    ],
+  },
+  {
+    slug: "vpn-on-openwrt-router",
+    title: "VPN on an OpenWrt Router: VLESS Reality for the Whole Home",
+    description:
+      "Put a VPN on an OpenWrt router: which routers fit, WireGuard or VLESS + REALITY, a one-command install, and what changes for the TV and phones at home.",
+    teaser:
+      "Which routers can run VLESS + REALITY, when WireGuard is enough, and how to cover a TV or a console that has no VPN app.",
+    tag: "Setup",
+    published: "2027-01-02",
+    updated: "2027-01-02",
+    minutes: 6,
+    tldr: "To run a VLESS + REALITY VPN on a router you need OpenWrt 24.10 or newer, a 64-bit processor (ARM64 or x86-64) and about 16 MB of free space. Install a provider's package or configure sing-box or Xray yourself, and every device at home uses it, including a TV. If your network does not block WireGuard, WireGuard is lighter.",
+    notice:
+      "Disclosure: Kovra publishes this guide and makes one of the router programs it describes. That program has run in virtual machines so far, not on a physical router.",
+    keywords: [
+      "vpn on openwrt router",
+      "vless openwrt",
+      "vless reality router",
+      "openwrt vpn client",
+      "router vpn for tv",
+      "vpn for whole home network",
+      "sing-box openwrt",
     ],
   },
 ] as const;

@@ -14,10 +14,9 @@ import { ROUTER, ROUTER_MENU, type RouterDoc } from "@/i18n/router";
 import { useLang } from "@/i18n/useLang";
 import { copyText } from "@/lib/clipboard";
 import { features } from "@/lib/features";
-import { ROUTER_INSTALL_COMMAND, ROUTER_PACKAGES, ROUTER_SUMS_HREF, routerFileHref } from "@/lib/kovra-router";
+import { ROUTER_CHECK_COMMAND, ROUTER_INSTALL_COMMAND, ROUTER_PACKAGES, ROUTER_SUMS_HREF, routerFileHref } from "@/lib/kovra-router";
 import { PLAN_PRICES, usd } from "@/lib/plan-prices";
 
-const CHECK_COMMAND = "grep RELEASE /etc/openwrt_release; uname -m; df -h /";
 const SSH_COMMAND = "ssh root@192.168.1.1";
 const REMOVE_COMMANDS = ["opkg remove luci-app-kovra kovra-router", "apk del luci-app-kovra kovra-router"] as const;
 
@@ -110,7 +109,7 @@ export default function RouterView() {
             <dt>{onSale ? d.checkT : d.checkOffT}</dt>
             <dd>
               {d.checkB}
-              <Command d={d} value={CHECK_COMMAND} />
+              <Command d={d} value={ROUTER_CHECK_COMMAND} />
             </dd>
           </div>
         </dl>

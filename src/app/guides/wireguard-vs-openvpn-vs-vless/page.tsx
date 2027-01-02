@@ -193,6 +193,14 @@ export default function Page() {
           OpenVPN, because it is the only one that will run there.
         </li>
         <li>
+          <strong>Newer router with OpenWrt and a 64-bit processor:</strong>{" "}
+          all three can run there. What to check and how to set it up is in{" "}
+          <Link href="/guides/vpn-on-openwrt-router">
+            VPN on an OpenWrt router
+          </Link>
+          .
+        </li>
+        <li>
           <strong>Censored, throttled or probed network:</strong> VLESS with
           Reality. This is the only category where the other two simply do
           not connect — see{" "}

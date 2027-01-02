@@ -40,8 +40,8 @@ export const APPS_META: PageMeta = {
 };
 
 export const ROUTER_META: PageMeta = {
-  title: "Kovra for OpenWrt routers: install and sign in | Kovra",
-  description: "Install Kovra on an OpenWrt router with one command: the whole home network goes through it. OpenWrt 24.10 or newer, ARM64 or x86-64.",
+  title: "VPN for OpenWrt routers: VLESS Reality | Kovra",
+  description: "A VLESS + REALITY VPN for OpenWrt: one command installs it and the whole home network goes through it. OpenWrt 24.10 or newer, ARM64 or x86-64.",
 };
 
 /** What a search result shows before it cuts the line. */

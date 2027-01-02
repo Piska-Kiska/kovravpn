@@ -85,6 +85,52 @@ export function buildHowToSchema(opts: {
   };
 }
 
+/**
+ * SoftwareApplication schema: what a program is, what it runs on and where it
+ * is downloaded. Everything in it must be said on the page that carries it.
+ * `prices` are the terms of the plan the program needs; none while it is not
+ * on sale.
+ */
+export function buildSoftwareSchema(opts: {
+  name: string;
+  description: string;
+  url: string;
+  downloadUrl: string;
+  version: string;
+  operatingSystem: string;
+  processor: string;
+  storage: string;
+  image: string;
+  prices: readonly number[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: opts.name,
+    description: opts.description,
+    url: opts.url,
+    downloadUrl: opts.downloadUrl,
+    softwareVersion: opts.version,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: opts.operatingSystem,
+    processorRequirements: opts.processor,
+    storageRequirements: opts.storage,
+    image: opts.image,
+    publisher: { "@type": "Organization", name: "Kovra", url: "https://kovravpn.com" },
+    ...(opts.prices.length > 0
+      ? {
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "USD",
+            lowPrice: Math.min(...opts.prices).toFixed(2),
+            highPrice: Math.max(...opts.prices).toFixed(2),
+            offerCount: opts.prices.length,
+          },
+        }
+      : {}),
+  };
+}
+
 export interface BreadcrumbItem {
   /** User-facing name shown in the SERP crumb trail (localized). */
   name: string;

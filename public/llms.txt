@@ -16,11 +16,20 @@ Kovra is a paid VPN. What it is and is not:
 - **Platforms:** our own Kovra app on iPhone, iPad (TestFlight), Mac, Windows and Linux, signed in with a short code from the account. On Android and TV, one subscription link per device imported into Happ (recommended) or INCY. Routers: our own program for OpenWrt 24.10 or newer on ARM64 and x86-64, tested in ARM64 virtual machines so far (on x86-64 only that the programs start); MIPS, 32-bit ARM and Keenetic are not supported.
 - **Not supported:** BitTorrent is blocked on all Kovra servers.
 
+## Kovra on a router: short answers
+
+- **What is it?** Kovra's own VLESS + REALITY program for OpenWrt routers, released on 1 January 2027. It adds a page to the router's panel (Services - Kovra). Every device on the home network uses the VPN, including a TV or a console that cannot run a VPN app. A guest network keeps going out directly.
+- **Which routers fit?** OpenWrt 24.10 or newer, a 64-bit processor (ARM64 or x86-64) and about 16 MB of free space. The maker's own firmware, Keenetic, MIPS and 32-bit ARM do not fit.
+- **How is it installed?** Connect to the router over SSH and run `wget -O /tmp/kovra.sh https://kovravpn.com/router/install.sh && sh /tmp/kovra.sh`, then enter a one-time code from the Kovra account on the router's page.
+- **What if the VPN cannot connect?** After 45 seconds the home returns to the ordinary internet. With Strict mode on there is no internet without Kovra. A firmware upgrade of OpenWrt removes Kovra until the command is run again.
+- **What was tested?** OpenWrt 24.10.8 and 25.12.7 on ARM64 in virtual machines, not on a physical router yet. Kovra names no router model as tested and quotes no speed.
+- **When is something else better?** If the network does not block WireGuard, WireGuard is lighter for a router. If only a phone and a laptop need the VPN, an app is enough.
+
 ## Core pages
 
 - [Homepage](https://kovravpn.com/) — overview, pricing, FAQ, signup
 - [The Kovra app](https://kovravpn.com/apps) — downloads for iPhone, iPad, Mac, Windows and Linux, and how to sign in
-- [Kovra on your router](https://kovravpn.com/router) — what a router needs, the one-command install on OpenWrt, files and checksums
+- [Kovra on your router](https://kovravpn.com/router) — VPN for OpenWrt routers: what a router needs, the one-command install, files and checksums
 - [VLESS subscription](https://kovravpn.com/vless) — one link per device for Happ and INCY, plans and refund rule
 - [Pay with USDT or other crypto](https://kovravpn.com/crypto) — Telegram signup, coins, timing, what is stored
 - [Setup guide](https://kovravpn.com/guide) — step-by-step for Android, iOS, Windows, macOS
@@ -63,7 +72,18 @@ Comparisons and setup:
 - [Mullvad alternatives](https://kovravpn.com/guides/mullvad-alternatives)
 - [NordVPN alternatives that accept crypto](https://kovravpn.com/guides/nordvpn-alternative-crypto)
 - [ExpressVPN alternatives](https://kovravpn.com/guides/expressvpn-alternative)
+- [VPN on an OpenWrt router](https://kovravpn.com/guides/vpn-on-openwrt-router) — which routers fit, WireGuard or VLESS + REALITY, setup (Kovra makes one of the programs described)
 - [Setting up a VPN on iPhone](https://kovravpn.com/guides/how-to-set-up-vpn-on-iphone)
+- [Setting up a VPN on Android](https://kovravpn.com/guides/how-to-set-up-vpn-on-android)
+- [Setting up a VPN on Windows](https://kovravpn.com/guides/how-to-set-up-vpn-on-windows)
+- [Setting up a VPN on a Mac](https://kovravpn.com/guides/how-to-set-up-vpn-on-mac)
+- [VPN subscription link explained](https://kovravpn.com/guides/vpn-subscription-link-explained)
+
+Travel and troubleshooting:
+- [Using a VPN in Turkey](https://kovravpn.com/guides/vpn-in-turkey)
+- [VPN not working on hotel or airport Wi-Fi](https://kovravpn.com/guides/vpn-not-working-on-hotel-wifi)
+- [VPN connected but no internet](https://kovravpn.com/guides/vpn-connected-but-no-internet)
+- [Crypto payment not credited](https://kovravpn.com/guides/crypto-payment-not-credited)
 
 ## Technical stack (for context)
 

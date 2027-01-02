@@ -8,6 +8,7 @@
 // Styles are the .gd-* rules of src/app/guides/guides.css; the layout that
 // renders this shell imports that file.
 import Link from "next/link";
+import { features } from "@/lib/features";
 import type { ReactNode } from "react";
 import KovraWordmark from "@/components/KovraWordmark";
 import { RuntimePrefs } from "@/components/chrome/RuntimePrefs";
@@ -49,6 +50,8 @@ export default function EnglishShell({ langNote, children }: EnglishShellProps) 
           </Link>
           <nav className="gd-foot-links" aria-label="Footer">
             <Link href="/guides">Guides</Link>
+            <Link href="/apps">Apps</Link>
+            {features.routerOnSale ? <Link href="/router">Kovra for routers</Link> : null}
             <Link href="/vless">VLESS subscription</Link>
             <Link href="/crypto">Pay with crypto</Link>
             <Link href="/#pricing">Pricing</Link>
